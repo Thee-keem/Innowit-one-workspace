@@ -184,7 +184,7 @@ export function DealsKanbanView({
       </div>
 
       {/* 6-Column Kanban Board with horizontal scroll if needed */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3 min-h-[580px] overflow-x-auto pb-4">
+      <div className="flex gap-3 min-h-[580px] overflow-x-auto pb-2">
         {STAGES.map((col) => {
           const colDeals = getStageDeals(col.id);
           const colValue = colDeals.reduce((sum, d) => sum + d.value, 0);
@@ -192,7 +192,7 @@ export function DealsKanbanView({
           return (
             <div
               key={col.id}
-              className="rounded-xl border border-[#D8E2EC] bg-[#F8FAFC] flex flex-col min-w-[220px]"
+              className="rounded-xl border border-[#D8E2EC] bg-[#F8FAFC] flex flex-col w-[220px] min-w-[220px] max-w-[220px] shrink-0"
             >
               {/* Column Header in 30% Slate Blue style */}
               <div className="p-3 border-b border-[#D8E2EC] bg-[#1B2436] text-white rounded-t-xl">

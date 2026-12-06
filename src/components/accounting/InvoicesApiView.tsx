@@ -84,8 +84,8 @@ export function InvoicesApiView({ userRole, userFullName }: InvoicesApiViewProps
       setLoading(true);
       setError(null);
       const [invRes, custRes] = await Promise.all([
-        apiClient.getInvoices({ limit: 200 }),
-        apiClient.getCustomers({ limit: 500 }),
+        apiClient.getInvoices({ limit: 100 }),
+        apiClient.getCustomers({ limit: 100 }),
       ]);
 
       const invRaw = (invRes as any)?.data ?? invRes;

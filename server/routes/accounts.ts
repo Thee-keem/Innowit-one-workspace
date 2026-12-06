@@ -73,6 +73,30 @@ router.get('/', authenticateToken, authorize('SUPER_ADMIN', 'ADMIN', 'EXECUTIVE'
   });
 }));
 
+// GET /api/accounts/chart-of-accounts
+// NOTE (QA fix DEF-003): must be declared before `/:id`, otherwise `/:id`
+// captures "chart-of-accounts" and validateParams returns 400 Invalid account ID.
+router.get('/chart-of-accounts', authenticateToken, authorize('SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'FINANCE_MANAGER', 'ACCOUNTANT'), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+  const accounts = await prisma.account.findMany({
+    where: {
+      organizationId: req.user!.organizationId,
+      isActive: true,
+    },
+    orderBy: { accountNumber: 'asc' },
+  });
+
+  // Group by type
+  const grouped = accounts.reduce((acc, account) => {
+    if (!acc[account.type]) {
+      acc[account.type] = [];
+    }
+    acc[account.type].push(account);
+    return acc;
+  }, {} as Record<string, typeof accounts>);
+
+  res.json({ data: grouped });
+}));
+
 // GET /api/accounts/:id
 router.get('/:id', authenticateToken, authorize('SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'FINANCE_MANAGER', 'ACCOUNTANT'), validateParams(accountParamsSchema), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
@@ -212,28 +236,6 @@ router.delete('/:id', authenticateToken, authorize('SUPER_ADMIN', 'ADMIN', 'FINA
   });
 
   res.json({ message: 'Account deleted successfully' });
-}));
-
-// GET /api/accounts/chart-of-accounts
-router.get('/chart-of-accounts', authenticateToken, authorize('SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'FINANCE_MANAGER', 'ACCOUNTANT'), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
-  const accounts = await prisma.account.findMany({
-    where: {
-      organizationId: req.user!.organizationId,
-      isActive: true,
-    },
-    orderBy: { accountNumber: 'asc' },
-  });
-
-  // Group by type
-  const grouped = accounts.reduce((acc, account) => {
-    if (!acc[account.type]) {
-      acc[account.type] = [];
-    }
-    acc[account.type].push(account);
-    return acc;
-  }, {} as Record<string, typeof accounts>);
-
-  res.json({ data: grouped });
 }));
 
 export default router;

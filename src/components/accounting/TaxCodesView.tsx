@@ -22,9 +22,12 @@ export function TaxCodesView({ userRole }: TaxCodesViewProps) {
     setLoading(true);
     setError(null);
     try {
+      const now = new Date();
+      const fromDate = `${now.getFullYear()}-01-01`;
+      const toDate = now.toISOString().slice(0, 10);
       const [tcRes, vsRes] = await Promise.allSettled([
         apiClient.getTaxCodes(),
-        apiClient.getVatSummary(),
+        apiClient.getVatSummary({ from: fromDate, to: toDate }),
       ]);
       if (tcRes.status === 'fulfilled') setTaxCodes(tcRes.value.data || []);
       if (vsRes.status === 'fulfilled') setVatSummary(vsRes.value.data);

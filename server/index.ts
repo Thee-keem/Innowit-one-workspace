@@ -1,8 +1,9 @@
 import express from 'express';
 import { createServer } from 'http';
+import { createHash } from 'crypto';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 
@@ -41,15 +42,36 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
-// Rate limiting
-const limiter = rateLimit({
+// Rate limiting:
+// - Auth endpoints keep a strict per-IP brute-force limit.
+// - General /api endpoints key by authenticated token hash (falling back to IP)
+//   with a realistic multi-module ERP SPA quota, leaving /health and /ready unthrottled.
+const authLimiter = rateLimit({
+  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10),
+  max: parseInt(process.env.AUTH_RATE_LIMIT_MAX_REQUESTS || '30', 10),
+  message: { error: 'Too many authentication attempts, please try again later', code: 'AUTH_RATE_LIMITED' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const apiLimiter = rateLimit({
   windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10), // 15 minutes
-  max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '100', 10),
+  max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '2000', 10),
+  keyGenerator: (req) => {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      return `token:${createHash('sha256').update(authHeader.slice(7)).digest('hex').slice(0, 16)}`;
+    }
+    return ipKeyGenerator(req.ip || '');
+  },
   message: { error: 'Too many requests, please try again later', code: 'RATE_LIMITED' },
   standardHeaders: true,
   legacyHeaders: false,
 });
-app.use(limiter);
+
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/register', authLimiter);
+app.use('/api', apiLimiter);
 
 // Body parsing
 app.use(express.json({ limit: '10mb' }));
@@ -173,6 +195,11 @@ apiRouter.use('/invoices', invoiceRoutes);
 apiRouter.use('/payments', paymentRoutes);
 apiRouter.use('/credit-notes', creditNoteRoutes);
 apiRouter.use('/etims', etimsRoutes);
+// NOTE (QA fix DEF-003): the `/bills` and `/payments` sub-routers must be mounted
+// BEFORE the bare supplier router, whose `GET /:id` would otherwise capture
+// `/suppliers/bills` and fail UUID validation with 400 Invalid supplier ID.
+apiRouter.use('/suppliers', supplierBillRoutes);
+apiRouter.use('/suppliers', supplierPaymentRoutes);
 apiRouter.use('/suppliers', supplierRoutes);
 apiRouter.use('/purchase-orders', purchaseOrderRoutes);
 apiRouter.use('/departments', departmentRoutes);
@@ -187,8 +214,6 @@ apiRouter.use('/meetings', meetingRoutes);
 apiRouter.use('/audit', auditRoutes);
 apiRouter.use('/accounting', accountingRoutes);
 apiRouter.use('/import-wizard', importWizardRoutes);
-apiRouter.use('/suppliers', supplierBillRoutes);
-apiRouter.use('/suppliers', supplierPaymentRoutes);
 apiRouter.use('/sales-reps', salesRepRoutes);
 apiRouter.use('/crm/analytics', crmAnalyticsRoutes);
 apiRouter.use('/crm/premium', crmPremiumRoutes);

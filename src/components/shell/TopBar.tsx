@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useDismissable } from '@/hooks/useDismissable';
 import {
   Search,
   Bell,
@@ -43,12 +44,15 @@ export function TopBar({
   const [branchDropdownOpen, setBranchDropdownOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
+  const branchRef = useDismissable<HTMLDivElement>(branchDropdownOpen, () => setBranchDropdownOpen(false));
+  const notificationsRef = useDismissable<HTMLDivElement>(notificationsOpen, () => setNotificationsOpen(false));
+
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
     <header className="flex h-14 w-full items-center justify-between border-b border-[#243048] bg-[#141B29] px-4 md:px-6 relative z-10 shrink-0 text-slate-200">
       {/* Left: Branch & Operational Context */}
-      <div className="relative">
+      <div className="relative" ref={branchRef}>
         <button
           onClick={() => setBranchDropdownOpen(!branchDropdownOpen)}
           className="flex items-center space-x-2 rounded-md px-2.5 py-1.5 text-xs text-slate-300 hover:bg-[#243048] hover:text-white transition-colors cursor-pointer border border-transparent hover:border-[#2D3A52]"
@@ -122,7 +126,7 @@ export function TopBar({
         </button>
 
         {/* Notifications */}
-        <div className="relative">
+        <div className="relative" ref={notificationsRef}>
           <button
             onClick={() => setNotificationsOpen(!notificationsOpen)}
             className="relative rounded p-1.5 text-slate-300 hover:bg-[#243048] hover:text-white transition-colors cursor-pointer"

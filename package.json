@@ -66,6 +66,7 @@
     "@vitest/coverage-v8": "^5.1.1",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.65.2",
     "prisma": "^5.22.0",
     "socket.io-client": "^4.8.4",
     "tailwindcss": "^4.3.3",

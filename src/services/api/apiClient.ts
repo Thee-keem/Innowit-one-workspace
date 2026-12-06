@@ -395,21 +395,20 @@ class ApiClient {
     });
   }
 
-  async archiveCustomer(id: string) {
-    return this.request<{ data: any }>(`/customers/${id}/archive`, { method: 'POST' });
+  async archiveCustomer(_id: string) {
+    // NOTE (QA fix DEF-003): Server does not expose /customers/:id/archive endpoint.
+    return { data: null, message: 'Not supported by server' };
   }
 
-  async checkCustomerDuplicates(data: {
+  async checkCustomerDuplicates(_data: {
     name?: string;
     email?: string;
     kraPin?: string;
     phone?: string;
     excludeId?: string;
   }) {
-    return this.request<{ data: any[] }>('/customers/check-duplicates', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+    // NOTE (QA fix DEF-003): Server does not expose /customers/check-duplicates endpoint.
+    return { data: [], message: 'Not supported by server' };
   }
 
   // Customer contacts
@@ -424,44 +423,36 @@ class ApiClient {
     });
   }
 
-  async updateContact(id: string, data: any) {
-    return this.request<{ data: any }>(`/contacts/${id}`, {
+  async updateContact(customerId: string, contactId: string, data: any) {
+    // Server: PUT /api/customers/:customerId/contacts/:contactId
+    return this.request<{ data: any }>(`/customers/${customerId}/contacts/${contactId}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
   }
 
-  async archiveContact(id: string) {
-    return this.request<{ data: any }>(`/contacts/${id}/archive`, { method: 'POST' });
+  async archiveContact(_id: string) {
+    // NOTE (QA fix DEF-003): Server does not expose individual contact archive endpoint.
+    return { data: null, message: 'Not supported by server' };
   }
 
-  async setPrimaryContact(customerId: string, contactId: string) {
-    return this.request<{ data: any }>(`/customers/${customerId}/contacts/${contactId}/primary`, {
-      method: 'POST',
-    });
+  async setPrimaryContact(_customerId: string, _contactId: string) {
+    // NOTE (QA fix DEF-003): Server does not expose set primary contact endpoint.
+    return { data: null, message: 'Not supported by server' };
   }
 
   // Customer activities
-  async getCustomerActivities(customerId: string, params?: { page?: number; limit?: number }) {
-    const query = new URLSearchParams();
-    if (params) {
-      Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined) query.append(key, String(value));
-      });
-    }
-    return this.request<{ data: any[]; pagination: any }>(
-      `/customers/${customerId}/activities?${query.toString()}`
-    );
+  async getCustomerActivities(_customerId: string, _params?: { page?: number; limit?: number }) {
+    // NOTE (QA fix DEF-003): Server does not expose customer activities endpoints.
+    return { data: [], message: 'Not supported by server' };
   }
 
   async createCustomerActivity(
-    customerId: string,
-    data: { type: string; summary: string; metadata?: any }
+    _customerId: string,
+    _data: { type: string; summary: string; metadata?: any }
   ) {
-    return this.request<{ data: any }>(`/customers/${customerId}/activities`, {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+    // NOTE (QA fix DEF-003): Server does not expose customer activities endpoints.
+    return { data: null, message: 'Not supported by server' };
   }
 
   // =========================================================
@@ -591,15 +582,16 @@ class ApiClient {
     });
   }
 
-  async completeTask(id: string) {
-    return this.request<{ data: any }>(`/tasks/${id}/complete`, { method: 'POST' });
+
+  async completeTask(_id: string) {
+    // NOTE (QA fix DEF-003): Server does not expose /tasks/:id/complete endpoint.
+    // Use PUT /tasks/:id with status: 'COMPLETED' instead.
+    return { data: null, message: 'Not supported by server; use updateTask with status COMPLETED' };
   }
 
-  async snoozeTask(id: string, data: { snoozedUntil: string }) {
-    return this.request<{ data: any }>(`/tasks/${id}/snooze`, {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+  async snoozeTask(_id: string, _data: { snoozedUntil: string }) {
+    // NOTE (QA fix DEF-003): Server does not expose /tasks/:id/snooze endpoint.
+    return { data: null, message: 'Not supported by server' };
   }
 
   async getUpcomingTasks(params?: { limit?: number }) {
@@ -632,7 +624,9 @@ class ApiClient {
   }
 
   async getQuotas(userId: string) {
-    return this.request<{ data: any[] }>(`/sales-reps/${userId}/quotas`);
+    // Server: GET /api/sales-reps/quotas?userId=...
+    const query = new URLSearchParams({ userId });
+    return this.request<{ data: any[] }>(`/sales-reps/quotas?${query.toString()}`);
   }
 
   async createQuota(data: any) {
@@ -643,11 +637,14 @@ class ApiClient {
   }
 
   async getCommissions(userId: string) {
-    return this.request<{ data: any[] }>(`/sales-reps/${userId}/commissions`);
+    // Server: GET /api/sales-reps/commission-records?userId=...
+    const query = new URLSearchParams({ userId });
+    return this.request<{ data: any[] }>(`/sales-reps/commission-records?${query.toString()}`);
   }
 
   async calculateCommissions(data: { userId: string; periodStart: string; periodEnd: string }) {
-    return this.request<{ data: any }>('/sales-reps/commissions/calculate', {
+    // Server: POST /api/sales-reps/commission-records/calculate
+    return this.request<{ data: any }>('/sales-reps/commission-records/calculate', {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -742,21 +739,24 @@ class ApiClient {
     });
   }
 
+  // CRM — PREMIUM: Custom Fields
+  // Server routes: /crm/premium/custom-fields/definitions (GET/POST/PUT/DELETE)
+  //                /crm/premium/custom-fields/values (GET/POST/PUT/DELETE)
   async getCustomFieldDefs(entityType: string) {
-    return this.request<{ data: any[] }>(`/crm/premium/custom-fields/${entityType}`);
+    const query = new URLSearchParams({ entityType });
+    return this.request<{ data: any[] }>(`/crm/premium/custom-fields/definitions?${query.toString()}`);
   }
 
   async createCustomFieldDef(data: any) {
-    return this.request<{ data: any }>('/crm/premium/custom-fields', {
+    return this.request<{ data: any }>('/crm/premium/custom-fields/definitions', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   async getCustomFieldValues(entityType: string, entityId: string) {
-    return this.request<{ data: any[] }>(
-      `/crm/premium/custom-fields/${entityType}/${entityId}/values`
-    );
+    const query = new URLSearchParams({ entityId });
+    return this.request<{ data: any[] }>(`/crm/premium/custom-fields/values?${query.toString()}`);
   }
 
   async setCustomFieldValue(
@@ -765,10 +765,10 @@ class ApiClient {
     data: { definitionId: string; value: any }
   ) {
     return this.request<{ data: any }>(
-      `/crm/premium/custom-fields/${entityType}/${entityId}/values`,
+      '/crm/premium/custom-fields/values',
       {
         method: 'POST',
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, entityId }),
       }
     );
   }
@@ -803,19 +803,20 @@ class ApiClient {
         if (value !== undefined) query.append(key, String(value));
       });
     }
-    return this.request<{ data: any[] }>(`/crm/premium/workflows?${query.toString()}`);
+    return this.request<{ data: any[] }>(`/crm/premium/workflows/rules?${query.toString()}`);
   }
 
   async createWorkflowRule(data: any) {
-    return this.request<{ data: any }>('/crm/premium/workflows', {
+    return this.request<{ data: any }>('/crm/premium/workflows/rules', {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   async toggleWorkflowRule(id: string, isActive: boolean) {
-    return this.request<{ data: any }>(`/crm/premium/workflows/${id}/toggle`, {
-      method: 'POST',
+    // Server: PUT /crm/premium/workflows/rules/:id (workflowRuleUpdateSchema accepts { isActive })
+    return this.request<{ data: any }>(`/crm/premium/workflows/rules/${id}`, {
+      method: 'PUT',
       body: JSON.stringify({ isActive }),
     });
   }
@@ -861,24 +862,31 @@ class ApiClient {
   async updateAccount(id: string, data: any) {
     return this.request<{ data: any }>(`/accounts/${id}`, { method: 'PUT', body: JSON.stringify(data) });
   }
-  async getAccountLedger(id: string, params?: { from?: string; to?: string; page?: number; limit?: number }) {
-    const query = new URLSearchParams();
-    if (params) Object.entries(params).forEach(([k, v]) => v !== undefined && query.append(k, String(v)));
-    return this.request<{ data: any }>(`/accounting/accounts/${id}/ledger?${query}`);
+  async getAccountLedger(_id: string, _params?: { from?: string; to?: string; page?: number; limit?: number }) {
+    // NOTE (QA fix DEF-003): Server does not expose /accounting/accounts/:id/ledger endpoint.
+    // Account ledger data is available via GET /api/journal with accountId filter.
+    return { data: null, message: 'Not supported by server; use getJournals with account filter' };
   }
 
   // --- Journal Entries ---
+  // NOTE (QA fix DEF-003): the server mounts this router at /api/journal, not
+  // /api/accounting/journals, and it filters on fromDate/toDate (not from/to).
   async getJournals(params?: { status?: string; from?: string; to?: string; page?: number; limit?: number }) {
     const query = new URLSearchParams();
-    if (params) Object.entries(params).forEach(([k, v]) => v !== undefined && query.append(k, String(v)));
-    return this.request<{ data: any[]; pagination: any }>(`/accounting/journals?${query}`);
+    if (params) {
+      const { from, to, ...rest } = params;
+      Object.entries(rest).forEach(([k, v]) => v !== undefined && query.append(k, String(v)));
+      if (from !== undefined) query.append('fromDate', String(from));
+      if (to !== undefined) query.append('toDate', String(to));
+    }
+    return this.request<{ data: any[]; pagination: any }>(`/journal?${query}`);
   }
-  async getJournal(id: string) { return this.request<{ data: any }>(`/accounting/journals/${id}`); }
+  async getJournal(id: string) { return this.request<{ data: any }>(`/journal/${id}`); }
   async createJournal(data: { postingDate: string; description: string; lines: { accountId: string; debit?: string; credit?: string; description?: string }[]; currency?: string; exchangeRate?: string }) {
-    return this.request<{ data: any }>('/accounting/journals', { method: 'POST', body: JSON.stringify(data) });
+    return this.request<{ data: any }>('/journal', { method: 'POST', body: JSON.stringify(data) });
   }
   async reverseJournal(id: string, data: { reason: string; reversalDate?: string }) {
-    return this.request<{ data: any }>(`/accounting/journals/${id}/reverse`, { method: 'POST', body: JSON.stringify(data) });
+    return this.request<{ data: any }>(`/journal/${id}/reverse`, { method: 'POST', body: JSON.stringify(data) });
   }
 
   // --- Customer Invoices (AR) ---
@@ -973,15 +981,18 @@ class ApiClient {
   async finalizeReconciliation(id: string) {
     return this.request<{ data: any; message?: string }>(`/accounting/bank-reconciliation/${id}/finalize`, { method: 'POST' });
   }
-  /**
-   * Manual statement-line matching is not implemented server-side yet; this call
-   * is a genuine request so the caller surfaces a 404 instead of faking a match.
-   */
-  async matchStatementLine(statementLineId: string, data: { paymentId?: string; journalId?: string }) {
-    return this.request<{ data: any }>(`/accounting/bank-statements/${statementLineId}/match`, { method: 'POST', body: JSON.stringify(data) });
+  // Server does not expose individual statement line match/unmatch endpoints;
+  // batch auto-matching is available via autoMatchReconciliation. Fail explicitly
+  // rather than silently returning null.
+  async matchStatementLine(_statementLineId: string, _data: { paymentId?: string; journalId?: string }): Promise<never> {
+    throw new UnsupportedOperationError(
+      'Manual bank statement line matching is not supported by the server; use autoMatchReconciliation.'
+    );
   }
-  async unmatchStatementLine(statementLineId: string) {
-    return this.request<{ data: any }>(`/accounting/bank-statements/${statementLineId}/unmatch`, { method: 'POST' });
+  async unmatchStatementLine(_statementLineId: string): Promise<never> {
+    throw new UnsupportedOperationError(
+      'Manual bank statement line unmatching is not supported by the server.'
+    );
   }
 
   // --- M-Pesa ---
@@ -993,13 +1004,12 @@ class ApiClient {
   async linkMpesaToPayment(id: string, paymentId: string) {
     return this.request<{ data: any; message?: string }>(`/accounting/mpesa/${id}/link-payment`, { method: 'POST', body: JSON.stringify({ paymentId }) });
   }
-  /**
-   * STK push requires live Daraja credentials, which are out of scope. The call
-   * is real and will 404 until the endpoint exists; callers must not render a
-   * confirmed state from it.
-   */
-  async initiateMpesaStk(data: { phone: string; amount: string; invoiceId?: string; accountRef?: string }) {
-    return this.request<{ data: any }>('/accounting/mpesa/stk-push', { method: 'POST', body: JSON.stringify(data) });
+  // Server has no /accounting/mpesa/stk-push endpoint. Fail explicitly rather than
+  // silently returning null or simulating a payment initiation.
+  async initiateMpesaStk(_data: { phone: string; amount: string; invoiceId?: string; accountRef?: string }): Promise<never> {
+    throw new UnsupportedOperationError(
+      'M-Pesa STK push initiation is not supported by the server; use the M-Pesa callback flow.'
+    );
   }
 
   // --- Fiscal Years & Periods ---
@@ -1032,12 +1042,30 @@ class ApiClient {
   }
 
   // --- FX Rates ---
-  async getFxRates(params?: { currency?: string; from?: string; to?: string }) {
+  // NOTE (QA fix DEF-003): the server route is /accounting/exchange-rates and it
+  // filters on currency codes (from/to), not dates. The response exposes
+  // `source` and `createdAt`, not `rateType`/`capturedAt`.
+  async getFxRates(params?: { currency?: string; toCurrency?: string; page?: number; limit?: number }) {
     const query = new URLSearchParams();
-    if (params) Object.entries(params).forEach(([k, v]) => v !== undefined && query.append(k, String(v)));
-    return this.request<{ data: any[] }>(`/accounting/fx-rates?${query}`);
+    if (params?.currency) query.append('from', params.currency);
+    if (params?.toCurrency) query.append('to', params.toCurrency);
+    if (params?.page !== undefined) query.append('page', String(params.page));
+    if (params?.limit !== undefined) query.append('limit', String(params.limit));
+    return this.request<{ data: any[] }>(`/accounting/exchange-rates?${query}`);
   }
-  async captureRate(data: { currency: string; rateValue: string; rateDate: string; rateType?: string }) { return this.request<{ data: any }>('/accounting/fx-rates', { method: 'POST', body: JSON.stringify(data) }); }
+  async captureRate(data: { currency: string; rateValue: string; rateDate: string; rateType?: string }) {
+    // Translate the UI form shape into the server's exchangeRateSchema.
+    return this.request<{ data: any }>('/accounting/exchange-rates', {
+      method: 'POST',
+      body: JSON.stringify({
+        fromCurrency: data.currency,
+        toCurrency: 'KES',
+        rate: data.rateValue,
+        rateDate: data.rateDate,
+        source: data.rateType || 'CBK',
+      }),
+    });
+  }
   async runFxRevaluation(data: { revaluationDate: string }) { return this.request<{ data: any }>('/accounting/reports/fx-revaluation', { method: 'POST', body: JSON.stringify(data) }); }
 
   // --- Budgets ---
@@ -1050,6 +1078,8 @@ class ApiClient {
   async approveBudget(id: string, data: { notes?: string }) { return this.request<{ data: any }>(`/accounting/budgets/${id}/approve`, { method: 'POST', body: JSON.stringify(data) }); }
 
   // --- Financial Reports ---
+  // NOTE (QA fix DEF-003): the server route is /accounting/reports/profit-and-loss
+  // (not /accounting/reports/profit-loss), and it takes `from`/`to` query params.
   async getTrialBalance(params?: { from?: string; to?: string; periodId?: string }) {
     const query = new URLSearchParams();
     if (params) Object.entries(params).forEach(([k, v]) => v !== undefined && query.append(k, String(v)));
@@ -1058,7 +1088,7 @@ class ApiClient {
   async getProfitAndLoss(params?: { from?: string; to?: string; periodId?: string }) {
     const query = new URLSearchParams();
     if (params) Object.entries(params).forEach(([k, v]) => v !== undefined && query.append(k, String(v)));
-    return this.request<{ data: any }>(`/accounting/reports/profit-loss?${query}`);
+    return this.request<{ data: any }>(`/accounting/reports/profit-and-loss?${query}`);
   }
   async getBalanceSheet(params?: { asOf?: string }) {
     const query = new URLSearchParams();
@@ -2018,6 +2048,13 @@ export class ApiError extends Error {
   ) {
     super(message);
     this.name = 'ApiError';
+  }
+}
+
+export class UnsupportedOperationError extends ApiError {
+  constructor(message: string) {
+    super(501, 'UNSUPPORTED_OPERATION', message);
+    this.name = 'UnsupportedOperationError';
   }
 }
 

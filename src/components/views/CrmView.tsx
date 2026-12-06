@@ -524,10 +524,12 @@ export function CrmView({
   // 9. Update Contact
   const handleUpdateContact = async (contactId: string, updates: Partial<CustomerContact>) => {
     try {
-      const updatedContact = await updateContactOnServer(contactId, updates);
+      const contact = crmState.contacts.find((c: CustomerContact) => c.id === contactId);
+      if (!contact) throw new Error('Contact not found');
+      const updatedContact = await updateContactOnServer(contact.customerId, contactId, updates);
       updateState((prev) => ({
         ...prev,
-        contacts: prev.contacts.map((c) => (c.id === contactId ? updatedContact : c)),
+        contacts: prev.contacts.map((c: CustomerContact) => (c.id === contactId ? updatedContact : c)),
       }));
       return updatedContact;
     } catch (err: any) {

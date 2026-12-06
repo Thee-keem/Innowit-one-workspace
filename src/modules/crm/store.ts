@@ -318,7 +318,7 @@ export async function createContactOnServer(contact: CustomerContact): Promise<C
   return res.data;
 }
 
-export async function updateContactOnServer(contactId: string, updates: Partial<CustomerContact>): Promise<CustomerContact> {
-  const res = await apiClient.updateContact(contactId, updates);
+export async function updateContactOnServer(customerId: string, contactId: string, updates: Partial<CustomerContact>): Promise<CustomerContact> {
+  const res = await apiClient.updateContact(customerId, contactId, updates);
   return res.data;
 }
