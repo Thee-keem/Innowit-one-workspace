@@ -1,0 +1,379 @@
+{
+  "probedAt": "2026-12-04T10:17:32.612Z",
+  "authenticated": true,
+  "rows": [
+    {
+      "method": "GET",
+      "endpoint": "/api/accounts?limit=5",
+      "note": "client getAccounts (real server route)",
+      "status": 200,
+      "ms": 2500,
+      "bytes": 2435,
+      "bodyHead": "{\"data\":[{\"id\":\"c4e191af-c49c-4ac3-be42-b00c2ab34ba2\",\"organizationId\":\"72aafc99-756a-4124-911e-22d790050d25\",\"accountNumber\":\"1000\",\"name\":\"Cash and Bank\",\"typ"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/journal?limit=5",
+      "note": "server journal root",
+      "status": 200,
+      "ms": 618,
+      "bytes": 70,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":5,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/journals?limit=5",
+      "note": "CLIENT getJournals -> expected 404",
+      "status": 404,
+      "ms": 90,
+      "bytes": 75,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/journals not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/journals/abc",
+      "note": "CLIENT getJournal -> expected 404",
+      "status": 404,
+      "ms": 234,
+      "bytes": 79,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/journals/abc not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "endpoint": "/api/accounting/journals",
+      "note": "CLIENT createJournal -> expected 404",
+      "status": 404,
+      "ms": 2,
+      "bytes": 76,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/journals not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "DELETE",
+      "endpoint": "/api/accounting/journals/abc",
+      "note": "CLIENT deleteJournal -> expected 404",
+      "status": 404,
+      "ms": 100,
+      "bytes": 82,
+      "bodyHead": "{\"error\":\"Route DELETE /api/accounting/journals/abc not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/reports/trial-balance?from=2026-01-01&to=2026-12-31",
+      "note": "reports trial-balance",
+      "status": 200,
+      "ms": 3338,
+      "bytes": 178,
+      "bodyHead": "{\"data\":{\"from\":\"2026-01-01T00:00:00.000Z\",\"to\":\"2026-12-31T00:00:00.000Z\",\"rows\":[],\"totals\":{\"opening\":\"0.00\",\"debit\":\"0.00\",\"credit\":\"0.00\",\"closing\":\"0.00\"}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/reports/profit-loss?from=2026-01-01&to=2026-12-31",
+      "note": "CLIENT P&L -> expected 404",
+      "status": 404,
+      "ms": 57,
+      "bytes": 86,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/reports/profit-loss not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/reports/profit-and-loss?from=2026-01-01&to=2026-12-31",
+      "note": "server P&L",
+      "status": 200,
+      "ms": 144,
+      "bytes": 238,
+      "bodyHead": "{\"data\":{\"from\":\"2026-01-01T00:00:00.000Z\",\"to\":\"2026-12-31T00:00:00.000Z\",\"revenue\":{\"title\":\"Revenue\",\"rows\":[],\"total\":\"0.00\"},\"expenses\":{\"title\":\"Operating"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/reports/balance-sheet?asOf=2026-12-31",
+      "note": "reports balance-sheet",
+      "status": 200,
+      "ms": 217,
+      "bytes": 253,
+      "bodyHead": "{\"data\":{\"asOf\":\"2026-12-31T00:00:00.000Z\",\"assets\":{\"rows\":[],\"total\":\"0.00\"},\"liabilities\":{\"rows\":[],\"total\":\"0.00\"},\"equity\":{\"rows\":[],\"total\":\"0.00\",\"curr"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/reports/cash-flow?from=2026-01-01&to=2026-12-31",
+      "note": "reports cash-flow",
+      "status": 200,
+      "ms": 274,
+      "bytes": 189,
+      "bodyHead": "{\"data\":{\"from\":\"2026-01-01T00:00:00.000Z\",\"to\":\"2026-12-31T00:00:00.000Z\",\"accounts\":[],\"totals\":{\"opening\":\"0.00\",\"inflow\":\"0.00\",\"outflow\":\"0.00\",\"closing\":\""
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/reports/ar-ageing?asOf=2026-12-31",
+      "note": "reports ar-ageing",
+      "status": 200,
+      "ms": 151,
+      "bytes": 162,
+      "bodyHead": "{\"data\":{\"asOf\":\"2026-12-31T00:00:00.000Z\",\"buckets\":{\"current\":\"0.00\",\"days30\":\"0.00\",\"days60\":\"0.00\",\"days90\":\"0.00\",\"over90\":\"0.00\"},\"total\":\"0.00\",\"rows\":[]"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/reports/ap-ageing?asOf=2026-12-31",
+      "note": "reports ap-ageing",
+      "status": 200,
+      "ms": 311,
+      "bytes": 179,
+      "bodyHead": "{\"data\":{\"asOf\":\"2026-12-31T00:00:00.000Z\",\"currency\":\"KES\",\"buckets\":{\"current\":\"0.00\",\"days30\":\"0.00\",\"days60\":\"0.00\",\"days90\":\"0.00\",\"over90\":\"0.00\"},\"total\""
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/reports/vat-summary",
+      "note": "reports vat-summary",
+      "status": 400,
+      "ms": 180,
+      "bytes": 231,
+      "bodyHead": "{\"error\":\"Query validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"from\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\""
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/reports/budget-variance",
+      "note": "reports budget-variance",
+      "status": 200,
+      "ms": 236,
+      "bytes": 34,
+      "bodyHead": "{\"data\":{\"budget\":null,\"rows\":[]}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/fx-rates",
+      "note": "CLIENT getFxRates -> expected 404",
+      "status": 404,
+      "ms": 1,
+      "bytes": 75,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/fx-rates not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/exchange-rates",
+      "note": "server exchange-rates",
+      "status": 200,
+      "ms": 73,
+      "bytes": 71,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/fiscal-years",
+      "note": "fiscal-years",
+      "status": 200,
+      "ms": 540,
+      "bytes": 5721,
+      "bodyHead": "{\"data\":[{\"id\":\"cc870f8d-90ab-4fb2-9233-2e62bf863f9f\",\"organizationId\":\"72aafc99-756a-4124-911e-22d790050d25\",\"name\":\"FY2026\",\"startDate\":\"2026-01-01T00:00:00.0"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/periods",
+      "note": "periods",
+      "status": 200,
+      "ms": 152,
+      "bytes": 5389,
+      "bodyHead": "{\"data\":[{\"id\":\"b256e2fa-3c40-46a4-81da-2da4ac21a162\",\"organizationId\":\"72aafc99-756a-4124-911e-22d790050d25\",\"fiscalYearId\":\"cc870f8d-90ab-4fb2-9233-2e62bf863f"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/tax-codes",
+      "note": "tax-codes",
+      "status": 200,
+      "ms": 193,
+      "bytes": 71,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/budgets",
+      "note": "budgets",
+      "status": 200,
+      "ms": 116,
+      "bytes": 71,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/bank-accounts",
+      "note": "bank-accounts",
+      "status": 200,
+      "ms": 60,
+      "bytes": 11,
+      "bodyHead": "{\"data\":[]}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounting/bank-reconciliation",
+      "note": "bank-reconciliation",
+      "status": 200,
+      "ms": 18,
+      "bytes": 71,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/accounts/chart-of-accounts",
+      "note": "accounts chart-of-accounts (route order test)",
+      "status": 400,
+      "ms": 393,
+      "bytes": 120,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid account ID\"}]}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/suppliers/bills",
+      "note": "supplier bills",
+      "status": 400,
+      "ms": 193,
+      "bytes": 121,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid supplier ID\"}]}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/invoices?limit=5",
+      "note": "invoices",
+      "status": 200,
+      "ms": 231,
+      "bytes": 70,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":5,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/customers?limit=5",
+      "note": "customers",
+      "status": 200,
+      "ms": 33,
+      "bytes": 70,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":5,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/deals?limit=5",
+      "note": "deals",
+      "status": 200,
+      "ms": 95,
+      "bytes": 70,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":5,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/notifications",
+      "note": "notifications",
+      "status": 200,
+      "ms": 124,
+      "bytes": 71,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/branches",
+      "note": "branches",
+      "status": 200,
+      "ms": 77,
+      "bytes": 688,
+      "bodyHead": "{\"data\":[{\"id\":\"fa329813-0cd9-4a23-8594-fc6035c6d97e\",\"organizationId\":\"72aafc99-756a-4124-911e-22d790050d25\",\"branchCode\":\"01\",\"name\":\"Mombasa Branch\",\"address"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/etims/queue",
+      "note": "etims queue",
+      "status": 200,
+      "ms": 355,
+      "bytes": 71,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/products?limit=5",
+      "note": "products",
+      "status": 200,
+      "ms": 171,
+      "bytes": 70,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":5,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/purchase-orders?limit=5",
+      "note": "purchase orders",
+      "status": 200,
+      "ms": 241,
+      "bytes": 70,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":5,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/employees?limit=5",
+      "note": "employees",
+      "status": 200,
+      "ms": 119,
+      "bytes": 70,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":5,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/payroll/runs?limit=5",
+      "note": "payroll runs",
+      "status": 400,
+      "ms": 3,
+      "bytes": 124,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid payroll run ID\"}]}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/attendance?limit=5",
+      "note": "attendance",
+      "status": 404,
+      "ms": 648,
+      "bytes": 96,
+      "bodyHead": "{\"error\":\"No employee profile linked to your user account.\",\"code\":\"EMPLOYEE_PROFILE_NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/leave/requests?limit=5",
+      "note": "leave requests",
+      "status": 404,
+      "ms": 27,
+      "bytes": 70,
+      "bodyHead": "{\"error\":\"Route GET /api/leave/requests not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/channels?limit=5",
+      "note": "channels",
+      "status": 200,
+      "ms": 656,
+      "bytes": 70,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":5,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "endpoint": "/api/audit/logs?limit=5",
+      "note": "audit logs",
+      "status": 400,
+      "ms": 3,
+      "bytes": 122,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid audit log ID\"}]}"
+    }
+  ],
+  "unauthenticated": [
+    {
+      "endpoint": "/api/accounts?limit=5",
+      "status": 401,
+      "bodyHead": "{\"error\":\"Authentication required\",\"code\":\"UNAUTHORIZED\"}"
+    },
+    {
+      "endpoint": "/api/accounting/fiscal-years",
+      "status": 401,
+      "bodyHead": "{\"error\":\"Authentication required\",\"code\":\"UNAUTHORIZED\"}"
+    },
+    {
+      "endpoint": "/api/notifications",
+      "status": 401,
+      "bodyHead": "{\"error\":\"Authentication required\",\"code\":\"UNAUTHORIZED\"}"
+    },
+    {
+      "endpoint": "/api/customers?limit=5",
+      "status": 401,
+      "bodyHead": "{\"error\":\"Authentication required\",\"code\":\"UNAUTHORIZED\"}"
+    }
+  ]
+}

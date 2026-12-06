@@ -1,0 +1,1802 @@
+{
+  "generatedAt": "2026-12-04T10:31:42.965Z",
+  "repo": "C:/Users/thee-keem/Projects/Innowit-one-workspace",
+  "gitHead": "403998205f37e8ce0ea27e07004b73d03c9bf114",
+  "counts": {
+    "serverRoutes": 359,
+    "clientEndpoints": 154,
+    "matched": 131,
+    "missing": 23
+  },
+  "missing": [
+    {
+      "clientPath": "/customers/:/archive",
+      "samePrefixRoutes": [
+        "/GET /api/customers",
+        "/GET /api/customers/:id",
+        "/POST /api/customers",
+        "/PUT /api/customers/:id",
+        "/DELETE /api/customers/:id",
+        "/GET /api/customers/:customerId/contacts",
+        "/POST /api/customers/:customerId/contacts",
+        "/PUT /api/customers/:customerId/contacts/:contactId"
+      ]
+    },
+    {
+      "clientPath": "/contacts/:",
+      "samePrefixRoutes": [
+        "/GET /api/customers/:customerId/contacts",
+        "/POST /api/customers/:customerId/contacts",
+        "/PUT /api/customers/:customerId/contacts/:contactId",
+        "/DELETE /api/customers/:customerId/contacts/:contactId"
+      ]
+    },
+    {
+      "clientPath": "/contacts/:/archive",
+      "samePrefixRoutes": [
+        "/GET /api/customers/:customerId/contacts",
+        "/POST /api/customers/:customerId/contacts",
+        "/PUT /api/customers/:customerId/contacts/:contactId",
+        "/DELETE /api/customers/:customerId/contacts/:contactId"
+      ]
+    },
+    {
+      "clientPath": "/customers/:/contacts/:/primary",
+      "samePrefixRoutes": [
+        "/GET /api/customers",
+        "/GET /api/customers/:id",
+        "/POST /api/customers",
+        "/PUT /api/customers/:id",
+        "/DELETE /api/customers/:id",
+        "/GET /api/customers/:customerId/contacts",
+        "/POST /api/customers/:customerId/contacts",
+        "/PUT /api/customers/:customerId/contacts/:contactId"
+      ]
+    },
+    {
+      "clientPath": "/customers/:/activities",
+      "samePrefixRoutes": [
+        "/GET /api/customers",
+        "/GET /api/customers/:id",
+        "/POST /api/customers",
+        "/PUT /api/customers/:id",
+        "/DELETE /api/customers/:id",
+        "/GET /api/customers/:customerId/contacts",
+        "/POST /api/customers/:customerId/contacts",
+        "/PUT /api/customers/:customerId/contacts/:contactId"
+      ]
+    },
+    {
+      "clientPath": "/tasks/:/complete",
+      "samePrefixRoutes": [
+        "/GET /api/tasks",
+        "/GET /api/tasks/:id",
+        "/POST /api/tasks",
+        "/PUT /api/tasks/:id",
+        "/DELETE /api/tasks/:id"
+      ]
+    },
+    {
+      "clientPath": "/tasks/:/snooze",
+      "samePrefixRoutes": [
+        "/GET /api/tasks",
+        "/GET /api/tasks/:id",
+        "/POST /api/tasks",
+        "/PUT /api/tasks/:id",
+        "/DELETE /api/tasks/:id"
+      ]
+    },
+    {
+      "clientPath": "/sales-reps/commissions/calculate",
+      "samePrefixRoutes": [
+        "/GET /api/sales-reps/performance",
+        "/GET /api/sales-reps",
+        "/GET /api/sales-reps/quotas",
+        "/GET /api/sales-reps/quotas/:id",
+        "/POST /api/sales-reps/quotas",
+        "/PUT /api/sales-reps/quotas/:id",
+        "/DELETE /api/sales-reps/quotas/:id",
+        "/GET /api/sales-reps/commission-rules"
+      ]
+    },
+    {
+      "clientPath": "/crm/premium/custom-fields",
+      "samePrefixRoutes": [
+        "/GET /api/crm/analytics/dashboard",
+        "/GET /api/crm/analytics/pipeline",
+        "/GET /api/crm/analytics/rep-performance",
+        "/GET /api/crm/analytics/customers",
+        "/GET /api/crm/analytics/activities",
+        "/GET /api/crm/premium/saved-views",
+        "/GET /api/crm/premium/saved-views/:id",
+        "/POST /api/crm/premium/saved-views"
+      ]
+    },
+    {
+      "clientPath": "/crm/premium/custom-fields/:/:/values",
+      "samePrefixRoutes": [
+        "/GET /api/crm/analytics/dashboard",
+        "/GET /api/crm/analytics/pipeline",
+        "/GET /api/crm/analytics/rep-performance",
+        "/GET /api/crm/analytics/customers",
+        "/GET /api/crm/analytics/activities",
+        "/GET /api/crm/premium/saved-views",
+        "/GET /api/crm/premium/saved-views/:id",
+        "/POST /api/crm/premium/saved-views"
+      ]
+    },
+    {
+      "clientPath": "/crm/premium/workflows",
+      "samePrefixRoutes": [
+        "/GET /api/crm/analytics/dashboard",
+        "/GET /api/crm/analytics/pipeline",
+        "/GET /api/crm/analytics/rep-performance",
+        "/GET /api/crm/analytics/customers",
+        "/GET /api/crm/analytics/activities",
+        "/GET /api/crm/premium/saved-views",
+        "/GET /api/crm/premium/saved-views/:id",
+        "/POST /api/crm/premium/saved-views"
+      ]
+    },
+    {
+      "clientPath": "/accounting/accounts/:/ledger",
+      "samePrefixRoutes": [
+        "/GET /api/accounting/tax-codes",
+        "/POST /api/accounting/tax-codes",
+        "/PUT /api/accounting/tax-codes/:id",
+        "/POST /api/accounting/tax-codes/seed-kenya",
+        "/GET /api/accounting/exchange-rates",
+        "/POST /api/accounting/exchange-rates",
+        "/GET /api/accounting/exchange-rates/convert",
+        "/GET /api/accounting/bank-accounts"
+      ]
+    },
+    {
+      "clientPath": "/accounting/journals",
+      "samePrefixRoutes": [
+        "/GET /api/accounting/tax-codes",
+        "/POST /api/accounting/tax-codes",
+        "/PUT /api/accounting/tax-codes/:id",
+        "/POST /api/accounting/tax-codes/seed-kenya",
+        "/GET /api/accounting/exchange-rates",
+        "/POST /api/accounting/exchange-rates",
+        "/GET /api/accounting/exchange-rates/convert",
+        "/GET /api/accounting/bank-accounts"
+      ]
+    },
+    {
+      "clientPath": "/accounting/journals/:",
+      "samePrefixRoutes": [
+        "/GET /api/accounting/tax-codes",
+        "/POST /api/accounting/tax-codes",
+        "/PUT /api/accounting/tax-codes/:id",
+        "/POST /api/accounting/tax-codes/seed-kenya",
+        "/GET /api/accounting/exchange-rates",
+        "/POST /api/accounting/exchange-rates",
+        "/GET /api/accounting/exchange-rates/convert",
+        "/GET /api/accounting/bank-accounts"
+      ]
+    },
+    {
+      "clientPath": "/accounting/journals/:/reverse",
+      "samePrefixRoutes": [
+        "/GET /api/accounting/tax-codes",
+        "/POST /api/accounting/tax-codes",
+        "/PUT /api/accounting/tax-codes/:id",
+        "/POST /api/accounting/tax-codes/seed-kenya",
+        "/GET /api/accounting/exchange-rates",
+        "/POST /api/accounting/exchange-rates",
+        "/GET /api/accounting/exchange-rates/convert",
+        "/GET /api/accounting/bank-accounts"
+      ]
+    },
+    {
+      "clientPath": "/invoices/:/void",
+      "samePrefixRoutes": [
+        "/GET /api/invoices",
+        "/GET /api/invoices/:id",
+        "/POST /api/invoices",
+        "/PUT /api/invoices/:id",
+        "/POST /api/invoices/:id/validate",
+        "/POST /api/invoices/:id/post",
+        "/DELETE /api/invoices/:id",
+        "/GET /api/etims/invoices"
+      ]
+    },
+    {
+      "clientPath": "/accounting/bank-statements/:/match",
+      "samePrefixRoutes": [
+        "/GET /api/accounting/tax-codes",
+        "/POST /api/accounting/tax-codes",
+        "/PUT /api/accounting/tax-codes/:id",
+        "/POST /api/accounting/tax-codes/seed-kenya",
+        "/GET /api/accounting/exchange-rates",
+        "/POST /api/accounting/exchange-rates",
+        "/GET /api/accounting/exchange-rates/convert",
+        "/GET /api/accounting/bank-accounts"
+      ]
+    },
+    {
+      "clientPath": "/accounting/bank-statements/:/unmatch",
+      "samePrefixRoutes": [
+        "/GET /api/accounting/tax-codes",
+        "/POST /api/accounting/tax-codes",
+        "/PUT /api/accounting/tax-codes/:id",
+        "/POST /api/accounting/tax-codes/seed-kenya",
+        "/GET /api/accounting/exchange-rates",
+        "/POST /api/accounting/exchange-rates",
+        "/GET /api/accounting/exchange-rates/convert",
+        "/GET /api/accounting/bank-accounts"
+      ]
+    },
+    {
+      "clientPath": "/accounting/mpesa/stk-push",
+      "samePrefixRoutes": [
+        "/GET /api/accounting/tax-codes",
+        "/POST /api/accounting/tax-codes",
+        "/PUT /api/accounting/tax-codes/:id",
+        "/POST /api/accounting/tax-codes/seed-kenya",
+        "/GET /api/accounting/exchange-rates",
+        "/POST /api/accounting/exchange-rates",
+        "/GET /api/accounting/exchange-rates/convert",
+        "/GET /api/accounting/bank-accounts"
+      ]
+    },
+    {
+      "clientPath": "/accounting/fx-rates",
+      "samePrefixRoutes": [
+        "/GET /api/accounting/tax-codes",
+        "/POST /api/accounting/tax-codes",
+        "/PUT /api/accounting/tax-codes/:id",
+        "/POST /api/accounting/tax-codes/seed-kenya",
+        "/GET /api/accounting/exchange-rates",
+        "/POST /api/accounting/exchange-rates",
+        "/GET /api/accounting/exchange-rates/convert",
+        "/GET /api/accounting/bank-accounts"
+      ]
+    },
+    {
+      "clientPath": "/accounting/reports/profit-loss",
+      "samePrefixRoutes": [
+        "/GET /api/accounting/tax-codes",
+        "/POST /api/accounting/tax-codes",
+        "/PUT /api/accounting/tax-codes/:id",
+        "/POST /api/accounting/tax-codes/seed-kenya",
+        "/GET /api/accounting/exchange-rates",
+        "/POST /api/accounting/exchange-rates",
+        "/GET /api/accounting/exchange-rates/convert",
+        "/GET /api/accounting/bank-accounts"
+      ]
+    },
+    {
+      "clientPath": "/employees/:/archive",
+      "samePrefixRoutes": [
+        "/GET /api/employees",
+        "/GET /api/employees/:id",
+        "/POST /api/employees",
+        "/PUT /api/employees/:id",
+        "/DELETE /api/employees/:id"
+      ]
+    },
+    {
+      "clientPath": "/etims/status",
+      "samePrefixRoutes": [
+        "/GET /api/etims/config",
+        "/GET /api/etims/config/:id",
+        "/POST /api/etims/config",
+        "/PUT /api/etims/config/:id",
+        "/POST /api/etims/config/:id/test",
+        "/GET /api/etims/queue",
+        "/GET /api/etims/queue/:id",
+        "/POST /api/etims/queue/:id/retry"
+      ]
+    }
+  ],
+  "allClient": [
+    {
+      "clientPath": "/channels",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/channels",
+        "POST /api/channels"
+      ]
+    },
+    {
+      "clientPath": "/channels/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/channels/:id",
+        "PUT /api/channels/:id",
+        "DELETE /api/channels/:id"
+      ]
+    },
+    {
+      "clientPath": "/channels/:/archive",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/channels/:id/archive"
+      ]
+    },
+    {
+      "clientPath": "/channels/:/unarchive",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/channels/:id/unarchive"
+      ]
+    },
+    {
+      "clientPath": "/channels/:/members",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/channels/:id/members",
+        "GET /api/channels/:id/members"
+      ]
+    },
+    {
+      "clientPath": "/channels/:/members/:",
+      "matched": true,
+      "serverCandidates": [
+        "DELETE /api/channels/:id/members/:userId"
+      ]
+    },
+    {
+      "clientPath": "/conversations",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/conversations",
+        "POST /api/conversations"
+      ]
+    },
+    {
+      "clientPath": "/conversations/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/conversations/:id",
+        "POST /api/conversations/group"
+      ]
+    },
+    {
+      "clientPath": "/conversations/group",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/conversations/:id",
+        "POST /api/conversations/group"
+      ]
+    },
+    {
+      "clientPath": "/conversations/:/read",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/conversations/:id/read"
+      ]
+    },
+    {
+      "clientPath": "/messages",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/messages",
+        "POST /api/messages"
+      ]
+    },
+    {
+      "clientPath": "/messages/search",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/messages/search",
+        "GET /api/messages/:id",
+        "PUT /api/messages/:id",
+        "DELETE /api/messages/:id"
+      ]
+    },
+    {
+      "clientPath": "/messages/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/messages/search",
+        "GET /api/messages/:id",
+        "PUT /api/messages/:id",
+        "DELETE /api/messages/:id"
+      ]
+    },
+    {
+      "clientPath": "/messages/:/pin",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/messages/:id/pin",
+        "DELETE /api/messages/:id/pin"
+      ]
+    },
+    {
+      "clientPath": "/messages/:/reactions",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/messages/:id/reactions",
+        "GET /api/messages/:id/reactions"
+      ]
+    },
+    {
+      "clientPath": "/messages/:/reactions/:",
+      "matched": true,
+      "serverCandidates": [
+        "DELETE /api/messages/:id/reactions/:emoji"
+      ]
+    },
+    {
+      "clientPath": "/messages/:/thread",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/messages/:id/thread"
+      ]
+    },
+    {
+      "clientPath": "/notifications",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/notifications"
+      ]
+    },
+    {
+      "clientPath": "/notifications/unread-count",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/notifications/unread-count"
+      ]
+    },
+    {
+      "clientPath": "/notifications/:/read",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/notifications/:id/read"
+      ]
+    },
+    {
+      "clientPath": "/notifications/read-all",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/notifications/read-all"
+      ]
+    },
+    {
+      "clientPath": "/notifications/preferences",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/notifications/preferences",
+        "PUT /api/notifications/preferences"
+      ]
+    },
+    {
+      "clientPath": "/attachments/init",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/attachments/init",
+        "GET /api/attachments/:id",
+        "DELETE /api/attachments/:id"
+      ]
+    },
+    {
+      "clientPath": "/attachments/:/complete",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/attachments/:id/complete"
+      ]
+    },
+    {
+      "clientPath": "/attachments/:",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/attachments/init",
+        "GET /api/attachments/:id",
+        "DELETE /api/attachments/:id"
+      ]
+    },
+    {
+      "clientPath": "/attachments/:/download",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/attachments/:id/download"
+      ]
+    },
+    {
+      "clientPath": "/meetings",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/meetings",
+        "GET /api/meetings"
+      ]
+    },
+    {
+      "clientPath": "/meetings/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/meetings/:id"
+      ]
+    },
+    {
+      "clientPath": "/meetings/:/join",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/meetings/:id/join"
+      ]
+    },
+    {
+      "clientPath": "/meetings/:/leave",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/meetings/:id/leave"
+      ]
+    },
+    {
+      "clientPath": "/meetings/:/end",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/meetings/:id/end"
+      ]
+    },
+    {
+      "clientPath": "/customers",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/customers",
+        "POST /api/customers"
+      ]
+    },
+    {
+      "clientPath": "/customers/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/customers/:id",
+        "PUT /api/customers/:id",
+        "DELETE /api/customers/:id"
+      ]
+    },
+    {
+      "clientPath": "/customers/:/archive",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/customers/check-duplicates",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/customers/:id",
+        "PUT /api/customers/:id",
+        "DELETE /api/customers/:id"
+      ]
+    },
+    {
+      "clientPath": "/customers/:/contacts",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/customers/:customerId/contacts",
+        "POST /api/customers/:customerId/contacts"
+      ]
+    },
+    {
+      "clientPath": "/contacts/:",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/contacts/:/archive",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/customers/:/contacts/:/primary",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/customers/:/activities",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/deals",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/deals",
+        "POST /api/deals"
+      ]
+    },
+    {
+      "clientPath": "/deals/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/deals/:id",
+        "PUT /api/deals/:id",
+        "DELETE /api/deals/:id"
+      ]
+    },
+    {
+      "clientPath": "/deals/:/stage",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/deals/:id/stage"
+      ]
+    },
+    {
+      "clientPath": "/deals/:/reopen",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/deals/:id/reopen"
+      ]
+    },
+    {
+      "clientPath": "/deals/:/stage-history",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/deals/:id/stage-history"
+      ]
+    },
+    {
+      "clientPath": "/tasks",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/tasks",
+        "POST /api/tasks"
+      ]
+    },
+    {
+      "clientPath": "/tasks/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/tasks/:id",
+        "PUT /api/tasks/:id",
+        "DELETE /api/tasks/:id"
+      ]
+    },
+    {
+      "clientPath": "/tasks/:/complete",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/tasks/:/snooze",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/tasks/upcoming",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/tasks/:id",
+        "PUT /api/tasks/:id",
+        "DELETE /api/tasks/:id"
+      ]
+    },
+    {
+      "clientPath": "/sales-reps/performance",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/sales-reps/performance"
+      ]
+    },
+    {
+      "clientPath": "/sales-reps/:/quotas",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/sales-reps/quotas/:id",
+        "PUT /api/sales-reps/quotas/:id",
+        "DELETE /api/sales-reps/quotas/:id",
+        "GET /api/sales-reps/commission-rules/:id",
+        "PUT /api/sales-reps/commission-rules/:id",
+        "DELETE /api/sales-reps/commission-rules/:id",
+        "GET /api/sales-reps/commission-records/:id"
+      ]
+    },
+    {
+      "clientPath": "/sales-reps/quotas",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/sales-reps/quotas",
+        "POST /api/sales-reps/quotas"
+      ]
+    },
+    {
+      "clientPath": "/sales-reps/:/commissions",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/sales-reps/quotas/:id",
+        "PUT /api/sales-reps/quotas/:id",
+        "DELETE /api/sales-reps/quotas/:id",
+        "GET /api/sales-reps/commission-rules/:id",
+        "PUT /api/sales-reps/commission-rules/:id",
+        "DELETE /api/sales-reps/commission-rules/:id",
+        "GET /api/sales-reps/commission-records/:id"
+      ]
+    },
+    {
+      "clientPath": "/sales-reps/commissions/calculate",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/crm/analytics/dashboard",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/crm/analytics/dashboard"
+      ]
+    },
+    {
+      "clientPath": "/crm/analytics/pipeline",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/crm/analytics/pipeline"
+      ]
+    },
+    {
+      "clientPath": "/crm/analytics/rep-performance",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/crm/analytics/rep-performance"
+      ]
+    },
+    {
+      "clientPath": "/crm/analytics/customers",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/crm/analytics/customers"
+      ]
+    },
+    {
+      "clientPath": "/crm/premium/saved-views",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/crm/premium/saved-views",
+        "POST /api/crm/premium/saved-views"
+      ]
+    },
+    {
+      "clientPath": "/crm/premium/saved-views/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/crm/premium/saved-views/:id",
+        "PUT /api/crm/premium/saved-views/:id",
+        "DELETE /api/crm/premium/saved-views/:id"
+      ]
+    },
+    {
+      "clientPath": "/crm/premium/custom-fields/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/crm/premium/custom-fields/definitions",
+        "POST /api/crm/premium/custom-fields/definitions",
+        "GET /api/crm/premium/custom-fields/values",
+        "POST /api/crm/premium/custom-fields/values"
+      ]
+    },
+    {
+      "clientPath": "/crm/premium/custom-fields",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/crm/premium/custom-fields/:/:/values",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/crm/premium/import",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/crm/premium/import"
+      ]
+    },
+    {
+      "clientPath": "/crm/premium/import/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/crm/premium/import/:id"
+      ]
+    },
+    {
+      "clientPath": "/crm/premium/export",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/crm/premium/export"
+      ]
+    },
+    {
+      "clientPath": "/crm/premium/workflows",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/crm/premium/workflows/:/toggle",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/crm/premium/workflows/rules/:id",
+        "PUT /api/crm/premium/workflows/rules/:id",
+        "DELETE /api/crm/premium/workflows/rules/:id"
+      ]
+    },
+    {
+      "clientPath": "/accounts",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounts",
+        "POST /api/accounts"
+      ]
+    },
+    {
+      "clientPath": "/accounts/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounts/:id",
+        "PUT /api/accounts/:id",
+        "DELETE /api/accounts/:id",
+        "GET /api/accounts/chart-of-accounts"
+      ]
+    },
+    {
+      "clientPath": "/accounting/accounts/:/ledger",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/accounting/journals",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/accounting/journals/:",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/accounting/journals/:/reverse",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/invoices",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/invoices",
+        "POST /api/invoices"
+      ]
+    },
+    {
+      "clientPath": "/invoices/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/invoices/:id",
+        "PUT /api/invoices/:id",
+        "DELETE /api/invoices/:id"
+      ]
+    },
+    {
+      "clientPath": "/invoices/:/post",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/invoices/:id/post"
+      ]
+    },
+    {
+      "clientPath": "/invoices/:/void",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/payments",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/payments",
+        "POST /api/payments"
+      ]
+    },
+    {
+      "clientPath": "/payments/:/reverse",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/payments/:id/reverse"
+      ]
+    },
+    {
+      "clientPath": "/credit-notes",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/credit-notes",
+        "POST /api/credit-notes"
+      ]
+    },
+    {
+      "clientPath": "/suppliers/bills",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/suppliers/:id",
+        "PUT /api/suppliers/:id",
+        "DELETE /api/suppliers/:id",
+        "GET /api/suppliers/bills",
+        "POST /api/suppliers/bills"
+      ]
+    },
+    {
+      "clientPath": "/suppliers/bills/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/suppliers/bills/:id"
+      ]
+    },
+    {
+      "clientPath": "/suppliers/bills/:/post",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/suppliers/bills/:id/post"
+      ]
+    },
+    {
+      "clientPath": "/suppliers/payments",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/suppliers/:id",
+        "PUT /api/suppliers/:id",
+        "DELETE /api/suppliers/:id",
+        "GET /api/suppliers/payments",
+        "POST /api/suppliers/payments"
+      ]
+    },
+    {
+      "clientPath": "/suppliers/payments/:/reverse",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/suppliers/payments/:id/reverse"
+      ]
+    },
+    {
+      "clientPath": "/accounting/bank-accounts",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/bank-accounts",
+        "POST /api/accounting/bank-accounts"
+      ]
+    },
+    {
+      "clientPath": "/accounting/bank-statements",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/bank-statements"
+      ]
+    },
+    {
+      "clientPath": "/accounting/bank-statements/import",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/accounting/bank-statements/import"
+      ]
+    },
+    {
+      "clientPath": "/accounting/bank-reconciliation",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/accounting/bank-reconciliation",
+        "GET /api/accounting/bank-reconciliation"
+      ]
+    },
+    {
+      "clientPath": "/accounting/bank-reconciliation/:/auto-match",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/accounting/bank-reconciliation/:id/auto-match"
+      ]
+    },
+    {
+      "clientPath": "/accounting/bank-reconciliation/:/finalize",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/accounting/bank-reconciliation/:id/finalize"
+      ]
+    },
+    {
+      "clientPath": "/accounting/bank-statements/:/match",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/accounting/bank-statements/:/unmatch",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/accounting/mpesa",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/mpesa"
+      ]
+    },
+    {
+      "clientPath": "/accounting/mpesa/:/link-payment",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/accounting/mpesa/:id/link-payment"
+      ]
+    },
+    {
+      "clientPath": "/accounting/mpesa/stk-push",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/accounting/fiscal-years",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/fiscal-years"
+      ]
+    },
+    {
+      "clientPath": "/accounting/periods",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/periods"
+      ]
+    },
+    {
+      "clientPath": "/accounting/periods/:/soft-close",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/accounting/periods/:id/soft-close"
+      ]
+    },
+    {
+      "clientPath": "/accounting/periods/:/close",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/accounting/periods/:id/close"
+      ]
+    },
+    {
+      "clientPath": "/accounting/periods/:/reopen",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/accounting/periods/:id/reopen"
+      ]
+    },
+    {
+      "clientPath": "/accounting/tax-codes",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/tax-codes",
+        "POST /api/accounting/tax-codes"
+      ]
+    },
+    {
+      "clientPath": "/accounting/reports/vat-summary",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/reports/vat-summary"
+      ]
+    },
+    {
+      "clientPath": "/accounting/fx-rates",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/accounting/reports/fx-revaluation",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/reports/fx-revaluation"
+      ]
+    },
+    {
+      "clientPath": "/accounting/budgets",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/accounting/budgets",
+        "GET /api/accounting/budgets"
+      ]
+    },
+    {
+      "clientPath": "/accounting/budgets/:/approve",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/accounting/budgets/:id/approve"
+      ]
+    },
+    {
+      "clientPath": "/accounting/reports/trial-balance",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/reports/trial-balance"
+      ]
+    },
+    {
+      "clientPath": "/accounting/reports/profit-loss",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/accounting/reports/balance-sheet",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/reports/balance-sheet"
+      ]
+    },
+    {
+      "clientPath": "/accounting/reports/cash-flow",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/reports/cash-flow"
+      ]
+    },
+    {
+      "clientPath": "/accounting/reports/ar-ageing",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/reports/ar-ageing"
+      ]
+    },
+    {
+      "clientPath": "/accounting/reports/ap-ageing",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/reports/ap-ageing"
+      ]
+    },
+    {
+      "clientPath": "/accounting/reports/budget-variance",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/accounting/reports/budget-variance"
+      ]
+    },
+    {
+      "clientPath": "/products",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/products",
+        "POST /api/products"
+      ]
+    },
+    {
+      "clientPath": "/products/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/products/:id",
+        "PUT /api/products/:id",
+        "DELETE /api/products/:id"
+      ]
+    },
+    {
+      "clientPath": "/warehouses",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/warehouses",
+        "POST /api/warehouses"
+      ]
+    },
+    {
+      "clientPath": "/warehouses/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/warehouses/:id",
+        "PUT /api/warehouses/:id",
+        "DELETE /api/warehouses/:id"
+      ]
+    },
+    {
+      "clientPath": "/inventory/stock-levels",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/inventory/stock-levels"
+      ]
+    },
+    {
+      "clientPath": "/inventory/movements",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/inventory/movements",
+        "POST /api/inventory/movements"
+      ]
+    },
+    {
+      "clientPath": "/inventory/movements/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/inventory/movements/:id"
+      ]
+    },
+    {
+      "clientPath": "/inventory/transfer",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/inventory/transfer"
+      ]
+    },
+    {
+      "clientPath": "/inventory/reserve",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/inventory/reserve"
+      ]
+    },
+    {
+      "clientPath": "/inventory/reservations/:/release",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/inventory/reservations/:id/release"
+      ]
+    },
+    {
+      "clientPath": "/inventory/valuation",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/inventory/valuation"
+      ]
+    },
+    {
+      "clientPath": "/inventory/reorder-suggestions/generate",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/inventory/reorder-suggestions/generate"
+      ]
+    },
+    {
+      "clientPath": "/sales-orders",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/sales-orders",
+        "POST /api/sales-orders"
+      ]
+    },
+    {
+      "clientPath": "/sales-orders/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/sales-orders/:id",
+        "PUT /api/sales-orders/:id",
+        "DELETE /api/sales-orders/:id"
+      ]
+    },
+    {
+      "clientPath": "/sales-orders/:/dispatch",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/sales-orders/:id/dispatch"
+      ]
+    },
+    {
+      "clientPath": "/purchase-orders",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/purchase-orders",
+        "POST /api/purchase-orders"
+      ]
+    },
+    {
+      "clientPath": "/purchase-orders/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/purchase-orders/:id",
+        "PUT /api/purchase-orders/:id",
+        "DELETE /api/purchase-orders/:id"
+      ]
+    },
+    {
+      "clientPath": "/purchase-orders/:/approve",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/purchase-orders/:id/approve"
+      ]
+    },
+    {
+      "clientPath": "/suppliers",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/suppliers",
+        "POST /api/suppliers"
+      ]
+    },
+    {
+      "clientPath": "/suppliers/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/suppliers/:id",
+        "PUT /api/suppliers/:id",
+        "DELETE /api/suppliers/:id",
+        "GET /api/suppliers/bills",
+        "POST /api/suppliers/bills",
+        "GET /api/suppliers/payments",
+        "POST /api/suppliers/payments"
+      ]
+    },
+    {
+      "clientPath": "/suppliers/:/archive",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/suppliers/bills/:id",
+        "GET /api/suppliers/payments/:id"
+      ]
+    },
+    {
+      "clientPath": "/employees",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/employees",
+        "POST /api/employees"
+      ]
+    },
+    {
+      "clientPath": "/employees/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/employees/:id",
+        "PUT /api/employees/:id",
+        "DELETE /api/employees/:id"
+      ]
+    },
+    {
+      "clientPath": "/employees/:/archive",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/departments",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/departments",
+        "POST /api/departments"
+      ]
+    },
+    {
+      "clientPath": "/departments/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/departments/:id",
+        "PUT /api/departments/:id",
+        "DELETE /api/departments/:id"
+      ]
+    },
+    {
+      "clientPath": "/payroll",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/payroll",
+        "POST /api/payroll"
+      ]
+    },
+    {
+      "clientPath": "/payroll/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/payroll/:id"
+      ]
+    },
+    {
+      "clientPath": "/etims/status",
+      "matched": false,
+      "serverCandidates": []
+    },
+    {
+      "clientPath": "/etims/invoices",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/etims/invoices"
+      ]
+    },
+    {
+      "clientPath": "/organizations",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/organizations",
+        "POST /api/organizations"
+      ]
+    },
+    {
+      "clientPath": "/organizations/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/organizations/:id",
+        "PUT /api/organizations/:id",
+        "DELETE /api/organizations/:id"
+      ]
+    },
+    {
+      "clientPath": "/branches",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/branches",
+        "POST /api/branches"
+      ]
+    },
+    {
+      "clientPath": "/branches/:",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/branches/:id",
+        "PUT /api/branches/:id",
+        "DELETE /api/branches/:id"
+      ]
+    },
+    {
+      "clientPath": "/auth/login",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/auth/login"
+      ]
+    },
+    {
+      "clientPath": "/auth/refresh",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/auth/refresh"
+      ]
+    },
+    {
+      "clientPath": "/auth/logout",
+      "matched": true,
+      "serverCandidates": [
+        "POST /api/auth/logout"
+      ]
+    },
+    {
+      "clientPath": "/auth/me",
+      "matched": true,
+      "serverCandidates": [
+        "GET /api/auth/me"
+      ]
+    }
+  ],
+  "serverRoutes": [
+    "DELETE /api/accounts/:id  [accounts]",
+    "DELETE /api/attachments/:id  [attachments]",
+    "DELETE /api/branches/:id  [branches]",
+    "DELETE /api/channels/:id  [channels]",
+    "DELETE /api/channels/:id/members/:userId  [channels]",
+    "DELETE /api/credit-notes/:id  [creditNotes]",
+    "DELETE /api/crm/premium/custom-fields/definitions/:id  [crmPremium]",
+    "DELETE /api/crm/premium/custom-fields/values/:id  [crmPremium]",
+    "DELETE /api/crm/premium/saved-views/:id  [crmPremium]",
+    "DELETE /api/crm/premium/workflows/rules/:id  [crmPremium]",
+    "DELETE /api/customers/:customerId/contacts/:contactId  [customers]",
+    "DELETE /api/customers/:id  [customers]",
+    "DELETE /api/deals/:id  [deals]",
+    "DELETE /api/departments/:id  [departments]",
+    "DELETE /api/employees/:id  [employees]",
+    "DELETE /api/invoices/:id  [invoices]",
+    "DELETE /api/journal/:id  [journal]",
+    "DELETE /api/leave/leave-types/:id  [leave]",
+    "DELETE /api/messages/:id  [messages]",
+    "DELETE /api/messages/:id/pin  [messages]",
+    "DELETE /api/messages/:id/reactions/:emoji  [messages]",
+    "DELETE /api/organizations/:id  [organizations]",
+    "DELETE /api/products/:id  [products]",
+    "DELETE /api/purchase-orders/:id  [purchaseOrders]",
+    "DELETE /api/quotations/:id  [quotations]",
+    "DELETE /api/sales-orders/:id  [salesOrders]",
+    "DELETE /api/sales-reps/commission-rules/:id  [salesReps]",
+    "DELETE /api/sales-reps/quotas/:id  [salesReps]",
+    "DELETE /api/suppliers/:id  [suppliers]",
+    "DELETE /api/tasks/:id  [tasks]",
+    "DELETE /api/users/:id  [users]",
+    "DELETE /api/warehouses/:id  [warehouses]",
+    "GET /api/accounting/bank-accounts  [accounting]",
+    "GET /api/accounting/bank-accounts/:id  [accounting]",
+    "GET /api/accounting/bank-reconciliation  [accounting]",
+    "GET /api/accounting/bank-statements  [accounting]",
+    "GET /api/accounting/budgets  [accounting]",
+    "GET /api/accounting/exchange-rates  [accounting]",
+    "GET /api/accounting/exchange-rates/convert  [accounting]",
+    "GET /api/accounting/fiscal-years  [accounting]",
+    "GET /api/accounting/mpesa  [accounting]",
+    "GET /api/accounting/periods  [accounting]",
+    "GET /api/accounting/reports/ap-ageing  [accounting]",
+    "GET /api/accounting/reports/ar-ageing  [accounting]",
+    "GET /api/accounting/reports/balance-sheet  [accounting]",
+    "GET /api/accounting/reports/budget-variance  [accounting]",
+    "GET /api/accounting/reports/budget-variance/:budgetId  [accounting]",
+    "GET /api/accounting/reports/cash-flow  [accounting]",
+    "GET /api/accounting/reports/fx-revaluation  [accounting]",
+    "GET /api/accounting/reports/profit-and-loss  [accounting]",
+    "GET /api/accounting/reports/trial-balance  [accounting]",
+    "GET /api/accounting/reports/vat-summary  [accounting]",
+    "GET /api/accounting/tax-codes  [accounting]",
+    "GET /api/accounts  [accounts]",
+    "GET /api/accounts/:id  [accounts]",
+    "GET /api/accounts/chart-of-accounts  [accounts]",
+    "GET /api/attachments/:id  [attachments]",
+    "GET /api/attachments/:id/download  [attachments]",
+    "GET /api/attachments/:id/stream  [attachments]",
+    "GET /api/attendance  [attendance]",
+    "GET /api/attendance/:id  [attendance]",
+    "GET /api/attendance/summary  [attendance]",
+    "GET /api/audit  [audit]",
+    "GET /api/audit/:id  [audit]",
+    "GET /api/audit/entity/:entityType/:entityId  [audit]",
+    "GET /api/audit/stats  [audit]",
+    "GET /api/auth/me  [auth]",
+    "GET /api/branches  [branches]",
+    "GET /api/branches/:id  [branches]",
+    "GET /api/channels  [channels]",
+    "GET /api/channels/:id  [channels]",
+    "GET /api/channels/:id/members  [channels]",
+    "GET /api/conversations  [conversations]",
+    "GET /api/conversations/:id  [conversations]",
+    "GET /api/credit-notes  [creditNotes]",
+    "GET /api/credit-notes/:id  [creditNotes]",
+    "GET /api/crm/analytics/activities  [crmAnalytics]",
+    "GET /api/crm/analytics/customers  [crmAnalytics]",
+    "GET /api/crm/analytics/dashboard  [crmAnalytics]",
+    "GET /api/crm/analytics/pipeline  [crmAnalytics]",
+    "GET /api/crm/analytics/rep-performance  [crmAnalytics]",
+    "GET /api/crm/premium/custom-fields/definitions  [crmPremium]",
+    "GET /api/crm/premium/custom-fields/definitions/:id  [crmPremium]",
+    "GET /api/crm/premium/custom-fields/values  [crmPremium]",
+    "GET /api/crm/premium/import/:id  [crmPremium]",
+    "GET /api/crm/premium/saved-views  [crmPremium]",
+    "GET /api/crm/premium/saved-views/:id  [crmPremium]",
+    "GET /api/crm/premium/workflows/executions  [crmPremium]",
+    "GET /api/crm/premium/workflows/rules  [crmPremium]",
+    "GET /api/crm/premium/workflows/rules/:id  [crmPremium]",
+    "GET /api/customers  [customers]",
+    "GET /api/customers/:customerId/contacts  [customers]",
+    "GET /api/customers/:id  [customers]",
+    "GET /api/deals  [deals]",
+    "GET /api/deals/:id  [deals]",
+    "GET /api/deals/:id/stage-history  [deals]",
+    "GET /api/departments  [departments]",
+    "GET /api/departments/:id  [departments]",
+    "GET /api/employees  [employees]",
+    "GET /api/employees/:id  [employees]",
+    "GET /api/etims/config  [etims]",
+    "GET /api/etims/config/:id  [etims]",
+    "GET /api/etims/invoices  [etims]",
+    "GET /api/etims/queue  [etims]",
+    "GET /api/etims/queue/:id  [etims]",
+    "GET /api/etims/stats  [etims]",
+    "GET /api/import-wizard/:importId  [importWizard]",
+    "GET /api/import-wizard/history  [importWizard]",
+    "GET /api/inventory/movements  [inventory]",
+    "GET /api/inventory/movements/:id  [inventory]",
+    "GET /api/inventory/stock-levels  [inventory]",
+    "GET /api/inventory/valuation  [inventory]",
+    "GET /api/invoices  [invoices]",
+    "GET /api/invoices/:id  [invoices]",
+    "GET /api/journal  [journal]",
+    "GET /api/journal/:id  [journal]",
+    "GET /api/journal/balance-reconciliation  [journal]",
+    "GET /api/leave/leave-adjustments  [leave]",
+    "GET /api/leave/leave-balances  [leave]",
+    "GET /api/leave/leave-requests  [leave]",
+    "GET /api/leave/leave-requests/:id  [leave]",
+    "GET /api/leave/leave-types  [leave]",
+    "GET /api/leave/leave-types/:id  [leave]",
+    "GET /api/meetings  [meetings]",
+    "GET /api/meetings/:id  [meetings]",
+    "GET /api/messages  [messages]",
+    "GET /api/messages/:id  [messages]",
+    "GET /api/messages/:id/reactions  [messages]",
+    "GET /api/messages/:id/thread  [messages]",
+    "GET /api/messages/search  [messages]",
+    "GET /api/notifications  [notifications]",
+    "GET /api/notifications/preferences  [notifications]",
+    "GET /api/notifications/unread-count  [notifications]",
+    "GET /api/organizations  [organizations]",
+    "GET /api/organizations/:id  [organizations]",
+    "GET /api/payments  [payments]",
+    "GET /api/payments/:id  [payments]",
+    "GET /api/payroll  [payroll]",
+    "GET /api/payroll/:id  [payroll]",
+    "GET /api/payroll/:id/payslip/:employeeId  [payroll]",
+    "GET /api/procurement/grns  [procurement]",
+    "GET /api/procurement/requisitions  [procurement]",
+    "GET /api/procurement/rfqs  [procurement]",
+    "GET /api/procurement/rfqs/:id/quotes  [procurement]",
+    "GET /api/production/boms  [production]",
+    "GET /api/production/boms/:id  [production]",
+    "GET /api/production/orders  [production]",
+    "GET /api/production/orders/:id  [production]",
+    "GET /api/production/work-centers  [production]",
+    "GET /api/products  [products]",
+    "GET /api/products/:id  [products]",
+    "GET /api/purchase-orders  [purchaseOrders]",
+    "GET /api/purchase-orders/:id  [purchaseOrders]",
+    "GET /api/quotations  [quotations]",
+    "GET /api/quotations/:id  [quotations]",
+    "GET /api/sales-orders  [salesOrders]",
+    "GET /api/sales-orders/:id  [salesOrders]",
+    "GET /api/sales-reps  [salesReps]",
+    "GET /api/sales-reps/commission-records  [salesReps]",
+    "GET /api/sales-reps/commission-records/:id  [salesReps]",
+    "GET /api/sales-reps/commission-rules  [salesReps]",
+    "GET /api/sales-reps/commission-rules/:id  [salesReps]",
+    "GET /api/sales-reps/performance  [salesReps]",
+    "GET /api/sales-reps/quotas  [salesReps]",
+    "GET /api/sales-reps/quotas/:id  [salesReps]",
+    "GET /api/sales-returns  [salesReturns]",
+    "GET /api/sales-returns/:id  [salesReturns]",
+    "GET /api/sales/orders  [sales]",
+    "GET /api/sales/orders/:id  [sales]",
+    "GET /api/sales/shipments  [sales]",
+    "GET /api/sales/shipments/:id  [sales]",
+    "GET /api/suppliers  [suppliers]",
+    "GET /api/suppliers/:id  [suppliers]",
+    "GET /api/suppliers/bills  [supplierBills]",
+    "GET /api/suppliers/bills/:id  [supplierBills]",
+    "GET /api/suppliers/payments  [supplierPayments]",
+    "GET /api/suppliers/payments/:id  [supplierPayments]",
+    "GET /api/tasks  [tasks]",
+    "GET /api/tasks/:id  [tasks]",
+    "GET /api/users  [users]",
+    "GET /api/users/:id  [users]",
+    "GET /api/warehouses  [warehouses]",
+    "GET /api/warehouses/:id  [warehouses]",
+    "PATCH /api/attendance/:id/correct  [attendance]",
+    "PATCH /api/sales-returns/:id  [salesReturns]",
+    "POST /api/accounting/bank-accounts  [accounting]",
+    "POST /api/accounting/bank-reconciliation  [accounting]",
+    "POST /api/accounting/bank-reconciliation/:id/auto-match  [accounting]",
+    "POST /api/accounting/bank-reconciliation/:id/finalize  [accounting]",
+    "POST /api/accounting/bank-statements/import  [accounting]",
+    "POST /api/accounting/budgets  [accounting]",
+    "POST /api/accounting/budgets/:id/approve  [accounting]",
+    "POST /api/accounting/exchange-rates  [accounting]",
+    "POST /api/accounting/mpesa/:id/link-payment  [accounting]",
+    "POST /api/accounting/mpesa/callback  [accounting]",
+    "POST /api/accounting/periods/:id/close  [accounting]",
+    "POST /api/accounting/periods/:id/reopen  [accounting]",
+    "POST /api/accounting/periods/:id/soft-close  [accounting]",
+    "POST /api/accounting/tax-codes  [accounting]",
+    "POST /api/accounting/tax-codes/seed-kenya  [accounting]",
+    "POST /api/accounts  [accounts]",
+    "POST /api/attachments/:id/complete  [attachments]",
+    "POST /api/attachments/init  [attachments]",
+    "POST /api/attendance/clock-in  [attendance]",
+    "POST /api/attendance/clock-out  [attendance]",
+    "POST /api/attendance/manual  [attendance]",
+    "POST /api/auth/change-password  [auth]",
+    "POST /api/auth/login  [auth]",
+    "POST /api/auth/logout  [auth]",
+    "POST /api/auth/logout-all  [auth]",
+    "POST /api/auth/refresh  [auth]",
+    "POST /api/branches  [branches]",
+    "POST /api/channels  [channels]",
+    "POST /api/channels/:id/archive  [channels]",
+    "POST /api/channels/:id/members  [channels]",
+    "POST /api/channels/:id/unarchive  [channels]",
+    "POST /api/conversations  [conversations]",
+    "POST /api/conversations/:id/read  [conversations]",
+    "POST /api/conversations/group  [conversations]",
+    "POST /api/credit-notes  [creditNotes]",
+    "POST /api/credit-notes/:id/post  [creditNotes]",
+    "POST /api/crm/premium/custom-fields/definitions  [crmPremium]",
+    "POST /api/crm/premium/custom-fields/values  [crmPremium]",
+    "POST /api/crm/premium/export  [crmPremium]",
+    "POST /api/crm/premium/import  [crmPremium]",
+    "POST /api/crm/premium/saved-views  [crmPremium]",
+    "POST /api/crm/premium/workflows/rules  [crmPremium]",
+    "POST /api/crm/premium/workflows/rules/:id/execute  [crmPremium]",
+    "POST /api/customers  [customers]",
+    "POST /api/customers/:customerId/contacts  [customers]",
+    "POST /api/deals  [deals]",
+    "POST /api/deals/:id/reopen  [deals]",
+    "POST /api/deals/:id/stage  [deals]",
+    "POST /api/departments  [departments]",
+    "POST /api/employees  [employees]",
+    "POST /api/etims/config  [etims]",
+    "POST /api/etims/config/:id/test  [etims]",
+    "POST /api/etims/queue/:id/cancel  [etims]",
+    "POST /api/etims/queue/:id/retry  [etims]",
+    "POST /api/import-wizard/analyze  [importWizard]",
+    "POST /api/import-wizard/execute  [importWizard]",
+    "POST /api/inventory/movements  [inventory]",
+    "POST /api/inventory/reorder-suggestions/generate  [inventory]",
+    "POST /api/inventory/reservations/:id/release  [inventory]",
+    "POST /api/inventory/reserve  [inventory]",
+    "POST /api/inventory/transfer  [inventory]",
+    "POST /api/invoices  [invoices]",
+    "POST /api/invoices/:id/post  [invoices]",
+    "POST /api/invoices/:id/validate  [invoices]",
+    "POST /api/journal  [journal]",
+    "POST /api/journal/:id/post  [journal]",
+    "POST /api/journal/:id/reverse  [journal]",
+    "POST /api/journal/balance-reconciliation/apply  [journal]",
+    "POST /api/leave/leave-adjustments  [leave]",
+    "POST /api/leave/leave-requests  [leave]",
+    "POST /api/leave/leave-requests/:id/approve  [leave]",
+    "POST /api/leave/leave-requests/:id/cancel  [leave]",
+    "POST /api/leave/leave-requests/:id/reject  [leave]",
+    "POST /api/leave/leave-types  [leave]",
+    "POST /api/meetings  [meetings]",
+    "POST /api/meetings/:id/end  [meetings]",
+    "POST /api/meetings/:id/join  [meetings]",
+    "POST /api/meetings/:id/leave  [meetings]",
+    "POST /api/messages  [messages]",
+    "POST /api/messages/:id/pin  [messages]",
+    "POST /api/messages/:id/reactions  [messages]",
+    "POST /api/notifications/:id/read  [notifications]",
+    "POST /api/notifications/read-all  [notifications]",
+    "POST /api/organizations  [organizations]",
+    "POST /api/payments  [payments]",
+    "POST /api/payments/:id/allocate  [payments]",
+    "POST /api/payments/:id/post  [payments]",
+    "POST /api/payments/:id/reverse  [payments]",
+    "POST /api/payroll  [payroll]",
+    "POST /api/payroll/:id/approve  [payroll]",
+    "POST /api/payroll/:id/payslips  [payroll]",
+    "POST /api/procurement/grns  [procurement]",
+    "POST /api/procurement/grns/:id/approve  [procurement]",
+    "POST /api/procurement/requisitions  [procurement]",
+    "POST /api/procurement/requisitions/:id/approve  [procurement]",
+    "POST /api/procurement/requisitions/:id/submit  [procurement]",
+    "POST /api/procurement/rfqs  [procurement]",
+    "POST /api/procurement/rfqs/:id/award  [procurement]",
+    "POST /api/procurement/rfqs/:id/issue  [procurement]",
+    "POST /api/procurement/rfqs/:rfqId/quotes  [procurement]",
+    "POST /api/procurement/three-way-match  [procurement]",
+    "POST /api/production/boms  [production]",
+    "POST /api/production/orders  [production]",
+    "POST /api/production/orders/:id/close  [production]",
+    "POST /api/production/orders/:id/complete  [production]",
+    "POST /api/production/orders/:id/issue-materials  [production]",
+    "POST /api/production/orders/:id/release  [production]",
+    "POST /api/production/orders/:id/report-output  [production]",
+    "POST /api/production/orders/:id/update-operations  [production]",
+    "POST /api/production/work-centers  [production]",
+    "POST /api/products  [products]",
+    "POST /api/purchase-orders  [purchaseOrders]",
+    "POST /api/purchase-orders/:id/approve  [purchaseOrders]",
+    "POST /api/quotations  [quotations]",
+    "POST /api/quotations/:id/convert-to-order  [quotations]",
+    "POST /api/quotations/from-deal/:dealId  [quotations]",
+    "POST /api/sales-orders  [salesOrders]",
+    "POST /api/sales-orders/:id/dispatch  [salesOrders]",
+    "POST /api/sales-reps/commission-records/approve  [salesReps]",
+    "POST /api/sales-reps/commission-records/calculate  [salesReps]",
+    "POST /api/sales-reps/commission-rules  [salesReps]",
+    "POST /api/sales-reps/quotas  [salesReps]",
+    "POST /api/sales-returns  [salesReturns]",
+    "POST /api/sales-returns/:id/approve  [salesReturns]",
+    "POST /api/sales-returns/:id/cancel  [salesReturns]",
+    "POST /api/sales-returns/:id/inspect  [salesReturns]",
+    "POST /api/sales-returns/:id/link-credit-note  [salesReturns]",
+    "POST /api/sales-returns/:id/submit  [salesReturns]",
+    "POST /api/sales/orders  [sales]",
+    "POST /api/sales/orders/:id/allocate  [sales]",
+    "POST /api/sales/orders/:id/approve  [sales]",
+    "POST /api/sales/orders/:id/post-invoice  [sales]",
+    "POST /api/sales/orders/:id/ship  [sales]",
+    "POST /api/suppliers  [suppliers]",
+    "POST /api/suppliers/bills  [supplierBills]",
+    "POST /api/suppliers/bills/:id/post  [supplierBills]",
+    "POST /api/suppliers/payments  [supplierPayments]",
+    "POST /api/suppliers/payments/:id/allocate  [supplierPayments]",
+    "POST /api/suppliers/payments/:id/post  [supplierPayments]",
+    "POST /api/suppliers/payments/:id/reverse  [supplierPayments]",
+    "POST /api/tasks  [tasks]",
+    "POST /api/users  [users]",
+    "POST /api/warehouses  [warehouses]",
+    "PUT /api/accounting/tax-codes/:id  [accounting]",
+    "PUT /api/accounts/:id  [accounts]",
+    "PUT /api/branches/:id  [branches]",
+    "PUT /api/channels/:id  [channels]",
+    "PUT /api/crm/premium/custom-fields/definitions/:id  [crmPremium]",
+    "PUT /api/crm/premium/custom-fields/values/:id  [crmPremium]",
+    "PUT /api/crm/premium/saved-views/:id  [crmPremium]",
+    "PUT /api/crm/premium/workflows/rules/:id  [crmPremium]",
+    "PUT /api/customers/:customerId/contacts/:contactId  [customers]",
+    "PUT /api/customers/:id  [customers]",
+    "PUT /api/deals/:id  [deals]",
+    "PUT /api/departments/:id  [departments]",
+    "PUT /api/employees/:id  [employees]",
+    "PUT /api/etims/config/:id  [etims]",
+    "PUT /api/invoices/:id  [invoices]",
+    "PUT /api/journal/:id  [journal]",
+    "PUT /api/leave/leave-types/:id  [leave]",
+    "PUT /api/messages/:id  [messages]",
+    "PUT /api/notifications/preferences  [notifications]",
+    "PUT /api/organizations/:id  [organizations]",
+    "PUT /api/products/:id  [products]",
+    "PUT /api/purchase-orders/:id  [purchaseOrders]",
+    "PUT /api/quotations/:id  [quotations]",
+    "PUT /api/sales-orders/:id  [salesOrders]",
+    "PUT /api/sales-reps/commission-rules/:id  [salesReps]",
+    "PUT /api/sales-reps/quotas/:id  [salesReps]",
+    "PUT /api/sales/orders/:id  [sales]",
+    "PUT /api/suppliers/:id  [suppliers]",
+    "PUT /api/tasks/:id  [tasks]",
+    "PUT /api/users/:id  [users]",
+    "PUT /api/warehouses/:id  [warehouses]"
+  ]
+}

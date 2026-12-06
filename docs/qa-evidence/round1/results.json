@@ -1,0 +1,276 @@
+{
+  "round": "round1",
+  "startedAt": "2026-12-04T10:38:55.299Z",
+  "routes": [],
+  "defects": {
+    "accounting": [
+      {
+        "path": "/accounting/chart-of-accounts",
+        "calls": [
+          {
+            "url": "/api/inventory/stock-levels?page=1&limit=100",
+            "status": 401,
+            "method": "GET"
+          },
+          {
+            "url": "/api/warehouses?page=1&limit=50",
+            "status": 401,
+            "method": "GET"
+          },
+          {
+            "url": "/api/purchase-orders?page=1&limit=50",
+            "status": 401,
+            "method": "GET"
+          },
+          {
+            "url": "/api/suppliers?page=1&limit=50",
+            "status": 401,
+            "method": "GET"
+          }
+        ],
+        "consoleErrors": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          }
+        ],
+        "textSample": "Authentication required\n\nRetry",
+        "showsError": true
+      },
+      {
+        "path": "/accounting/journal-entries",
+        "calls": [
+          {
+            "url": "/api/accounting/journals?limit=200",
+            "status": 404,
+            "method": "GET"
+          },
+          {
+            "url": "/api/accounts?limit=100&page=1",
+            "status": 401,
+            "method": "GET"
+          }
+        ],
+        "consoleErrors": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          }
+        ],
+        "textSample": "Route GET /api/accounting/journals not found\n\nRetry",
+        "showsError": false
+      },
+      {
+        "path": "/accounting/invoices",
+        "calls": [
+          {
+            "url": "/api/invoices?limit=200",
+            "status": 401,
+            "method": "GET"
+          },
+          {
+            "url": "/api/customers?limit=500",
+            "status": 401,
+            "method": "GET"
+          }
+        ],
+        "consoleErrors": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          }
+        ],
+        "textSample": "Authentication required\n\nRetry",
+        "showsError": true
+      },
+      {
+        "path": "/accounting/supplier-bills",
+        "calls": [
+          {
+            "url": "/api/suppliers/bills?",
+            "status": 401,
+            "method": "GET"
+          }
+        ],
+        "consoleErrors": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          }
+        ],
+        "textSample": "Accounts Payable — Supplier Bills\nAP LEDGER\n\nSupplier bills, VAT/WHT calculations, and payment allocation.\n\nRefresh\nNew Supplier Bill\nAuthentication required\n✕\nALL\nDRAFT\nAPPROVED\nPOSTED\nCANCELLED\nBill #\tSupplier\tRef\tBill Date\tTotal Amount\tVAT\tStatus\tActions\n\nNo supplier bills found",
+        "showsError": true
+      },
+      {
+        "path": "/accounting/fiscal-periods",
+        "calls": [
+          {
+            "url": "/api/accounting/fiscal-years?",
+            "status": 401,
+            "method": "GET"
+          },
+          {
+            "url": "/api/accounting/periods?",
+            "status": 401,
+            "method": "GET"
+          }
+        ],
+        "consoleErrors": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          }
+        ],
+        "textSample": "Fiscal Years & Accounting Periods\nPERIOD CONTROL\n\nManage accounting periods, soft/hard close, and reopen controls.\n\nRefresh\nAuthentication required\n✕\nNo fiscal years configured. Create one via the API.",
+        "showsError": true
+      },
+      {
+        "path": "/accounting/tax-codes",
+        "calls": [
+          {
+            "url": "/api/accounting/tax-codes?",
+            "status": 401,
+            "method": "GET"
+          },
+          {
+            "url": "/api/accounting/reports/vat-summary?",
+            "status": 401,
+            "method": "GET"
+          }
+        ],
+        "consoleErrors": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          }
+        ],
+        "textSample": "Tax Codes & VAT Summary\nTAX ENGINE\n\nEffective-dated tax rules, Kenyan VAT catalogue, and WHT codes.\n\nRefresh\nNew Tax Code\nCode\tName\tKind\tRate (%)\tEffective From\tActive\n\nNo tax codes configured",
+        "showsError": false
+      },
+      {
+        "path": "/accounting/fx-rates",
+        "calls": [
+          {
+            "url": "/api/accounting/fx-rates?",
+            "status": 404,
+            "method": "GET"
+          }
+        ],
+        "consoleErrors": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+          }
+        ],
+        "textSample": "FX Exchange Rates\nMULTI-CURRENCY\n\nCapture and manage exchange rates for multi-currency transactions.\n\nRefresh\nCapture Rate\nRoute GET /api/accounting/fx-rates not found\n✕\nCurrency Pair\tRate\tInverse\tRate Date\tSource Type\tCaptured At\n\nNo exchange rates captured",
+        "showsError": false
+      },
+      {
+        "path": "/accounting/budgets",
+        "calls": [
+          {
+            "url": "/api/accounting/fiscal-years?",
+            "status": 401,
+            "method": "GET"
+          },
+          {
+            "url": "/api/accounting/budgets?",
+            "status": 401,
+            "method": "GET"
+          }
+        ],
+        "consoleErrors": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          }
+        ],
+        "textSample": "Budgets & Variance\nPLANNING\n\nFiscal-year budgets, approval workflow, and budget-vs-actual variance analysis.\n\nRefresh\nNew Budget\nAuthentication required\n✕\nAuthentication required\nRetry\nFISCAL YEAR\nNo fiscal years\nBudgets\nVariance\nBudget Name\tFiscal Year\tVersion\tLines\tStatus\tTotal Budget\tActions\n\nNo budgets found\nShowing 0 budgets",
+        "showsError": true
+      },
+      {
+        "path": "/accounting/bank-reconciliation",
+        "calls": [
+          {
+            "url": "/api/accounting/bank-accounts?limit=200",
+            "status": 401,
+            "method": "GET"
+          },
+          {
+            "url": "/api/accounting/mpesa?limit=100",
+            "status": 401,
+            "method": "GET"
+          }
+        ],
+        "consoleErrors": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          }
+        ],
+        "textSample": "Bank Reconciliation & M-Pesa\nPHASE 5\n\nReconcile bank statements to the ledger and track the M-Pesa transaction ledger.\n\nBank Reconciliation\nM-Pesa\nRefresh\nAuthentication required\nAuthentication required\nBANK / CASH ACCOUNTS\nNo bank accounts configured for this organization.\nSelect a bank account to view statements and reconciliations.",
+        "showsError": true
+      },
+      {
+        "path": "/accounting/reports",
+        "calls": [
+          {
+            "url": "/api/accounting/reports/trial-balance?from=2026-01-01&to=2026-12-04",
+            "status": 401,
+            "method": "GET"
+          }
+        ],
+        "consoleErrors": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+          }
+        ],
+        "textSample": "Financial Reports\nLIVE LEDGER\n\nReal-time financial statements derived from posted general ledger entries.\n\nFrom:\nTo:\nRun Report\nTrial Balance\nProfit & Loss\nBalance Sheet\nCash Flow\nAR Ageing\nAP Ageing\nVAT Summary\nBudget Variance\nAuthentication required",
+        "showsError": true
+      }
+    ]
+  },
+  "console": [],
+  "finishedAt": "2026-12-04T10:40:11.232Z"
+}

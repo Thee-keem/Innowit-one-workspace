@@ -1,0 +1,2963 @@
+{
+  "round": "round2",
+  "startedAt": "2026-12-04T14:49:29.245Z",
+  "routes": [
+    {
+      "viewport": "max-1920x1080",
+      "path": "/collaboration",
+      "label": "Channels & Chat",
+      "group": "COLLABORATION",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__collaboration.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Team Collaboration Engine\nPHASE 2 CORE\n\nChannels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and demonstration huddles.\n\nJoin Huddle (#general)\nChannels & Messages\n6\nLiving Notes & Docs\n3\nWorkspace Files & Vault\n6\nReal-time State: Synced (Local V2)\nWORKSPACE CHANNELS\ngeneral\n2\nfinance-ops\n1\nkra-etims-rollout\n1\nsales-nairobi\n1\ninventory-logistics\n1\nexecutive-board\n0\nLive Audio Huddle\nJoin (4 Active)\nEncrypted in-browser WebRTC signaling simulation.\ngenera"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/collaboration/notes",
+      "label": "Notes & Living Docs",
+      "group": "COLLABORATION",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__collaboration_notes.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Team Collaboration Engine\nPHASE 2 CORE\n\nChannels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and demonstration huddles.\n\nJoin Huddle (#general)\nChannels & Messages\n6\nLiving Notes & Docs\n3\nWorkspace Files & Vault\n6\nReal-time State: Synced (Local V2)\nShared Operational Notes\nLIVING DOCS\n\nCollaborative knowledge documents with bi-directional lineage to CRM accounts, deals, and ERP invoices.\n\nNew Shared Note\nALL\nSALES\nFINANCE\nCOMPLIANCE\nENGINEERING\nSafaricom"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/collaboration/files",
+      "label": "Workspace Files & Vault",
+      "group": "COLLABORATION",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__collaboration_files.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Team Collaboration Engine\nPHASE 2 CORE\n\nChannels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and demonstration huddles.\n\nJoin Huddle (#general)\nChannels & Messages\n6\nLiving Notes & Docs\n3\nWorkspace Files & Vault\n6\nReal-time State: Synced (Local V2)\nWorkspace Asset & File Repository\nCENTRAL VAULT\n\nEncrypted documents, fiscal eTIMS receipts, supplier contracts, and audit spreadsheets.\n\nUpload Workspace File\nTOTAL INDEXED FILES\n6 Assets\nAudited across all 6"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/crm/dashboard",
+      "label": "CRM Dashboard",
+      "group": "CRM & SALES",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__crm_dashboard.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "CRM & Sales Pipeline Management\nPHASE 3 INTEGRATED\n\nCustomer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.\n\nUnable to connect to server. Using local seed data. Changes will not be persisted.\nCRM Dashboard\nCustomer Accounts\n8\n6-Stage Deals Kanban\n7\nTasks & Activities\n6\nCRM Pipeline Intelligence & Performance Dashboard\nREAL-TIME\n\nExecutive sales velocity, weighted opportunity forecasting, and sales representative quota attainme"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load customers from server: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async fetchCrmStateFromServer (http://localhost:3002/src/modules/crm/store.ts:106:19)\n    at async syncWithServer (http://localhost:3002/src/components/views/CrmView.tsx:39:24)"
+        },
+        {
+          "type": "error",
+          "text": "CRM Server sync error: Error: Failed to load customers from server\n    at fetchCrmStateFromServer (http://localhost:3002/src/modules/crm/store.ts:112:9)\n    at async syncWithServer (http://localhost:3002/src/components/views/CrmView.tsx:39:24)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/crm/customers",
+      "label": "Customers",
+      "group": "CRM & SALES",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__crm_customers.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "CRM & Sales Pipeline Management\nPHASE 3 INTEGRATED\n\nCustomer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.\n\nUnable to connect to server. Using local seed data. Changes will not be persisted.\nCRM Dashboard\nCustomer Accounts\n8\n6-Stage Deals Kanban\n7\nTasks & Activities\n6\nAll Statuses\nActive Accounts\nDebtors with Outstanding Balance\nInactive Accounts\nAdd Customer\nREGISTERED ACCOUNTS\n8 Enterprise Clients\nAll accounts verified on K"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/crm/deals",
+      "label": "Deals Pipeline",
+      "group": "CRM & SALES",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__crm_deals.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "CRM & Sales Pipeline Management\nPHASE 3 INTEGRATED\n\nCustomer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.\n\nUnable to connect to server. Using local seed data. Changes will not be persisted.\nCRM Dashboard\nCustomer Accounts\n8\n6-Stage Deals Kanban\n7\nTasks & Activities\n6\nAll Sales Representatives\nKevin Mutiso\nGrace Akinyi\nAlex Kibet\nNew Deal\nShowing 7 deals across 6 pipeline stages\nActive Pipeline Value: Ksh 41,700,000.00\n1. New"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/crm/tasks",
+      "label": "Tasks & Activities",
+      "group": "CRM & SALES",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__crm_tasks.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "CRM & Sales Pipeline Management\nPHASE 3 INTEGRATED\n\nCustomer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.\n\nUnable to connect to server. Using local seed data. Changes will not be persisted.\nCRM Dashboard\nCustomer Accounts\n8\n6-Stage Deals Kanban\n7\nTasks & Activities\n6\nAll Priorities\nUrgent Only\nHigh Priority\nMedium Priority\nLow Priority\nAdd Task\nALL\nPENDING\nIN PROGRESS\nCOMPLETED\nPending: 5\n5 Overdue\nSend Revised SLA Appendix "
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/accounting/chart-of-accounts",
+      "label": "Chart of Accounts",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__accounting_chart-of-accounts.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Too many requests, please try again later\n\nRetry"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/accounting/journal-entries",
+      "label": "Journal Entries",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__accounting_journal-entries.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Too many requests, please try again later\n\nRetry"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/accounting/invoices",
+      "label": "Sales Invoices",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__accounting_invoices.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Too many requests, please try again later\n\nRetry"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/accounting/supplier-bills",
+      "label": "Supplier Bills",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__accounting_supplier-bills.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Accounts Payable — Supplier Bills\nAP LEDGER\n\nSupplier bills, VAT/WHT calculations, and payment allocation.\n\nRefresh\nNew Supplier Bill\nToo many requests, please try again later\n✕\nALL\nDRAFT\nAPPROVED\nPOSTED\nCANCELLED\nBill #\tSupplier\tRef\tBill Date\tTotal Amount\tVAT\tStatus\tActions\n\nNo supplier bills found"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/accounting/fiscal-periods",
+      "label": "Fiscal Periods",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__accounting_fiscal-periods.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Fiscal Years & Accounting Periods\nPERIOD CONTROL\n\nManage accounting periods, soft/hard close, and reopen controls.\n\nRefresh\nToo many requests, please try again later\n✕\nNo fiscal years configured. Create one via the API."
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/accounting/tax-codes",
+      "label": "Tax Codes & VAT",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__accounting_tax-codes.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Tax Codes & VAT Summary\nTAX ENGINE\n\nEffective-dated tax rules, Kenyan VAT catalogue, and WHT codes.\n\nRefresh\nNew Tax Code\nCode\tName\tKind\tRate (%)\tEffective From\tActive\n\nNo tax codes configured"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/accounting/fx-rates",
+      "label": "FX Rates",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__accounting_fx-rates.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "FX Exchange Rates\nMULTI-CURRENCY\n\nCapture and manage exchange rates for multi-currency transactions.\n\nRefresh\nCapture Rate\nToo many requests, please try again later\n✕\nCurrency Pair\tRate\tInverse\tRate Date\tSource Type\tCaptured At\n\nNo exchange rates captured"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/accounting/budgets",
+      "label": "Budgets",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__accounting_budgets.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Budgets & Variance\nPLANNING\n\nFiscal-year budgets, approval workflow, and budget-vs-actual variance analysis.\n\nRefresh\nNew Budget\nToo many requests, please try again later\n✕\nToo many requests, please try again later\nRetry\nFISCAL YEAR\nNo fiscal years\nBudgets\nVariance\nBudget Name\tFiscal Year\tVersion\tLines\tStatus\tTotal Budget\tActions\n\nNo budgets found\nShowing 0 budgets"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/accounting/bank-reconciliation",
+      "label": "Bank Reconciliation",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__accounting_bank-reconciliation.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Bank Reconciliation & M-Pesa\nPHASE 5\n\nReconcile bank statements to the ledger and track the M-Pesa transaction ledger.\n\nBank Reconciliation\nM-Pesa\nRefresh\nToo many requests, please try again later\nToo many requests, please try again later\nBANK / CASH ACCOUNTS\nNo bank accounts configured for this organization.\nSelect a bank account to view statements and reconciliations."
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/accounting/reports",
+      "label": "Financial Reports (Live)",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__accounting_reports.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Financial Reports\nLIVE LEDGER\n\nReal-time financial statements derived from posted general ledger entries.\n\nFrom:\nTo:\nRun Report\nTrial Balance\nProfit & Loss\nBalance Sheet\nCash Flow\nAR Ageing\nAP Ageing\nVAT Summary\nBudget Variance\nToo many requests, please try again later"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/inventory/products",
+      "label": "Inventory & Stock",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__inventory_products.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Failed to load inventory data: Too many requests, please try again later\nRetry\nInventory & Multi-Warehouse Operations\nERP CORE\n\nMulti-facility stock tracking, bin locations, immutable movements ledger, and KRA eTIMS tax classification mapping.\n\nTransfer Stock\nStock Adjustment\nAdd Product / SKU\nTOTAL INVENTORY VALUATION\nKsh 0.00\nGL Asset Account 1300 Balance\nACTIVE CATALOG SKUS\n0 Items across 0 Facilities\nNairobi, Mombasa, Kisumu\nREPLENISHMENT ALERTS\nOptimal Stock\nAutomatic Reorder Trigger\nFIXED "
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": true
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/procurement/purchase-orders",
+      "label": "Purchase Orders",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__procurement_purchase-orders.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Failed to load procurement data: Too many requests, please try again later\nRetry\nProcurement & Order Fulfillment\nSUPPLY CHAIN\n\nEnd-to-end 8-step procurement workflow, Purchase Orders, Goods Receipt Notes (GRN), 3-way matching bills, and commercial sales order fulfillment.\n\nAdd Vendor\nCreate Sales Order\nCreate Purchase Order\nTOTAL PURCHASE COMMITMENT\nKsh 0.00\n0 Purchase Orders Issued\nPENDING PO APPROVALS\nAll POs Cleared\nFinance Manager / Admin Signoff\nGRN RECEIPTS DELIVERED\n0 Goods Receipt Notes\n"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": true
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/sales-fulfillment",
+      "label": "Sales Fulfillment",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__sales-fulfillment.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Failed to load fulfillment data: Too many requests, please try again later\nRetry\nSales Fulfillment Workspace\nPHASE 5.4\n\nOrder → Reserve/Allocate → Pick/Pack/Ship → Invoice Linkage. Real-time inventory reservations and shipment tracking.\n\nORDERS IN QUEUE\n0\n0 total | All statuses\nAWAITING ALLOCATION\nAll Allocated\nINVENTORY_MANAGER / SALES_MANAGER\nREADY TO SHIP\n0\nAllocated, not yet shipped\nAWAITING INVOICE\n0\nFINANCE_MANAGER posts AR\nAll Statuses\nApproved\nPartially Allocated\nFully Allocated\nPartiall"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": true
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/sales-returns",
+      "label": "Sales Returns",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__sales-returns.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Sales Returns & RMA\n\nManage customer returns, inspections, restocking, and credit note linkage\n\nNew Return\nSearch\nStatus\nAll Statuses\nDraft\nPending Inspection\nInspected\nApproved\nRejected\nRestocked\nQuarantined\nCancelled\nCustomer\nAll Customers\nToo many requests, please try again later"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to fetch reference data ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async Promise.all (index 0)\n    at async http://localhost:3002/src/components/views/SalesReturnsView.tsx:93:45"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/hr/payroll",
+      "label": "HR & Payroll",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__hr_payroll.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Too many requests, please try again later\n\nRetry"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/hr/attendance",
+      "label": "Attendance",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__hr_attendance.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Attendance\nClock In/Out\nRecords\nCorrections\nSummary\nToo many requests, please try again later\nToday's Attendance\n\nNo attendance record for today yet.\n\nClock In"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load today record: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async loadTodayRecord (http://localhost:3002/src/components/views/AttendanceView.tsx:92:16)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load employees: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://localhost:3002/src/components/views/AttendanceView.tsx:106:16)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/hr/leave",
+      "label": "Leave Management",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__hr_leave.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Leave Management\nMy Requests\nTeam Requests\nLeave Types\nBalances\nAdjustments\nMy Leave Requests\nRequest #\tType\tPeriod\tDays\tStatus\tActions\nNo leave requests yet. Click \"New Request\" to submit one."
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load employees: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://localhost:3002/src/components/views/LeaveView.tsx:141:16)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load leave types: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async loadLeaveTypesForDropdown (http://localhost:3002/src/components/views/LeaveView.tsx:130:16)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/etims/configuration",
+      "label": "eTIMS Setup",
+      "group": "TAX COMPLIANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__etims_configuration.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)\nSANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED\n\nKenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.\n\nEngage Production...\nTransmit Outbox (1)\nAIR-GAP PROTECTION\nAIR-GAP ENGAGED (TEST)\n\nSandbox certificates prevent real fiscal liabilities on KRA servers.\n\nREGISTERED TAXPAYER PIN\nP051234567Z\n\nInnowit Technologies Limited • Branch: 00\n\nCONTROL UNIT G"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/etims/queue",
+      "label": "Submission Queue",
+      "group": "TAX COMPLIANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__etims_queue.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)\nSANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED\n\nKenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.\n\nEngage Production...\nTransmit Outbox (1)\nAIR-GAP PROTECTION\nAIR-GAP ENGAGED (TEST)\n\nSandbox certificates prevent real fiscal liabilities on KRA servers.\n\nREGISTERED TAXPAYER PIN\nP051234567Z\n\nInnowit Technologies Limited • Branch: 00\n\nCONTROL UNIT G"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/etims/credit-notes",
+      "label": "Credit Notes",
+      "group": "TAX COMPLIANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__etims_credit-notes.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)\nSANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED\n\nKenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.\n\nEngage Production...\nTransmit Outbox (1)\nAIR-GAP PROTECTION\nAIR-GAP ENGAGED (TEST)\n\nSandbox certificates prevent real fiscal liabilities on KRA servers.\n\nREGISTERED TAXPAYER PIN\nP051234567Z\n\nInnowit Technologies Limited • Branch: 00\n\nCONTROL UNIT G"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/etims/reconciliation",
+      "label": "3-Way Reconciliation",
+      "group": "TAX COMPLIANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__etims_reconciliation.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)\nSANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED\n\nKenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.\n\nEngage Production...\nTransmit Outbox (1)\nAIR-GAP PROTECTION\nAIR-GAP ENGAGED (TEST)\n\nSandbox certificates prevent real fiscal liabilities on KRA servers.\n\nREGISTERED TAXPAYER PIN\nP051234567Z\n\nInnowit Technologies Limited • Branch: 00\n\nCONTROL UNIT G"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/bi/executive",
+      "label": "Executive BI Dashboard",
+      "group": "BI & AUTOMATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__bi_executive.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Executive Business Intelligence\nLIVE ANALYTICS\n\nReal-time cross-functional financial intelligence, working capital monitors, operational margins, and commercial leaderboards.\n\nTODAY\nTHIS MONTH\nTHIS QUARTER\nTHIS YEAR\nALL TIME\nExport CSV\nPrint PDF\nCASH RUNWAY\n13.8 Months\nKsh 5,185,500.00 liquid reserve\nWORKING CAPITAL\nKsh 165,086,500.00\nAssets: Ksh 167,464,500.00\nGROSS MARGIN\n50.1%\nGP: Ksh 3,430,000.00\nNET OPERATING MARGIN\n33.7%\nNet: Ksh 2,305,500.00\nINVENTORY VALUE\nKsh 162,279,000.00\n3 catalog it"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/bi/automations",
+      "label": "Workflow Automations",
+      "group": "BI & AUTOMATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__bi_automations.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Event-Driven Workflow Automation\nENGINE ACTIVE\n\nTrigger-condition-action workflow engine continuously orchestrating inventory replenishment, debt escalation, and executive gatekeeping.\n\nCreate Rule\nRun All Rules Now\nACTIVE RULES\n6\nof 6 total\nTOTAL RULE EXECUTIONS\n43\nLive Event Bus\nEXECUTION LOGS CAPTURED\n5\nevents logged\nENGINE STATUS\nCRON RUNNER READY\nACTIVE AUTOMATION RULES (6)\nEXECUTION HISTORY & LOGS (5)\nSTOCK_BELOW_REORDER\nStock Below Reorder Level Alert\n\nScans inventory catalog for products"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/system/audit-logs",
+      "label": "System Audit Trail",
+      "group": "SYSTEM GOVERNANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__system_audit-logs.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Immutable System Audit Trail\nTAMPER-RESISTANT LOG\n\nComplete append-only audit trail capturing user identities, client IPs, state mutations, GL postings, and fiscal compliance transmissions.\n\nExport Audit Trail (CSV)\nTOTAL AUDIT EVENTS\n8\nimmutable rows\nGENERAL LEDGER POSTINGS\n4\nbalanced transactions\nTAX TRANSMISSIONS\n1\nKRA submissions\nACTIVE OPERATORS\n1\nRBAC identities\nEntity:\nAll Entities\nSales Invoice\nJournal Entry\nStock Movement\nPurchase Order\nGoods Receipt\nPayroll Run\nCustomer\nAutomation Rule"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/system/rbac",
+      "label": "12-Role RBAC Matrix",
+      "group": "SYSTEM GOVERNANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__system_rbac.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 2,
+        "offenders": [
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 2062
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 2172
+          }
+        ],
+        "textSample": "12-Role RBAC Specification & Governance Matrix\nSECURITY ARCHITECTURE\n\nAuthoritative operational access boundaries spanning 12 standardized enterprise roles and 10 ERP subsystems.\n\nSwitch Active Test Role (SUPER_ADMIN)\nAll 12 Roles Matrix\nSuper Admin\nSystem Administrator\nC-Suite Executive\nFinance Manager\nLead Accountant\nSales Director\nSenior Sales Representative\nProcurement Specialist\nWarehouse & Inventory Manager\nHR & People Manager\nTechnical Project Lead\nStaff Member\nENTERPRISE ROLE\tCOLLABORATI"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "max-1920x1080",
+      "path": "/system/hardening",
+      "label": "Acceptance & Hardening",
+      "group": "SYSTEM GOVERNANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/max-1920x1080__system_hardening.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Production Hardening & Acceptance Verification\n2 GATE(S) FAILED\n\nLive verification of the 5 Mandatory Acceptance Gates, Kenya eTIMS Air-Gap isolation, and 12-role demo provisioning.\n\nExport JSON Report\nRun All 5 Gates\nAcceptance Gates\n3 / 5\n17/19 assertions passing\nExecution Latency\n0.6 ms\nLast run · 2026-12-04 14:50:11\neTIMS Air-Gap Status\nSANDBOX LOCKED\nProduction KRA traffic blocked\nRBAC Demo Identities\n12 Roles\nActive · Super Admin\nMandatory Acceptance Gates (5)\nProduction Air-Gap Verificati"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/collaboration",
+      "label": "Channels & Chat",
+      "group": "COLLABORATION",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__collaboration.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 3,
+        "offenders": [
+          {
+            "tag": "SPAN",
+            "cls": "ml-2 font-mono text-[11px] text-[#1B2436] font-medium border-l border-[#D8E2EC] pl-2",
+            "right": 1383
+          },
+          {
+            "tag": "DIV",
+            "cls": "flex items-center gap-2",
+            "right": 1288
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#1B2436] text-white hover:bg-[#27334D] ",
+            "right": 1288
+          }
+        ],
+        "textSample": "Team Collaboration Engine\nPHASE 2 CORE\n\nChannels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and demonstration huddles.\n\nJoin Huddle (#general)\nChannels & Messages\n6\nLiving Notes & Docs\n3\nWorkspace Files & Vault\n6\nReal-time State: Synced (Local V2)\nWORKSPACE CHANNELS\ngeneral\n2\nfinance-ops\n1\nkra-etims-rollout\n1\nsales-nairobi\n1\ninventory-logistics\n1\nexecutive-board\n0\nLive Audio Huddle\nJoin (4 Active)\nEncrypted in-browser WebRTC signaling simulation.\ngenera"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/collaboration/notes",
+      "label": "Notes & Living Docs",
+      "group": "COLLABORATION",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__collaboration_notes.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Team Collaboration Engine\nPHASE 2 CORE\n\nChannels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and demonstration huddles.\n\nJoin Huddle (#general)\nChannels & Messages\n6\nLiving Notes & Docs\n3\nWorkspace Files & Vault\n6\nReal-time State: Synced (Local V2)\nShared Operational Notes\nLIVING DOCS\n\nCollaborative knowledge documents with bi-directional lineage to CRM accounts, deals, and ERP invoices.\n\nNew Shared Note\nALL\nSALES\nFINANCE\nCOMPLIANCE\nENGINEERING\nSafaricom"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/collaboration/files",
+      "label": "Workspace Files & Vault",
+      "group": "COLLABORATION",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__collaboration_files.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Team Collaboration Engine\nPHASE 2 CORE\n\nChannels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and demonstration huddles.\n\nJoin Huddle (#general)\nChannels & Messages\n6\nLiving Notes & Docs\n3\nWorkspace Files & Vault\n6\nReal-time State: Synced (Local V2)\nWorkspace Asset & File Repository\nCENTRAL VAULT\n\nEncrypted documents, fiscal eTIMS receipts, supplier contracts, and audit spreadsheets.\n\nUpload Workspace File\nTOTAL INDEXED FILES\n6 Assets\nAudited across all 6"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/crm/dashboard",
+      "label": "CRM Dashboard",
+      "group": "CRM & SALES",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__crm_dashboard.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "CRM & Sales Pipeline Management\nPHASE 3 INTEGRATED\n\nCustomer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.\n\nUnable to connect to server. Using local seed data. Changes will not be persisted.\nCRM Dashboard\nCustomer Accounts\n8\n6-Stage Deals Kanban\n7\nTasks & Activities\n6\nCRM Pipeline Intelligence & Performance Dashboard\nREAL-TIME\n\nExecutive sales velocity, weighted opportunity forecasting, and sales representative quota attainme"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load customers from server: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async fetchCrmStateFromServer (http://localhost:3002/src/modules/crm/store.ts:106:19)\n    at async syncWithServer (http://localhost:3002/src/components/views/CrmView.tsx:39:24)"
+        },
+        {
+          "type": "error",
+          "text": "CRM Server sync error: Error: Failed to load customers from server\n    at fetchCrmStateFromServer (http://localhost:3002/src/modules/crm/store.ts:112:9)\n    at async syncWithServer (http://localhost:3002/src/components/views/CrmView.tsx:39:24)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/crm/customers",
+      "label": "Customers",
+      "group": "CRM & SALES",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__crm_customers.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 37,
+        "offenders": [
+          {
+            "tag": "TABLE",
+            "cls": "w-full text-left text-xs",
+            "right": 1303
+          },
+          {
+            "tag": "THEAD",
+            "cls": "bg-[#1B2436] text-white select-none",
+            "right": 1303
+          },
+          {
+            "tag": "TR",
+            "cls": "",
+            "right": 1303
+          },
+          {
+            "tag": "TH",
+            "cls": "px-4 py-3 font-semibold text-right",
+            "right": 1303
+          },
+          {
+            "tag": "TBODY",
+            "cls": "divide-y divide-[#D8E2EC] text-[#0F172A]",
+            "right": 1303
+          },
+          {
+            "tag": "TR",
+            "cls": "hover:bg-[#F8FAFC] transition-colors cursor-pointer group",
+            "right": 1303
+          }
+        ],
+        "textSample": "CRM & Sales Pipeline Management\nPHASE 3 INTEGRATED\n\nCustomer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.\n\nUnable to connect to server. Using local seed data. Changes will not be persisted.\nCRM Dashboard\nCustomer Accounts\n8\n6-Stage Deals Kanban\n7\nTasks & Activities\n6\nAll Statuses\nActive Accounts\nDebtors with Outstanding Balance\nInactive Accounts\nAdd Customer\nREGISTERED ACCOUNTS\n8 Enterprise Clients\nAll accounts verified on K"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/crm/deals",
+      "label": "Deals Pipeline",
+      "group": "CRM & SALES",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__crm_deals.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 85,
+        "offenders": [
+          {
+            "tag": "DIV",
+            "cls": "rounded-xl border border-[#D8E2EC] bg-[#F8FAFC] flex flex-col w-[220px] min-w-[220px] max-",
+            "right": 1428
+          },
+          {
+            "tag": "DIV",
+            "cls": "p-3 border-b border-[#D8E2EC] bg-[#1B2436] text-white rounded-t-xl",
+            "right": 1427
+          },
+          {
+            "tag": "DIV",
+            "cls": "flex items-center justify-between",
+            "right": 1415
+          },
+          {
+            "tag": "SPAN",
+            "cls": "font-bold text-xs truncate",
+            "right": 1305
+          },
+          {
+            "tag": "SPAN",
+            "cls": "text-[10px] bg-[#27334D] text-[#D8E2EC] px-1.5 py-0.2 rounded-full font-mono",
+            "right": 1415
+          },
+          {
+            "tag": "DIV",
+            "cls": "mt-1 flex items-center justify-between text-[10px] text-slate-300 font-mono",
+            "right": 1415
+          }
+        ],
+        "textSample": "CRM & Sales Pipeline Management\nPHASE 3 INTEGRATED\n\nCustomer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.\n\nUnable to connect to server. Using local seed data. Changes will not be persisted.\nCRM Dashboard\nCustomer Accounts\n8\n6-Stage Deals Kanban\n7\nTasks & Activities\n6\nAll Sales Representatives\nKevin Mutiso\nGrace Akinyi\nAlex Kibet\nNew Deal\nShowing 7 deals across 6 pipeline stages\nActive Pipeline Value: Ksh 41,700,000.00\n1. New"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/crm/tasks",
+      "label": "Tasks & Activities",
+      "group": "CRM & SALES",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__crm_tasks.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "CRM & Sales Pipeline Management\nPHASE 3 INTEGRATED\n\nCustomer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.\n\nUnable to connect to server. Using local seed data. Changes will not be persisted.\nCRM Dashboard\nCustomer Accounts\n8\n6-Stage Deals Kanban\n7\nTasks & Activities\n6\nAll Priorities\nUrgent Only\nHigh Priority\nMedium Priority\nLow Priority\nAdd Task\nALL\nPENDING\nIN PROGRESS\nCOMPLETED\nPending: 5\n5 Overdue\nSend Revised SLA Appendix "
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/accounting/chart-of-accounts",
+      "label": "Chart of Accounts",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__accounting_chart-of-accounts.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Too many requests, please try again later\n\nRetry"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/accounting/journal-entries",
+      "label": "Journal Entries",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__accounting_journal-entries.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Too many requests, please try again later\n\nRetry"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/accounting/invoices",
+      "label": "Sales Invoices",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__accounting_invoices.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Too many requests, please try again later\n\nRetry"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/accounting/supplier-bills",
+      "label": "Supplier Bills",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__accounting_supplier-bills.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Accounts Payable — Supplier Bills\nAP LEDGER\n\nSupplier bills, VAT/WHT calculations, and payment allocation.\n\nRefresh\nNew Supplier Bill\nToo many requests, please try again later\n✕\nALL\nDRAFT\nAPPROVED\nPOSTED\nCANCELLED\nBill #\tSupplier\tRef\tBill Date\tTotal Amount\tVAT\tStatus\tActions\n\nNo supplier bills found"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/accounting/fiscal-periods",
+      "label": "Fiscal Periods",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__accounting_fiscal-periods.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Fiscal Years & Accounting Periods\nPERIOD CONTROL\n\nManage accounting periods, soft/hard close, and reopen controls.\n\nRefresh\nToo many requests, please try again later\n✕\nNo fiscal years configured. Create one via the API."
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/accounting/tax-codes",
+      "label": "Tax Codes & VAT",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__accounting_tax-codes.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Tax Codes & VAT Summary\nTAX ENGINE\n\nEffective-dated tax rules, Kenyan VAT catalogue, and WHT codes.\n\nRefresh\nNew Tax Code\nCode\tName\tKind\tRate (%)\tEffective From\tActive\n\nNo tax codes configured"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/accounting/fx-rates",
+      "label": "FX Rates",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__accounting_fx-rates.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "FX Exchange Rates\nMULTI-CURRENCY\n\nCapture and manage exchange rates for multi-currency transactions.\n\nRefresh\nCapture Rate\nToo many requests, please try again later\n✕\nCurrency Pair\tRate\tInverse\tRate Date\tSource Type\tCaptured At\n\nNo exchange rates captured"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/accounting/budgets",
+      "label": "Budgets",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__accounting_budgets.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Budgets & Variance\nPLANNING\n\nFiscal-year budgets, approval workflow, and budget-vs-actual variance analysis.\n\nRefresh\nNew Budget\nToo many requests, please try again later\n✕\nToo many requests, please try again later\nRetry\nFISCAL YEAR\nNo fiscal years\nBudgets\nVariance\nBudget Name\tFiscal Year\tVersion\tLines\tStatus\tTotal Budget\tActions\n\nNo budgets found\nShowing 0 budgets"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/accounting/bank-reconciliation",
+      "label": "Bank Reconciliation",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__accounting_bank-reconciliation.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Bank Reconciliation & M-Pesa\nPHASE 5\n\nReconcile bank statements to the ledger and track the M-Pesa transaction ledger.\n\nBank Reconciliation\nM-Pesa\nRefresh\nToo many requests, please try again later\nToo many requests, please try again later\nBANK / CASH ACCOUNTS\nNo bank accounts configured for this organization.\nSelect a bank account to view statements and reconciliations."
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/accounting/reports",
+      "label": "Financial Reports (Live)",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__accounting_reports.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Financial Reports\nLIVE LEDGER\n\nReal-time financial statements derived from posted general ledger entries.\n\nFrom:\nTo:\nRun Report\nTrial Balance\nProfit & Loss\nBalance Sheet\nCash Flow\nAR Ageing\nAP Ageing\nVAT Summary\nBudget Variance\nToo many requests, please try again later"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/inventory/products",
+      "label": "Inventory & Stock",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__inventory_products.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Failed to load inventory data: Too many requests, please try again later\nRetry\nInventory & Multi-Warehouse Operations\nERP CORE\n\nMulti-facility stock tracking, bin locations, immutable movements ledger, and KRA eTIMS tax classification mapping.\n\nTransfer Stock\nStock Adjustment\nAdd Product / SKU\nTOTAL INVENTORY VALUATION\nKsh 0.00\nGL Asset Account 1300 Balance\nACTIVE CATALOG SKUS\n0 Items across 0 Facilities\nNairobi, Mombasa, Kisumu\nREPLENISHMENT ALERTS\nOptimal Stock\nAutomatic Reorder Trigger\nFIXED "
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": true
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/procurement/purchase-orders",
+      "label": "Purchase Orders",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__procurement_purchase-orders.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Failed to load procurement data: Too many requests, please try again later\nRetry\nProcurement & Order Fulfillment\nSUPPLY CHAIN\n\nEnd-to-end 8-step procurement workflow, Purchase Orders, Goods Receipt Notes (GRN), 3-way matching bills, and commercial sales order fulfillment.\n\nAdd Vendor\nCreate Sales Order\nCreate Purchase Order\nTOTAL PURCHASE COMMITMENT\nKsh 0.00\n0 Purchase Orders Issued\nPENDING PO APPROVALS\nAll POs Cleared\nFinance Manager / Admin Signoff\nGRN RECEIPTS DELIVERED\n0 Goods Receipt Notes\n"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": true
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/sales-fulfillment",
+      "label": "Sales Fulfillment",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__sales-fulfillment.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Failed to load fulfillment data: Too many requests, please try again later\nRetry\nSales Fulfillment Workspace\nPHASE 5.4\n\nOrder → Reserve/Allocate → Pick/Pack/Ship → Invoice Linkage. Real-time inventory reservations and shipment tracking.\n\nORDERS IN QUEUE\n0\n0 total | All statuses\nAWAITING ALLOCATION\nAll Allocated\nINVENTORY_MANAGER / SALES_MANAGER\nREADY TO SHIP\n0\nAllocated, not yet shipped\nAWAITING INVOICE\n0\nFINANCE_MANAGER posts AR\nAll Statuses\nApproved\nPartially Allocated\nFully Allocated\nPartiall"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": true
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/sales-returns",
+      "label": "Sales Returns",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__sales-returns.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Sales Returns & RMA\n\nManage customer returns, inspections, restocking, and credit note linkage\n\nNew Return\nSearch\nStatus\nAll Statuses\nDraft\nPending Inspection\nInspected\nApproved\nRejected\nRestocked\nQuarantined\nCancelled\nCustomer\nAll Customers\nToo many requests, please try again later"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to fetch reference data ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async Promise.all (index 0)\n    at async http://localhost:3002/src/components/views/SalesReturnsView.tsx:93:45"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/hr/payroll",
+      "label": "HR & Payroll",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__hr_payroll.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Too many requests, please try again later\n\nRetry"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/hr/attendance",
+      "label": "Attendance",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__hr_attendance.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Attendance\nClock In/Out\nRecords\nCorrections\nSummary\nToo many requests, please try again later\nToday's Attendance\n\nNo attendance record for today yet.\n\nClock In"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load today record: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async loadTodayRecord (http://localhost:3002/src/components/views/AttendanceView.tsx:92:16)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load employees: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://localhost:3002/src/components/views/AttendanceView.tsx:106:16)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/hr/leave",
+      "label": "Leave Management",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__hr_leave.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Leave Management\nMy Requests\nTeam Requests\nLeave Types\nBalances\nAdjustments\nMy Leave Requests\nRequest #\tType\tPeriod\tDays\tStatus\tActions\nNo leave requests yet. Click \"New Request\" to submit one."
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load employees: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://localhost:3002/src/components/views/LeaveView.tsx:141:16)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load leave types: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async loadLeaveTypesForDropdown (http://localhost:3002/src/components/views/LeaveView.tsx:130:16)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load my requests: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async http://localhost:3002/src/components/views/LeaveView.tsx:151:16"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/etims/configuration",
+      "label": "eTIMS Setup",
+      "group": "TAX COMPLIANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__etims_configuration.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)\nSANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED\n\nKenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.\n\nEngage Production...\nTransmit Outbox (1)\nAIR-GAP PROTECTION\nAIR-GAP ENGAGED (TEST)\n\nSandbox certificates prevent real fiscal liabilities on KRA servers.\n\nREGISTERED TAXPAYER PIN\nP051234567Z\n\nInnowit Technologies Limited • Branch: 00\n\nCONTROL UNIT G"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/etims/queue",
+      "label": "Submission Queue",
+      "group": "TAX COMPLIANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__etims_queue.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)\nSANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED\n\nKenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.\n\nEngage Production...\nTransmit Outbox (1)\nAIR-GAP PROTECTION\nAIR-GAP ENGAGED (TEST)\n\nSandbox certificates prevent real fiscal liabilities on KRA servers.\n\nREGISTERED TAXPAYER PIN\nP051234567Z\n\nInnowit Technologies Limited • Branch: 00\n\nCONTROL UNIT G"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/etims/credit-notes",
+      "label": "Credit Notes",
+      "group": "TAX COMPLIANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__etims_credit-notes.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)\nSANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED\n\nKenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.\n\nEngage Production...\nTransmit Outbox (1)\nAIR-GAP PROTECTION\nAIR-GAP ENGAGED (TEST)\n\nSandbox certificates prevent real fiscal liabilities on KRA servers.\n\nREGISTERED TAXPAYER PIN\nP051234567Z\n\nInnowit Technologies Limited • Branch: 00\n\nCONTROL UNIT G"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/etims/reconciliation",
+      "label": "3-Way Reconciliation",
+      "group": "TAX COMPLIANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__etims_reconciliation.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)\nSANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED\n\nKenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.\n\nEngage Production...\nTransmit Outbox (1)\nAIR-GAP PROTECTION\nAIR-GAP ENGAGED (TEST)\n\nSandbox certificates prevent real fiscal liabilities on KRA servers.\n\nREGISTERED TAXPAYER PIN\nP051234567Z\n\nInnowit Technologies Limited • Branch: 00\n\nCONTROL UNIT G"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/bi/executive",
+      "label": "Executive BI Dashboard",
+      "group": "BI & AUTOMATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__bi_executive.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 17,
+        "offenders": [
+          {
+            "tag": "TABLE",
+            "cls": "w-full text-left text-xs",
+            "right": 1312
+          },
+          {
+            "tag": "THEAD",
+            "cls": "border-b border-[#D8E2EC] text-[10px] font-bold uppercase tracking-wider text-slate-500 bg",
+            "right": 1312
+          },
+          {
+            "tag": "TR",
+            "cls": "",
+            "right": 1312
+          },
+          {
+            "tag": "TH",
+            "cls": "py-2.5 px-3 text-right",
+            "right": 1312
+          },
+          {
+            "tag": "TBODY",
+            "cls": "divide-y divide-[#E8EEF5]",
+            "right": 1312
+          },
+          {
+            "tag": "TR",
+            "cls": "hover:bg-[#F8FAFC] transition-colors",
+            "right": 1312
+          }
+        ],
+        "textSample": "Executive Business Intelligence\nLIVE ANALYTICS\n\nReal-time cross-functional financial intelligence, working capital monitors, operational margins, and commercial leaderboards.\n\nTODAY\nTHIS MONTH\nTHIS QUARTER\nTHIS YEAR\nALL TIME\nExport CSV\nPrint PDF\nCASH RUNWAY\n13.8 Months\nKsh 5,185,500.00 liquid reserve\nWORKING CAPITAL\nKsh 165,086,500.00\nAssets: Ksh 167,464,500.00\nGROSS MARGIN\n50.1%\nGP: Ksh 3,430,000.00\nNET OPERATING MARGIN\n33.7%\nNet: Ksh 2,305,500.00\nINVENTORY VALUE\nKsh 162,279,000.00\n3 catalog it"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/bi/automations",
+      "label": "Workflow Automations",
+      "group": "BI & AUTOMATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__bi_automations.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Event-Driven Workflow Automation\nENGINE ACTIVE\n\nTrigger-condition-action workflow engine continuously orchestrating inventory replenishment, debt escalation, and executive gatekeeping.\n\nCreate Rule\nRun All Rules Now\nACTIVE RULES\n6\nof 6 total\nTOTAL RULE EXECUTIONS\n43\nLive Event Bus\nEXECUTION LOGS CAPTURED\n5\nevents logged\nENGINE STATUS\nCRON RUNNER READY\nACTIVE AUTOMATION RULES (6)\nEXECUTION HISTORY & LOGS (5)\nSTOCK_BELOW_REORDER\nStock Below Reorder Level Alert\n\nScans inventory catalog for products"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/system/audit-logs",
+      "label": "System Audit Trail",
+      "group": "SYSTEM GOVERNANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__system_audit-logs.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Immutable System Audit Trail\nTAMPER-RESISTANT LOG\n\nComplete append-only audit trail capturing user identities, client IPs, state mutations, GL postings, and fiscal compliance transmissions.\n\nExport Audit Trail (CSV)\nTOTAL AUDIT EVENTS\n8\nimmutable rows\nGENERAL LEDGER POSTINGS\n4\nbalanced transactions\nTAX TRANSMISSIONS\n1\nKRA submissions\nACTIVE OPERATORS\n1\nRBAC identities\nEntity:\nAll Entities\nSales Invoice\nJournal Entry\nStock Movement\nPurchase Order\nGoods Receipt\nPayroll Run\nCustomer\nAutomation Rule"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/system/rbac",
+      "label": "12-Role RBAC Matrix",
+      "group": "SYSTEM GOVERNANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__system_rbac.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 209,
+        "offenders": [
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 1366
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 1531
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 1748
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 1903
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 2062
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 2172
+          }
+        ],
+        "textSample": "12-Role RBAC Specification & Governance Matrix\nSECURITY ARCHITECTURE\n\nAuthoritative operational access boundaries spanning 12 standardized enterprise roles and 10 ERP subsystems.\n\nSwitch Active Test Role (SUPER_ADMIN)\nAll 12 Roles Matrix\nSuper Admin\nSystem Administrator\nC-Suite Executive\nFinance Manager\nLead Accountant\nSales Director\nSenior Sales Representative\nProcurement Specialist\nWarehouse & Inventory Manager\nHR & People Manager\nTechnical Project Lead\nStaff Member\nENTERPRISE ROLE\tCOLLABORATI"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "default-1280x800",
+      "path": "/system/hardening",
+      "label": "Acceptance & Hardening",
+      "group": "SYSTEM GOVERNANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/default-1280x800__system_hardening.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Production Hardening & Acceptance Verification\n2 GATE(S) FAILED\n\nLive verification of the 5 Mandatory Acceptance Gates, Kenya eTIMS Air-Gap isolation, and 12-role demo provisioning.\n\nExport JSON Report\nRun All 5 Gates\nAcceptance Gates\n3 / 5\n17/19 assertions passing\nExecution Latency\n0.5 ms\nLast run · 2026-12-04 14:50:53\neTIMS Air-Gap Status\nSANDBOX LOCKED\nProduction KRA traffic blocked\nRBAC Demo Identities\n12 Roles\nActive · Super Admin\nMandatory Acceptance Gates (5)\nProduction Air-Gap Verificati"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/collaboration",
+      "label": "Channels & Chat",
+      "group": "COLLABORATION",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__collaboration.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 14,
+        "offenders": [
+          {
+            "tag": "DIV",
+            "cls": "",
+            "right": 1071
+          },
+          {
+            "tag": "DIV",
+            "cls": "flex items-center gap-2",
+            "right": 1071
+          },
+          {
+            "tag": "DIV",
+            "cls": "mt-0.5 text-xs text-[#54657E] max-w-xl truncate",
+            "right": 1071
+          },
+          {
+            "tag": "SPAN",
+            "cls": "ml-2 font-mono text-[11px] text-[#1B2436] font-medium border-l border-[#D8E2EC] pl-2",
+            "right": 1337
+          },
+          {
+            "tag": "DIV",
+            "cls": "flex items-center gap-2",
+            "right": 1242
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border transition-color",
+            "right": 1149
+          }
+        ],
+        "textSample": "Team Collaboration Engine\nPHASE 2 CORE\n\nChannels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and demonstration huddles.\n\nJoin Huddle (#general)\nChannels & Messages\n6\nLiving Notes & Docs\n3\nWorkspace Files & Vault\n6\nReal-time State: Synced (Local V2)\nWORKSPACE CHANNELS\ngeneral\n2\nfinance-ops\n1\nkra-etims-rollout\n1\nsales-nairobi\n1\ninventory-logistics\n1\nexecutive-board\n0\nLive Audio Huddle\nJoin (4 Active)\nEncrypted in-browser WebRTC signaling simulation.\ngenera"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/collaboration/notes",
+      "label": "Notes & Living Docs",
+      "group": "COLLABORATION",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__collaboration_notes.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Team Collaboration Engine\nPHASE 2 CORE\n\nChannels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and demonstration huddles.\n\nJoin Huddle (#general)\nChannels & Messages\n6\nLiving Notes & Docs\n3\nWorkspace Files & Vault\n6\nReal-time State: Synced (Local V2)\nShared Operational Notes\nLIVING DOCS\n\nCollaborative knowledge documents with bi-directional lineage to CRM accounts, deals, and ERP invoices.\n\nNew Shared Note\nALL\nSALES\nFINANCE\nCOMPLIANCE\nENGINEERING\nSafaricom"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/collaboration/files",
+      "label": "Workspace Files & Vault",
+      "group": "COLLABORATION",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__collaboration_files.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Team Collaboration Engine\nPHASE 2 CORE\n\nChannels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and demonstration huddles.\n\nJoin Huddle (#general)\nChannels & Messages\n6\nLiving Notes & Docs\n3\nWorkspace Files & Vault\n6\nReal-time State: Synced (Local V2)\nWorkspace Asset & File Repository\nCENTRAL VAULT\n\nEncrypted documents, fiscal eTIMS receipts, supplier contracts, and audit spreadsheets.\n\nUpload Workspace File\nTOTAL INDEXED FILES\n6 Assets\nAudited across all 6"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/crm/dashboard",
+      "label": "CRM Dashboard",
+      "group": "CRM & SALES",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__crm_dashboard.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 3,
+        "offenders": [
+          {
+            "tag": "BUTTON",
+            "cls": "flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all curs",
+            "right": 1015
+          },
+          {
+            "tag": "SPAN",
+            "cls": "",
+            "right": 975
+          },
+          {
+            "tag": "SPAN",
+            "cls": "text-[10px] px-1.5 py-0.2 rounded-full font-mono bg-[#E8EEF5] text-[#1B2436]",
+            "right": 1001
+          }
+        ],
+        "textSample": "CRM & Sales Pipeline Management\nPHASE 3 INTEGRATED\n\nCustomer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.\n\nUnable to connect to server. Using local seed data. Changes will not be persisted.\nCRM Dashboard\nCustomer Accounts\n8\n6-Stage Deals Kanban\n7\nTasks & Activities\n6\nCRM Pipeline Intelligence & Performance Dashboard\nREAL-TIME\n\nExecutive sales velocity, weighted opportunity forecasting, and sales representative quota attainme"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load customers from server: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async fetchCrmStateFromServer (http://localhost:3002/src/modules/crm/store.ts:106:19)\n    at async syncWithServer (http://localhost:3002/src/components/views/CrmView.tsx:39:24)"
+        },
+        {
+          "type": "error",
+          "text": "CRM Server sync error: Error: Failed to load customers from server\n    at fetchCrmStateFromServer (http://localhost:3002/src/modules/crm/store.ts:112:9)\n    at async syncWithServer (http://localhost:3002/src/components/views/CrmView.tsx:39:24)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/crm/customers",
+      "label": "Customers",
+      "group": "CRM & SALES",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__crm_customers.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 93,
+        "offenders": [
+          {
+            "tag": "BUTTON",
+            "cls": "flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all curs",
+            "right": 1015
+          },
+          {
+            "tag": "SPAN",
+            "cls": "",
+            "right": 975
+          },
+          {
+            "tag": "SPAN",
+            "cls": "text-[10px] px-1.5 py-0.2 rounded-full font-mono bg-[#E8EEF5] text-[#1B2436]",
+            "right": 1001
+          },
+          {
+            "tag": "TABLE",
+            "cls": "w-full text-left text-xs",
+            "right": 1303
+          },
+          {
+            "tag": "THEAD",
+            "cls": "bg-[#1B2436] text-white select-none",
+            "right": 1303
+          },
+          {
+            "tag": "TR",
+            "cls": "",
+            "right": 1303
+          }
+        ],
+        "textSample": "CRM & Sales Pipeline Management\nPHASE 3 INTEGRATED\n\nCustomer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.\n\nUnable to connect to server. Using local seed data. Changes will not be persisted.\nCRM Dashboard\nCustomer Accounts\n8\n6-Stage Deals Kanban\n7\nTasks & Activities\n6\nAll Statuses\nActive Accounts\nDebtors with Outstanding Balance\nInactive Accounts\nAdd Customer\nREGISTERED ACCOUNTS\n8 Enterprise Clients\nAll accounts verified on K"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/crm/deals",
+      "label": "Deals Pipeline",
+      "group": "CRM & SALES",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__crm_deals.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 153,
+        "offenders": [
+          {
+            "tag": "BUTTON",
+            "cls": "flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all curs",
+            "right": 1015
+          },
+          {
+            "tag": "SPAN",
+            "cls": "",
+            "right": 975
+          },
+          {
+            "tag": "SPAN",
+            "cls": "text-[10px] px-1.5 py-0.2 rounded-full font-mono bg-[#E8EEF5] text-[#1B2436]",
+            "right": 1001
+          },
+          {
+            "tag": "DIV",
+            "cls": "rounded-xl border border-[#D8E2EC] bg-[#F8FAFC] flex flex-col w-[220px] min-w-[220px] max-",
+            "right": 964
+          },
+          {
+            "tag": "DIV",
+            "cls": "p-3 border-b border-[#D8E2EC] bg-[#1B2436] text-white rounded-t-xl",
+            "right": 963
+          },
+          {
+            "tag": "DIV",
+            "cls": "flex items-center justify-between",
+            "right": 951
+          }
+        ],
+        "textSample": "CRM & Sales Pipeline Management\nPHASE 3 INTEGRATED\n\nCustomer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.\n\nUnable to connect to server. Using local seed data. Changes will not be persisted.\nCRM Dashboard\nCustomer Accounts\n8\n6-Stage Deals Kanban\n7\nTasks & Activities\n6\nAll Sales Representatives\nKevin Mutiso\nGrace Akinyi\nAlex Kibet\nNew Deal\nShowing 7 deals across 6 pipeline stages\nActive Pipeline Value: Ksh 41,700,000.00\n1. New"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/crm/tasks",
+      "label": "Tasks & Activities",
+      "group": "CRM & SALES",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__crm_tasks.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 3,
+        "offenders": [
+          {
+            "tag": "BUTTON",
+            "cls": "flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all curs",
+            "right": 1015
+          },
+          {
+            "tag": "SPAN",
+            "cls": "",
+            "right": 975
+          },
+          {
+            "tag": "SPAN",
+            "cls": "text-[10px] px-1.5 py-0.2 rounded-full font-mono bg-[#27334D] text-white",
+            "right": 1001
+          }
+        ],
+        "textSample": "CRM & Sales Pipeline Management\nPHASE 3 INTEGRATED\n\nCustomer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.\n\nUnable to connect to server. Using local seed data. Changes will not be persisted.\nCRM Dashboard\nCustomer Accounts\n8\n6-Stage Deals Kanban\n7\nTasks & Activities\n6\nAll Priorities\nUrgent Only\nHigh Priority\nMedium Priority\nLow Priority\nAdd Task\nALL\nPENDING\nIN PROGRESS\nCOMPLETED\nPending: 5\n5 Overdue\nSend Revised SLA Appendix "
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/accounting/chart-of-accounts",
+      "label": "Chart of Accounts",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__accounting_chart-of-accounts.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Too many requests, please try again later\n\nRetry"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/accounting/journal-entries",
+      "label": "Journal Entries",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__accounting_journal-entries.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Too many requests, please try again later\n\nRetry"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/accounting/invoices",
+      "label": "Sales Invoices",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__accounting_invoices.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Too many requests, please try again later\n\nRetry"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/accounting/supplier-bills",
+      "label": "Supplier Bills",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__accounting_supplier-bills.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Accounts Payable — Supplier Bills\nAP LEDGER\n\nSupplier bills, VAT/WHT calculations, and payment allocation.\n\nRefresh\nNew Supplier Bill\nToo many requests, please try again later\n✕\nALL\nDRAFT\nAPPROVED\nPOSTED\nCANCELLED\nBill #\tSupplier\tRef\tBill Date\tTotal Amount\tVAT\tStatus\tActions\n\nNo supplier bills found"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/accounting/fiscal-periods",
+      "label": "Fiscal Periods",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__accounting_fiscal-periods.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Fiscal Years & Accounting Periods\nPERIOD CONTROL\n\nManage accounting periods, soft/hard close, and reopen controls.\n\nRefresh\nToo many requests, please try again later\n✕\nNo fiscal years configured. Create one via the API."
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/accounting/tax-codes",
+      "label": "Tax Codes & VAT",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__accounting_tax-codes.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Tax Codes & VAT Summary\nTAX ENGINE\n\nEffective-dated tax rules, Kenyan VAT catalogue, and WHT codes.\n\nRefresh\nNew Tax Code\nCode\tName\tKind\tRate (%)\tEffective From\tActive\n\nNo tax codes configured"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/accounting/fx-rates",
+      "label": "FX Rates",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__accounting_fx-rates.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "FX Exchange Rates\nMULTI-CURRENCY\n\nCapture and manage exchange rates for multi-currency transactions.\n\nRefresh\nCapture Rate\nToo many requests, please try again later\n✕\nCurrency Pair\tRate\tInverse\tRate Date\tSource Type\tCaptured At\n\nNo exchange rates captured"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/accounting/budgets",
+      "label": "Budgets",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__accounting_budgets.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Budgets & Variance\nPLANNING\n\nFiscal-year budgets, approval workflow, and budget-vs-actual variance analysis.\n\nRefresh\nNew Budget\nToo many requests, please try again later\n✕\nToo many requests, please try again later\nRetry\nFISCAL YEAR\nNo fiscal years\nBudgets\nVariance\nBudget Name\tFiscal Year\tVersion\tLines\tStatus\tTotal Budget\tActions\n\nNo budgets found\nShowing 0 budgets"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/accounting/bank-reconciliation",
+      "label": "Bank Reconciliation",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__accounting_bank-reconciliation.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Bank Reconciliation & M-Pesa\nPHASE 5\n\nReconcile bank statements to the ledger and track the M-Pesa transaction ledger.\n\nBank Reconciliation\nM-Pesa\nRefresh\nToo many requests, please try again later\nToo many requests, please try again later\nBANK / CASH ACCOUNTS\nNo bank accounts configured for this organization.\nSelect a bank account to view statements and reconciliations."
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/accounting/reports",
+      "label": "Financial Reports (Live)",
+      "group": "ACCOUNTING & FINANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__accounting_reports.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 2,
+        "offenders": [
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap curso",
+            "right": 924
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap curso",
+            "right": 1040
+          }
+        ],
+        "textSample": "Financial Reports\nLIVE LEDGER\n\nReal-time financial statements derived from posted general ledger entries.\n\nFrom:\nTo:\nRun Report\nTrial Balance\nProfit & Loss\nBalance Sheet\nCash Flow\nAR Ageing\nAP Ageing\nVAT Summary\nBudget Variance\nToo many requests, please try again later"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/inventory/products",
+      "label": "Inventory & Stock",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__inventory_products.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Failed to load inventory data: Too many requests, please try again later\nRetry\nInventory & Multi-Warehouse Operations\nERP CORE\n\nMulti-facility stock tracking, bin locations, immutable movements ledger, and KRA eTIMS tax classification mapping.\n\nTransfer Stock\nStock Adjustment\nAdd Product / SKU\nTOTAL INVENTORY VALUATION\nKsh 0.00\nGL Asset Account 1300 Balance\nACTIVE CATALOG SKUS\n0 Items across 0 Facilities\nNairobi, Mombasa, Kisumu\nREPLENISHMENT ALERTS\nOptimal Stock\nAutomatic Reorder Trigger\nFIXED "
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": true
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/procurement/purchase-orders",
+      "label": "Purchase Orders",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__procurement_purchase-orders.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Failed to load procurement data: Too many requests, please try again later\nRetry\nProcurement & Order Fulfillment\nSUPPLY CHAIN\n\nEnd-to-end 8-step procurement workflow, Purchase Orders, Goods Receipt Notes (GRN), 3-way matching bills, and commercial sales order fulfillment.\n\nAdd Vendor\nCreate Sales Order\nCreate Purchase Order\nTOTAL PURCHASE COMMITMENT\nKsh 0.00\n0 Purchase Orders Issued\nPENDING PO APPROVALS\nAll POs Cleared\nFinance Manager / Admin Signoff\nGRN RECEIPTS DELIVERED\n0 Goods Receipt Notes\n"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": true
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/sales-fulfillment",
+      "label": "Sales Fulfillment",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__sales-fulfillment.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 7,
+        "offenders": [
+          {
+            "tag": "TABLE",
+            "cls": "w-full text-left text-xs",
+            "right": 1107
+          },
+          {
+            "tag": "THEAD",
+            "cls": "border-b border-[#D8E2EC] bg-[#E8EEF5] text-[11px] font-bold text-[#334155] uppercase trac",
+            "right": 1107
+          },
+          {
+            "tag": "TR",
+            "cls": "",
+            "right": 1107
+          },
+          {
+            "tag": "TH",
+            "cls": "py-3 px-4 text-center w-32",
+            "right": 929
+          },
+          {
+            "tag": "TH",
+            "cls": "py-3 px-4 text-center w-28",
+            "right": 1021
+          },
+          {
+            "tag": "TH",
+            "cls": "py-3 px-4 text-right w-56",
+            "right": 1107
+          }
+        ],
+        "textSample": "Failed to load fulfillment data: Too many requests, please try again later\nRetry\nSales Fulfillment Workspace\nPHASE 5.4\n\nOrder → Reserve/Allocate → Pick/Pack/Ship → Invoice Linkage. Real-time inventory reservations and shipment tracking.\n\nORDERS IN QUEUE\n0\n0 total | All statuses\nAWAITING ALLOCATION\nAll Allocated\nINVENTORY_MANAGER / SALES_MANAGER\nREADY TO SHIP\n0\nAllocated, not yet shipped\nAWAITING INVOICE\n0\nFINANCE_MANAGER posts AR\nAll Statuses\nApproved\nPartially Allocated\nFully Allocated\nPartiall"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": true
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/sales-returns",
+      "label": "Sales Returns",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__sales-returns.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Sales Returns & RMA\n\nManage customer returns, inspections, restocking, and credit note linkage\n\nNew Return\nSearch\nStatus\nAll Statuses\nDraft\nPending Inspection\nInspected\nApproved\nRejected\nRestocked\nQuarantined\nCancelled\nCustomer\nAll Customers\nToo many requests, please try again later"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to fetch reference data ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async Promise.all (index 0)\n    at async http://localhost:3002/src/components/views/SalesReturnsView.tsx:93:45"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/hr/payroll",
+      "label": "HR & Payroll",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__hr_payroll.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Too many requests, please try again later\n\nRetry"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/hr/attendance",
+      "label": "Attendance",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__hr_attendance.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Attendance\nClock In/Out\nRecords\nCorrections\nSummary\nToo many requests, please try again later\nToday's Attendance\n\nNo attendance record for today yet.\n\nClock In"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load today record: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async loadTodayRecord (http://localhost:3002/src/components/views/AttendanceView.tsx:92:16)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load employees: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://localhost:3002/src/components/views/AttendanceView.tsx:106:16)"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/hr/leave",
+      "label": "Leave Management",
+      "group": "ERP OPERATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__hr_leave.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 1,
+        "offenders": [
+          {
+            "tag": "BUTTON",
+            "cls": "px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap border-transp",
+            "right": 911
+          }
+        ],
+        "textSample": "Leave Management\nMy Requests\nTeam Requests\nLeave Types\nBalances\nAdjustments\nMy Leave Requests\nRequest #\tType\tPeriod\tDays\tStatus\tActions\nNo leave requests yet. Click \"New Request\" to submit one."
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load leave types: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async loadLeaveTypesForDropdown (http://localhost:3002/src/components/views/LeaveView.tsx:130:16)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load employees: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://localhost:3002/src/components/views/LeaveView.tsx:141:16)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load my requests: ApiError: Too many requests, please try again later\n    at ApiClient.request (http://localhost:3002/src/services/api/apiClient.ts:49:10)\n    at async http://localhost:3002/src/components/views/LeaveView.tsx:151:16"
+        }
+      ],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/etims/configuration",
+      "label": "eTIMS Setup",
+      "group": "TAX COMPLIANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__etims_configuration.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 238,
+        "offenderCount": 6,
+        "offenders": [
+          {
+            "tag": "DIV",
+            "cls": "flex items-center gap-2.5",
+            "right": 1138
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "inline-flex items-center justify-center rounded-md font-medium transition-all duration-150",
+            "right": 974
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "inline-flex items-center justify-center rounded-md font-medium transition-all duration-150",
+            "right": 1138
+          },
+          {
+            "tag": "svg",
+            "cls": "[object SVGAnimatedString]",
+            "right": 1010
+          },
+          {
+            "tag": "path",
+            "cls": "[object SVGAnimatedString]",
+            "right": 1008
+          },
+          {
+            "tag": "path",
+            "cls": "[object SVGAnimatedString]",
+            "right": 1008
+          }
+        ],
+        "textSample": "Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)\nSANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED\n\nKenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.\n\nEngage Production...\nTransmit Outbox (1)\nAIR-GAP PROTECTION\nAIR-GAP ENGAGED (TEST)\n\nSandbox certificates prevent real fiscal liabilities on KRA servers.\n\nREGISTERED TAXPAYER PIN\nP051234567Z\n\nInnowit Technologies Limited • Branch: 00\n\nCONTROL UNIT G"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/etims/queue",
+      "label": "Submission Queue",
+      "group": "TAX COMPLIANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__etims_queue.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 238,
+        "offenderCount": 56,
+        "offenders": [
+          {
+            "tag": "DIV",
+            "cls": "flex items-center gap-2.5",
+            "right": 1138
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "inline-flex items-center justify-center rounded-md font-medium transition-all duration-150",
+            "right": 974
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "inline-flex items-center justify-center rounded-md font-medium transition-all duration-150",
+            "right": 1138
+          },
+          {
+            "tag": "svg",
+            "cls": "[object SVGAnimatedString]",
+            "right": 1010
+          },
+          {
+            "tag": "path",
+            "cls": "[object SVGAnimatedString]",
+            "right": 1008
+          },
+          {
+            "tag": "path",
+            "cls": "[object SVGAnimatedString]",
+            "right": 1008
+          }
+        ],
+        "textSample": "Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)\nSANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED\n\nKenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.\n\nEngage Production...\nTransmit Outbox (1)\nAIR-GAP PROTECTION\nAIR-GAP ENGAGED (TEST)\n\nSandbox certificates prevent real fiscal liabilities on KRA servers.\n\nREGISTERED TAXPAYER PIN\nP051234567Z\n\nInnowit Technologies Limited • Branch: 00\n\nCONTROL UNIT G"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/etims/credit-notes",
+      "label": "Credit Notes",
+      "group": "TAX COMPLIANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__etims_credit-notes.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 238,
+        "offenderCount": 18,
+        "offenders": [
+          {
+            "tag": "DIV",
+            "cls": "flex items-center gap-2.5",
+            "right": 1138
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "inline-flex items-center justify-center rounded-md font-medium transition-all duration-150",
+            "right": 974
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "inline-flex items-center justify-center rounded-md font-medium transition-all duration-150",
+            "right": 1138
+          },
+          {
+            "tag": "svg",
+            "cls": "[object SVGAnimatedString]",
+            "right": 1010
+          },
+          {
+            "tag": "path",
+            "cls": "[object SVGAnimatedString]",
+            "right": 1008
+          },
+          {
+            "tag": "path",
+            "cls": "[object SVGAnimatedString]",
+            "right": 1008
+          }
+        ],
+        "textSample": "Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)\nSANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED\n\nKenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.\n\nEngage Production...\nTransmit Outbox (1)\nAIR-GAP PROTECTION\nAIR-GAP ENGAGED (TEST)\n\nSandbox certificates prevent real fiscal liabilities on KRA servers.\n\nREGISTERED TAXPAYER PIN\nP051234567Z\n\nInnowit Technologies Limited • Branch: 00\n\nCONTROL UNIT G"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/etims/reconciliation",
+      "label": "3-Way Reconciliation",
+      "group": "TAX COMPLIANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__etims_reconciliation.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 238,
+        "offenderCount": 44,
+        "offenders": [
+          {
+            "tag": "DIV",
+            "cls": "flex items-center gap-2.5",
+            "right": 1138
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "inline-flex items-center justify-center rounded-md font-medium transition-all duration-150",
+            "right": 974
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "inline-flex items-center justify-center rounded-md font-medium transition-all duration-150",
+            "right": 1138
+          },
+          {
+            "tag": "svg",
+            "cls": "[object SVGAnimatedString]",
+            "right": 1010
+          },
+          {
+            "tag": "path",
+            "cls": "[object SVGAnimatedString]",
+            "right": 1008
+          },
+          {
+            "tag": "path",
+            "cls": "[object SVGAnimatedString]",
+            "right": 1008
+          }
+        ],
+        "textSample": "Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)\nSANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED\n\nKenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.\n\nEngage Production...\nTransmit Outbox (1)\nAIR-GAP PROTECTION\nAIR-GAP ENGAGED (TEST)\n\nSandbox certificates prevent real fiscal liabilities on KRA servers.\n\nREGISTERED TAXPAYER PIN\nP051234567Z\n\nInnowit Technologies Limited • Branch: 00\n\nCONTROL UNIT G"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/bi/executive",
+      "label": "Executive BI Dashboard",
+      "group": "BI & AUTOMATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__bi_executive.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Executive Business Intelligence\nLIVE ANALYTICS\n\nReal-time cross-functional financial intelligence, working capital monitors, operational margins, and commercial leaderboards.\n\nTODAY\nTHIS MONTH\nTHIS QUARTER\nTHIS YEAR\nALL TIME\nExport CSV\nPrint PDF\nCASH RUNWAY\n13.8 Months\nKsh 5,185,500.00 liquid reserve\nWORKING CAPITAL\nKsh 165,086,500.00\nAssets: Ksh 167,464,500.00\nGROSS MARGIN\n50.1%\nGP: Ksh 3,430,000.00\nNET OPERATING MARGIN\n33.7%\nNet: Ksh 2,305,500.00\nINVENTORY VALUE\nKsh 162,279,000.00\n3 catalog it"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/bi/automations",
+      "label": "Workflow Automations",
+      "group": "BI & AUTOMATIONS",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__bi_automations.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 0,
+        "offenders": [],
+        "textSample": "Event-Driven Workflow Automation\nENGINE ACTIVE\n\nTrigger-condition-action workflow engine continuously orchestrating inventory replenishment, debt escalation, and executive gatekeeping.\n\nCreate Rule\nRun All Rules Now\nACTIVE RULES\n6\nof 6 total\nTOTAL RULE EXECUTIONS\n43\nLive Event Bus\nEXECUTION LOGS CAPTURED\n5\nevents logged\nENGINE STATUS\nCRON RUNNER READY\nACTIVE AUTOMATION RULES (6)\nEXECUTION HISTORY & LOGS (5)\nSTOCK_BELOW_REORDER\nStock Below Reorder Level Alert\n\nScans inventory catalog for products"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/system/audit-logs",
+      "label": "System Audit Trail",
+      "group": "SYSTEM GOVERNANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__system_audit-logs.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 0,
+        "offenderCount": 112,
+        "offenders": [
+          {
+            "tag": "TABLE",
+            "cls": "w-full text-left text-xs",
+            "right": 1277
+          },
+          {
+            "tag": "THEAD",
+            "cls": "border-b border-[#D8E2EC] text-[10px] font-bold uppercase tracking-wider text-slate-500 bg",
+            "right": 1277
+          },
+          {
+            "tag": "TR",
+            "cls": "",
+            "right": 1277
+          },
+          {
+            "tag": "TH",
+            "cls": "py-2.5 px-4",
+            "right": 1023
+          },
+          {
+            "tag": "TH",
+            "cls": "py-2.5 px-4",
+            "right": 1116
+          },
+          {
+            "tag": "TH",
+            "cls": "py-2.5 px-4",
+            "right": 1220
+          }
+        ],
+        "textSample": "Immutable System Audit Trail\nTAMPER-RESISTANT LOG\n\nComplete append-only audit trail capturing user identities, client IPs, state mutations, GL postings, and fiscal compliance transmissions.\n\nExport Audit Trail (CSV)\nTOTAL AUDIT EVENTS\n8\nimmutable rows\nGENERAL LEDGER POSTINGS\n4\nbalanced transactions\nTAX TRANSMISSIONS\n1\nKRA submissions\nACTIVE OPERATORS\n1\nRBAC identities\nEntity:\nAll Entities\nSales Invoice\nJournal Entry\nStock Movement\nPurchase Order\nGoods Receipt\nPayroll Run\nCustomer\nAutomation Rule"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/system/rbac",
+      "label": "12-Role RBAC Matrix",
+      "group": "SYSTEM GOVERNANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__system_rbac.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 2,
+        "offenderCount": 404,
+        "offenders": [
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 935
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 1064
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 1175
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 1366
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 1531
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-po",
+            "right": 1748
+          }
+        ],
+        "textSample": "12-Role RBAC Specification & Governance Matrix\nSECURITY ARCHITECTURE\n\nAuthoritative operational access boundaries spanning 12 standardized enterprise roles and 10 ERP subsystems.\n\nSwitch Active Test Role (SUPER_ADMIN)\nAll 12 Roles Matrix\nSuper Admin\nSystem Administrator\nC-Suite Executive\nFinance Manager\nLead Accountant\nSales Director\nSenior Sales Representative\nProcurement Specialist\nWarehouse & Inventory Manager\nHR & People Manager\nTechnical Project Lead\nStaff Member\nENTERPRISE ROLE\tCOLLABORATI"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    },
+    {
+      "viewport": "small-900x700",
+      "path": "/system/hardening",
+      "label": "Acceptance & Hardening",
+      "group": "SYSTEM GOVERNANCE",
+      "navigated": true,
+      "shot": "docs/qa-evidence/round2/small-900x700__system_hardening.png",
+      "metrics": {
+        "bodyOverflowX": 0,
+        "mainOverflowX": 24,
+        "offenderCount": 2,
+        "offenders": [
+          {
+            "tag": "DIV",
+            "cls": "flex items-center gap-1 p-1 bg-white border border-[#D8E2EC] rounded-xl w-fit",
+            "right": 924
+          },
+          {
+            "tag": "BUTTON",
+            "cls": "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace",
+            "right": 919
+          }
+        ],
+        "textSample": "Production Hardening & Acceptance Verification\n2 GATE(S) FAILED\n\nLive verification of the 5 Mandatory Acceptance Gates, Kenya eTIMS Air-Gap isolation, and 12-role demo provisioning.\n\nExport JSON Report\nRun All 5 Gates\nAcceptance Gates\n3 / 5\n17/19 assertions passing\nExecution Latency\n0.5 ms\nLast run · 2026-12-04 14:51:34\neTIMS Air-Gap Status\nSANDBOX LOCKED\nProduction KRA traffic blocked\nRBAC Demo Identities\n12 Roles\nActive · Super Admin\nMandatory Acceptance Gates (5)\nProduction Air-Gap Verificati"
+      },
+      "apiFailures": [],
+      "apiCalls": 0,
+      "consoleErrors": [],
+      "errorTextPresent": false
+    }
+  ],
+  "defects": {},
+  "console": [],
+  "finishedAt": "2026-12-04T14:51:36.399Z"
+}

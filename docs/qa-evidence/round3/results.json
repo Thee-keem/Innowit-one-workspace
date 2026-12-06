@@ -1,0 +1,2149 @@
+{
+  "startedAt": "2026-12-06T06:01:08.092Z",
+  "finishedAt": "2026-12-06T06:02:33.816Z",
+  "databaseTarget": "innowit_one_phase5_test",
+  "appUrl": "http://127.0.0.1:4175",
+  "apiUrl": "http://127.0.0.1:3105",
+  "routes": [
+    {
+      "path": "/collaboration",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 13,
+      "apiStatuses": {
+        "200": 13
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/collaboration/notes",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/collaboration/files",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/crm/dashboard",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "400": 1
+      },
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/customers?limit=500",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load customers from server: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async fetchCrmStateFromServer (http://127.0.0.1:4175/src/modules/crm/store.ts:106:19)\n    at async syncWithServer (http://127.0.0.1:4175/src/components/views/CrmView.tsx:39:24)",
+        "CRM Server sync error: Error: Failed to load customers from server\n    at fetchCrmStateFromServer (http://127.0.0.1:4175/src/modules/crm/store.ts:112:9)\n    at async syncWithServer (http://127.0.0.1:4175/src/components/views/CrmView.tsx:39:24)"
+      ],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/crm/customers",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/crm/deals",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/crm/tasks",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/chart-of-accounts",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": "docs/qa-evidence/round3/screenshots/max-1920x1080__accounting_chart-of-accounts.png"
+    },
+    {
+      "path": "/accounting/journal-entries",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/invoices",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/supplier-bills",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/fiscal-periods",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/tax-codes",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/fx-rates",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/budgets",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 3,
+      "apiStatuses": {
+        "200": 3
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/bank-reconciliation",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/reports",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/inventory/products",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/procurement/purchase-orders",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/sales-fulfillment",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/sales-returns",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 5,
+      "apiStatuses": {
+        "200": 1,
+        "400": 4
+      },
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/customers?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/warehouses?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/products?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/sales-orders?limit=200",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to fetch reference data ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async Promise.all (index 0)\n    at async http://127.0.0.1:4175/src/components/views/SalesReturnsView.tsx:93:45",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/hr/payroll",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/hr/attendance",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 3,
+      "apiStatuses": {
+        "200": 1,
+        "400": 2
+      },
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/employees?limit=200",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/attendance?status=&page=1&limit=20",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load employees: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://127.0.0.1:4175/src/components/views/AttendanceView.tsx:106:16)"
+      ],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/hr/leave",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 8,
+      "apiStatuses": {
+        "200": 5,
+        "400": 3
+      },
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/employees?limit=200",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/leave/leave-requests?status=&page=1&limit=20",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/leave/leave-balances?limit=500",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load employees: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://127.0.0.1:4175/src/components/views/LeaveView.tsx:141:16)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load team requests: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async http://127.0.0.1:4175/src/components/views/LeaveView.tsx:206:16",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load leave balances for adjustment: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadLeaveBalancesForAdjustment (http://127.0.0.1:4175/src/components/views/LeaveView.tsx:393:16)"
+      ],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/etims/configuration",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/etims/queue",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/etims/credit-notes",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/etims/reconciliation",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/bi/executive",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/bi/automations",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/system/audit-logs",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/system/rbac",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/system/hardening",
+      "viewport": "max-1920x1080",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/collaboration",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/collaboration/notes",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/collaboration/files",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/crm/dashboard",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "400": 1
+      },
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/customers?limit=500",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load customers from server: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async fetchCrmStateFromServer (http://127.0.0.1:4175/src/modules/crm/store.ts:106:19)\n    at async syncWithServer (http://127.0.0.1:4175/src/components/views/CrmView.tsx:39:24)",
+        "CRM Server sync error: Error: Failed to load customers from server\n    at fetchCrmStateFromServer (http://127.0.0.1:4175/src/modules/crm/store.ts:112:9)\n    at async syncWithServer (http://127.0.0.1:4175/src/components/views/CrmView.tsx:39:24)"
+      ],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/crm/customers",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/crm/deals",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/crm/tasks",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/chart-of-accounts",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": "docs/qa-evidence/round3/screenshots/default-1280x800__accounting_chart-of-accounts.png"
+    },
+    {
+      "path": "/accounting/journal-entries",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": "docs/qa-evidence/round3/screenshots/default-1280x800__accounting_journal-entries.png"
+    },
+    {
+      "path": "/accounting/invoices",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": "docs/qa-evidence/round3/screenshots/default-1280x800__accounting_invoices.png"
+    },
+    {
+      "path": "/accounting/supplier-bills",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": "docs/qa-evidence/round3/screenshots/default-1280x800__accounting_supplier-bills.png"
+    },
+    {
+      "path": "/accounting/fiscal-periods",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": "docs/qa-evidence/round3/screenshots/default-1280x800__accounting_fiscal-periods.png"
+    },
+    {
+      "path": "/accounting/tax-codes",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": "docs/qa-evidence/round3/screenshots/default-1280x800__accounting_tax-codes.png"
+    },
+    {
+      "path": "/accounting/fx-rates",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": "docs/qa-evidence/round3/screenshots/default-1280x800__accounting_fx-rates.png"
+    },
+    {
+      "path": "/accounting/budgets",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 3,
+      "apiStatuses": {
+        "200": 3
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": "docs/qa-evidence/round3/screenshots/default-1280x800__accounting_budgets.png"
+    },
+    {
+      "path": "/accounting/bank-reconciliation",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": "docs/qa-evidence/round3/screenshots/default-1280x800__accounting_bank-reconciliation.png"
+    },
+    {
+      "path": "/accounting/reports",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": "docs/qa-evidence/round3/screenshots/default-1280x800__accounting_reports.png"
+    },
+    {
+      "path": "/inventory/products",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/procurement/purchase-orders",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/sales-fulfillment",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/sales-returns",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 5,
+      "apiStatuses": {
+        "200": 1,
+        "400": 4
+      },
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/customers?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/warehouses?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/products?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/sales-orders?limit=200",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to fetch reference data ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async Promise.all (index 0)\n    at async http://127.0.0.1:4175/src/components/views/SalesReturnsView.tsx:93:45"
+      ],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/hr/payroll",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/hr/attendance",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 3,
+      "apiStatuses": {
+        "200": 1,
+        "400": 2
+      },
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/employees?limit=200",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/attendance?status=&page=1&limit=20",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load employees: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://127.0.0.1:4175/src/components/views/AttendanceView.tsx:106:16)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/hr/leave",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 8,
+      "apiStatuses": {
+        "200": 5,
+        "400": 3
+      },
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/employees?limit=200",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/leave/leave-requests?status=&page=1&limit=20",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/leave/leave-balances?limit=500",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load employees: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://127.0.0.1:4175/src/components/views/LeaveView.tsx:141:16)",
+        "Failed to load team requests: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async http://127.0.0.1:4175/src/components/views/LeaveView.tsx:206:16",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load leave balances for adjustment: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadLeaveBalancesForAdjustment (http://127.0.0.1:4175/src/components/views/LeaveView.tsx:393:16)"
+      ],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/etims/configuration",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/etims/queue",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/etims/credit-notes",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/etims/reconciliation",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/bi/executive",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/bi/automations",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/system/audit-logs",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/system/rbac",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/system/hardening",
+      "viewport": "default-1280x800",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/collaboration",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/collaboration/notes",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/collaboration/files",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/crm/dashboard",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "400": 1
+      },
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/customers?limit=500",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load customers from server: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async fetchCrmStateFromServer (http://127.0.0.1:4175/src/modules/crm/store.ts:106:19)\n    at async syncWithServer (http://127.0.0.1:4175/src/components/views/CrmView.tsx:39:24)",
+        "CRM Server sync error: Error: Failed to load customers from server\n    at fetchCrmStateFromServer (http://127.0.0.1:4175/src/modules/crm/store.ts:112:9)\n    at async syncWithServer (http://127.0.0.1:4175/src/components/views/CrmView.tsx:39:24)"
+      ],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/crm/customers",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/crm/deals",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/crm/tasks",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/chart-of-accounts",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/journal-entries",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/invoices",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/supplier-bills",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/fiscal-periods",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/tax-codes",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/fx-rates",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/budgets",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 3,
+      "apiStatuses": {
+        "200": 3
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/bank-reconciliation",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 2,
+      "apiStatuses": {
+        "200": 2
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/accounting/reports",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/inventory/products",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/procurement/purchase-orders",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/sales-fulfillment",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/sales-returns",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 5,
+      "apiStatuses": {
+        "200": 1,
+        "400": 4
+      },
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/customers?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/warehouses?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/products?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/sales-orders?limit=200",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to fetch reference data ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async Promise.all (index 0)\n    at async http://127.0.0.1:4175/src/components/views/SalesReturnsView.tsx:93:45"
+      ],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/hr/payroll",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 1,
+      "apiStatuses": {
+        "200": 1
+      },
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/hr/attendance",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 3,
+      "apiStatuses": {
+        "200": 1,
+        "400": 2
+      },
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/employees?limit=200",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/attendance?status=&page=1&limit=20",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load employees: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://127.0.0.1:4175/src/components/views/AttendanceView.tsx:106:16)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/hr/leave",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 8,
+      "apiStatuses": {
+        "200": 5,
+        "400": 3
+      },
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/employees?limit=200",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/leave/leave-requests?status=&page=1&limit=20",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/leave/leave-balances?limit=500",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load employees: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://127.0.0.1:4175/src/components/views/LeaveView.tsx:141:16)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load team requests: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async http://127.0.0.1:4175/src/components/views/LeaveView.tsx:206:16",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load leave balances for adjustment: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadLeaveBalancesForAdjustment (http://127.0.0.1:4175/src/components/views/LeaveView.tsx:393:16)"
+      ],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/etims/configuration",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/etims/queue",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/etims/credit-notes",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/etims/reconciliation",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/bi/executive",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/bi/automations",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/system/audit-logs",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/system/rbac",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    },
+    {
+      "path": "/system/hardening",
+      "viewport": "small-900x700",
+      "networkInstrumented": true,
+      "apiCalls": 0,
+      "apiStatuses": {},
+      "apiFailures": [],
+      "initialRateLimits": [],
+      "retries": [],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "errorTextPresent": false,
+      "matchedErrorPatterns": [],
+      "screenshot": null
+    }
+  ],
+  "defects": {
+    "max-1920x1080::/crm/dashboard": {
+      "apiCalls": 1,
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/customers?limit=500",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load customers from server: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async fetchCrmStateFromServer (http://127.0.0.1:4175/src/modules/crm/store.ts:106:19)\n    at async syncWithServer (http://127.0.0.1:4175/src/components/views/CrmView.tsx:39:24)",
+        "CRM Server sync error: Error: Failed to load customers from server\n    at fetchCrmStateFromServer (http://127.0.0.1:4175/src/modules/crm/store.ts:112:9)\n    at async syncWithServer (http://127.0.0.1:4175/src/components/views/CrmView.tsx:39:24)"
+      ],
+      "pageErrors": [],
+      "matchedErrorPatterns": []
+    },
+    "max-1920x1080::/sales-returns": {
+      "apiCalls": 5,
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/customers?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/warehouses?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/products?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/sales-orders?limit=200",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to fetch reference data ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async Promise.all (index 0)\n    at async http://127.0.0.1:4175/src/components/views/SalesReturnsView.tsx:93:45",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "pageErrors": [],
+      "matchedErrorPatterns": []
+    },
+    "max-1920x1080::/hr/attendance": {
+      "apiCalls": 3,
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/employees?limit=200",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/attendance?status=&page=1&limit=20",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load employees: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://127.0.0.1:4175/src/components/views/AttendanceView.tsx:106:16)"
+      ],
+      "pageErrors": [],
+      "matchedErrorPatterns": []
+    },
+    "max-1920x1080::/hr/leave": {
+      "apiCalls": 8,
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/employees?limit=200",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/leave/leave-requests?status=&page=1&limit=20",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/leave/leave-balances?limit=500",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load employees: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://127.0.0.1:4175/src/components/views/LeaveView.tsx:141:16)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load team requests: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async http://127.0.0.1:4175/src/components/views/LeaveView.tsx:206:16",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load leave balances for adjustment: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadLeaveBalancesForAdjustment (http://127.0.0.1:4175/src/components/views/LeaveView.tsx:393:16)"
+      ],
+      "pageErrors": [],
+      "matchedErrorPatterns": []
+    },
+    "default-1280x800::/crm/dashboard": {
+      "apiCalls": 1,
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/customers?limit=500",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load customers from server: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async fetchCrmStateFromServer (http://127.0.0.1:4175/src/modules/crm/store.ts:106:19)\n    at async syncWithServer (http://127.0.0.1:4175/src/components/views/CrmView.tsx:39:24)",
+        "CRM Server sync error: Error: Failed to load customers from server\n    at fetchCrmStateFromServer (http://127.0.0.1:4175/src/modules/crm/store.ts:112:9)\n    at async syncWithServer (http://127.0.0.1:4175/src/components/views/CrmView.tsx:39:24)"
+      ],
+      "pageErrors": [],
+      "matchedErrorPatterns": []
+    },
+    "default-1280x800::/sales-returns": {
+      "apiCalls": 5,
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/customers?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/warehouses?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/products?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/sales-orders?limit=200",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to fetch reference data ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async Promise.all (index 0)\n    at async http://127.0.0.1:4175/src/components/views/SalesReturnsView.tsx:93:45"
+      ],
+      "pageErrors": [],
+      "matchedErrorPatterns": []
+    },
+    "default-1280x800::/hr/attendance": {
+      "apiCalls": 3,
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/employees?limit=200",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/attendance?status=&page=1&limit=20",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load employees: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://127.0.0.1:4175/src/components/views/AttendanceView.tsx:106:16)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "pageErrors": [],
+      "matchedErrorPatterns": []
+    },
+    "default-1280x800::/hr/leave": {
+      "apiCalls": 8,
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/employees?limit=200",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/leave/leave-requests?status=&page=1&limit=20",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/leave/leave-balances?limit=500",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load employees: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://127.0.0.1:4175/src/components/views/LeaveView.tsx:141:16)",
+        "Failed to load team requests: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async http://127.0.0.1:4175/src/components/views/LeaveView.tsx:206:16",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load leave balances for adjustment: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadLeaveBalancesForAdjustment (http://127.0.0.1:4175/src/components/views/LeaveView.tsx:393:16)"
+      ],
+      "pageErrors": [],
+      "matchedErrorPatterns": []
+    },
+    "small-900x700::/crm/dashboard": {
+      "apiCalls": 1,
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/customers?limit=500",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load customers from server: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async fetchCrmStateFromServer (http://127.0.0.1:4175/src/modules/crm/store.ts:106:19)\n    at async syncWithServer (http://127.0.0.1:4175/src/components/views/CrmView.tsx:39:24)",
+        "CRM Server sync error: Error: Failed to load customers from server\n    at fetchCrmStateFromServer (http://127.0.0.1:4175/src/modules/crm/store.ts:112:9)\n    at async syncWithServer (http://127.0.0.1:4175/src/components/views/CrmView.tsx:39:24)"
+      ],
+      "pageErrors": [],
+      "matchedErrorPatterns": []
+    },
+    "small-900x700::/sales-returns": {
+      "apiCalls": 5,
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/customers?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/warehouses?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/products?limit=500",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/sales-orders?limit=200",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to fetch reference data ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async Promise.all (index 0)\n    at async http://127.0.0.1:4175/src/components/views/SalesReturnsView.tsx:93:45"
+      ],
+      "pageErrors": [],
+      "matchedErrorPatterns": []
+    },
+    "small-900x700::/hr/attendance": {
+      "apiCalls": 3,
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/employees?limit=200",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/attendance?status=&page=1&limit=20",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load employees: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://127.0.0.1:4175/src/components/views/AttendanceView.tsx:106:16)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      ],
+      "pageErrors": [],
+      "matchedErrorPatterns": []
+    },
+    "small-900x700::/hr/leave": {
+      "apiCalls": 8,
+      "apiFailures": [
+        {
+          "url": "http://127.0.0.1:3105/api/employees?limit=200",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/leave/leave-requests?status=&page=1&limit=20",
+          "method": "GET",
+          "status": 400
+        },
+        {
+          "url": "http://127.0.0.1:3105/api/leave/leave-balances?limit=500",
+          "method": "GET",
+          "status": 400
+        }
+      ],
+      "initialRateLimits": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load employees: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadEmployees (http://127.0.0.1:4175/src/components/views/LeaveView.tsx:141:16)",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load team requests: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async http://127.0.0.1:4175/src/components/views/LeaveView.tsx:206:16",
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "Failed to load leave balances for adjustment: ApiError: Query validation failed\n    at ApiClient.request (http://127.0.0.1:4175/src/services/api/apiClient.ts:49:10)\n    at async loadLeaveBalancesForAdjustment (http://127.0.0.1:4175/src/components/views/LeaveView.tsx:393:16)"
+      ],
+      "pageErrors": [],
+      "matchedErrorPatterns": []
+    }
+  }
+}

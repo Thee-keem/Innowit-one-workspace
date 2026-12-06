@@ -1,0 +1,2114 @@
+{
+  "generatedAt": "2026-12-04T10:34:23.693Z",
+  "source": "src/services/api/apiClient.ts",
+  "gitHead": "403998205f37e8ce0ea27e07004b73d03c9bf114",
+  "unique": [
+    {
+      "method": "GET",
+      "path": "/channels",
+      "line": 81
+    },
+    {
+      "method": "GET",
+      "path": "/channels/${id}",
+      "line": 85
+    },
+    {
+      "method": "POST",
+      "path": "/channels",
+      "line": 89
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/${id}",
+      "line": 96
+    },
+    {
+      "method": "POST",
+      "path": "/channels/${id}/archive",
+      "line": 103
+    },
+    {
+      "method": "POST",
+      "path": "/channels/${id}/unarchive",
+      "line": 107
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/${id}",
+      "line": 111
+    },
+    {
+      "method": "GET",
+      "path": "/channels/${channelId}/members",
+      "line": 115
+    },
+    {
+      "method": "POST",
+      "path": "/channels/${channelId}/members",
+      "line": 119
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/${channelId}/members/${userId}",
+      "line": 126
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "line": 139
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/${id}",
+      "line": 143
+    },
+    {
+      "method": "POST",
+      "path": "/conversations",
+      "line": 147
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/group",
+      "line": 154
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/${conversationId}/read",
+      "line": 161
+    },
+    {
+      "method": "GET",
+      "path": "/messages",
+      "line": 180
+    },
+    {
+      "method": "GET",
+      "path": "/messages/search",
+      "line": 188
+    },
+    {
+      "method": "GET",
+      "path": "/messages/${id}",
+      "line": 192
+    },
+    {
+      "method": "POST",
+      "path": "/messages",
+      "line": 203
+    },
+    {
+      "method": "PUT",
+      "path": "/messages/${id}",
+      "line": 210
+    },
+    {
+      "method": "DELETE",
+      "path": "/messages/${id}",
+      "line": 217
+    },
+    {
+      "method": "POST",
+      "path": "/messages/${id}/pin",
+      "line": 223
+    },
+    {
+      "method": "DELETE",
+      "path": "/messages/${id}/pin",
+      "line": 227
+    },
+    {
+      "method": "POST",
+      "path": "/messages/${id}/reactions",
+      "line": 231
+    },
+    {
+      "method": "DELETE",
+      "path": "/messages/${id}/reactions/${emoji}",
+      "line": 238
+    },
+    {
+      "method": "GET",
+      "path": "/messages/${id}/reactions",
+      "line": 244
+    },
+    {
+      "method": "GET",
+      "path": "/messages/${parentId}/thread",
+      "line": 254
+    },
+    {
+      "method": "GET",
+      "path": "/notifications",
+      "line": 265
+    },
+    {
+      "method": "GET",
+      "path": "/notifications/unread-count",
+      "line": 269
+    },
+    {
+      "method": "POST",
+      "path": "/notifications/${id}/read",
+      "line": 273
+    },
+    {
+      "method": "POST",
+      "path": "/notifications/read-all",
+      "line": 277
+    },
+    {
+      "method": "GET",
+      "path": "/notifications/preferences",
+      "line": 281
+    },
+    {
+      "method": "PUT",
+      "path": "/notifications/preferences",
+      "line": 285
+    },
+    {
+      "method": "POST",
+      "path": "/attachments/init",
+      "line": 300
+    },
+    {
+      "method": "POST",
+      "path": "/attachments/${id}/complete",
+      "line": 307
+    },
+    {
+      "method": "GET",
+      "path": "/attachments/${id}",
+      "line": 311
+    },
+    {
+      "method": "GET",
+      "path": "/attachments/${id}/download",
+      "line": 315
+    },
+    {
+      "method": "DELETE",
+      "path": "/attachments/${id}",
+      "line": 330
+    },
+    {
+      "method": "GET",
+      "path": "/meetings",
+      "line": 341
+    },
+    {
+      "method": "GET",
+      "path": "/meetings/${id}",
+      "line": 345
+    },
+    {
+      "method": "POST",
+      "path": "/meetings",
+      "line": 354
+    },
+    {
+      "method": "POST",
+      "path": "/meetings/${id}/join",
+      "line": 361
+    },
+    {
+      "method": "POST",
+      "path": "/meetings/${id}/leave",
+      "line": 365
+    },
+    {
+      "method": "POST",
+      "path": "/meetings/${id}/end",
+      "line": 369
+    },
+    {
+      "method": "GET",
+      "path": "/customers",
+      "line": 388
+    },
+    {
+      "method": "GET",
+      "path": "/customers/${id}",
+      "line": 392
+    },
+    {
+      "method": "POST",
+      "path": "/customers",
+      "line": 408
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/${id}",
+      "line": 415
+    },
+    {
+      "method": "POST",
+      "path": "/customers/${id}/archive",
+      "line": 422
+    },
+    {
+      "method": "POST",
+      "path": "/customers/check-duplicates",
+      "line": 432
+    },
+    {
+      "method": "GET",
+      "path": "/customers/${customerId}/contacts",
+      "line": 440
+    },
+    {
+      "method": "POST",
+      "path": "/customers/${customerId}/contacts",
+      "line": 444
+    },
+    {
+      "method": "PUT",
+      "path": "/contacts/${id}",
+      "line": 451
+    },
+    {
+      "method": "POST",
+      "path": "/contacts/${id}/archive",
+      "line": 458
+    },
+    {
+      "method": "POST",
+      "path": "/customers/${customerId}/contacts/${contactId}/primary",
+      "line": 462
+    },
+    {
+      "method": "GET",
+      "path": "/customers/${customerId}/activities",
+      "line": 475
+    },
+    {
+      "method": "POST",
+      "path": "/customers/${customerId}/activities",
+      "line": 484
+    },
+    {
+      "method": "GET",
+      "path": "/deals",
+      "line": 507
+    },
+    {
+      "method": "GET",
+      "path": "/deals/${id}",
+      "line": 511
+    },
+    {
+      "method": "POST",
+      "path": "/deals",
+      "line": 525
+    },
+    {
+      "method": "PUT",
+      "path": "/deals/${id}",
+      "line": 532
+    },
+    {
+      "method": "POST",
+      "path": "/deals/${id}/stage",
+      "line": 551
+    },
+    {
+      "method": "POST",
+      "path": "/deals/${id}/reopen",
+      "line": 558
+    },
+    {
+      "method": "GET",
+      "path": "/deals/${id}/stage-history",
+      "line": 565
+    },
+    {
+      "method": "GET",
+      "path": "/tasks",
+      "line": 586
+    },
+    {
+      "method": "POST",
+      "path": "/tasks",
+      "line": 598
+    },
+    {
+      "method": "PUT",
+      "path": "/tasks/${id}",
+      "line": 605
+    },
+    {
+      "method": "POST",
+      "path": "/tasks/${id}/complete",
+      "line": 612
+    },
+    {
+      "method": "POST",
+      "path": "/tasks/${id}/snooze",
+      "line": 616
+    },
+    {
+      "method": "GET",
+      "path": "/tasks/upcoming",
+      "line": 629
+    },
+    {
+      "method": "GET",
+      "path": "/sales-reps/performance",
+      "line": 645
+    },
+    {
+      "method": "GET",
+      "path": "/sales-reps/${userId}/quotas",
+      "line": 649
+    },
+    {
+      "method": "POST",
+      "path": "/sales-reps/quotas",
+      "line": 653
+    },
+    {
+      "method": "GET",
+      "path": "/sales-reps/${userId}/commissions",
+      "line": 660
+    },
+    {
+      "method": "POST",
+      "path": "/sales-reps/commissions/calculate",
+      "line": 664
+    },
+    {
+      "method": "GET",
+      "path": "/crm/analytics/dashboard",
+      "line": 678
+    },
+    {
+      "method": "GET",
+      "path": "/crm/analytics/pipeline",
+      "line": 693
+    },
+    {
+      "method": "GET",
+      "path": "/crm/analytics/rep-performance",
+      "line": 707
+    },
+    {
+      "method": "GET",
+      "path": "/crm/analytics/customers",
+      "line": 717
+    },
+    {
+      "method": "GET",
+      "path": "/crm/premium/saved-views",
+      "line": 728
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/saved-views",
+      "line": 741
+    },
+    {
+      "method": "DELETE",
+      "path": "/crm/premium/saved-views/${id}",
+      "line": 748
+    },
+    {
+      "method": "GET",
+      "path": "/crm/premium/custom-fields/${entityType}",
+      "line": 754
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/custom-fields",
+      "line": 758
+    },
+    {
+      "method": "GET",
+      "path": "/crm/premium/custom-fields/${entityType}/${entityId}/values",
+      "line": 765
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/custom-fields/${entityType}/${entityId}/values",
+      "line": 775
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/import",
+      "line": 790
+    },
+    {
+      "method": "GET",
+      "path": "/crm/premium/import/${id}",
+      "line": 797
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/export",
+      "line": 801
+    },
+    {
+      "method": "GET",
+      "path": "/crm/premium/workflows",
+      "line": 814
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/workflows",
+      "line": 818
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/workflows/${id}/toggle",
+      "line": 825
+    },
+    {
+      "method": "GET",
+      "path": "/accounts",
+      "line": 843
+    },
+    {
+      "method": "GET",
+      "path": "/accounts/${id}",
+      "line": 860
+    },
+    {
+      "method": "POST",
+      "path": "/accounts",
+      "line": 862
+    },
+    {
+      "method": "PUT",
+      "path": "/accounts/${id}",
+      "line": 865
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/accounts/${id}/ledger",
+      "line": 870
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/journals",
+      "line": 877
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/journals/${id}",
+      "line": 879
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/journals",
+      "line": 881
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/journals/${id}/reverse",
+      "line": 884
+    },
+    {
+      "method": "GET",
+      "path": "/invoices",
+      "line": 891
+    },
+    {
+      "method": "GET",
+      "path": "/invoices/${id}",
+      "line": 893
+    },
+    {
+      "method": "POST",
+      "path": "/invoices",
+      "line": 894
+    },
+    {
+      "method": "POST",
+      "path": "/invoices/${id}/post",
+      "line": 895
+    },
+    {
+      "method": "POST",
+      "path": "/invoices/${id}/void",
+      "line": 896
+    },
+    {
+      "method": "GET",
+      "path": "/payments",
+      "line": 902
+    },
+    {
+      "method": "POST",
+      "path": "/payments",
+      "line": 904
+    },
+    {
+      "method": "POST",
+      "path": "/payments/${id}/reverse",
+      "line": 905
+    },
+    {
+      "method": "GET",
+      "path": "/credit-notes",
+      "line": 911
+    },
+    {
+      "method": "POST",
+      "path": "/credit-notes",
+      "line": 913
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers/bills",
+      "line": 919
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers/bills/${id}",
+      "line": 921
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers/bills",
+      "line": 922
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers/bills/${id}/post",
+      "line": 923
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers/payments",
+      "line": 929
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers/payments",
+      "line": 931
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers/payments/${id}/reverse",
+      "line": 932
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/bank-accounts",
+      "line": 938
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-accounts",
+      "line": 940
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/bank-statements",
+      "line": 944
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-statements/import",
+      "line": 956
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/bank-reconciliation",
+      "line": 961
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-reconciliation",
+      "line": 971
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-reconciliation/${id}/auto-match",
+      "line": 974
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-reconciliation/${id}/finalize",
+      "line": 977
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-statements/${statementLineId}/match",
+      "line": 980
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-statements/${statementLineId}/unmatch",
+      "line": 983
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/mpesa",
+      "line": 990
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/mpesa/${id}/link-payment",
+      "line": 993
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/mpesa/stk-push",
+      "line": 996
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/fiscal-years",
+      "line": 1003
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/fiscal-years",
+      "line": 1005
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/periods",
+      "line": 1009
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/periods/${periodId}/soft-close",
+      "line": 1011
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/periods/${periodId}/close",
+      "line": 1012
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/periods/${periodId}/reopen",
+      "line": 1013
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/tax-codes",
+      "line": 1019
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/tax-codes",
+      "line": 1021
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/vat-summary",
+      "line": 1025
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/fx-rates",
+      "line": 1032
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/fx-rates",
+      "line": 1034
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/reports/fx-revaluation",
+      "line": 1035
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/budgets",
+      "line": 1041
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/budgets",
+      "line": 1043
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/budgets/${id}/approve",
+      "line": 1044
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/trial-balance",
+      "line": 1050
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/profit-loss",
+      "line": 1055
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/balance-sheet",
+      "line": 1060
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/cash-flow",
+      "line": 1065
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/ar-ageing",
+      "line": 1070
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/ap-ageing",
+      "line": 1075
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/budget-variance",
+      "line": 1080
+    },
+    {
+      "method": "GET",
+      "path": "/products",
+      "line": 1092
+    },
+    {
+      "method": "GET",
+      "path": "/products/${id}",
+      "line": 1096
+    },
+    {
+      "method": "POST",
+      "path": "/products",
+      "line": 1110
+    },
+    {
+      "method": "PUT",
+      "path": "/products/${id}",
+      "line": 1127
+    },
+    {
+      "method": "DELETE",
+      "path": "/products/${id}",
+      "line": 1134
+    },
+    {
+      "method": "GET",
+      "path": "/warehouses",
+      "line": 1146
+    },
+    {
+      "method": "GET",
+      "path": "/warehouses/${id}",
+      "line": 1150
+    },
+    {
+      "method": "POST",
+      "path": "/warehouses",
+      "line": 1159
+    },
+    {
+      "method": "PUT",
+      "path": "/warehouses/${id}",
+      "line": 1171
+    },
+    {
+      "method": "DELETE",
+      "path": "/warehouses/${id}",
+      "line": 1178
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/stock-levels",
+      "line": 1191
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/movements",
+      "line": 1205
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/movements/${id}",
+      "line": 1209
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/movements",
+      "line": 1222
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/transfer",
+      "line": 1238
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/reserve",
+      "line": 1258
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/reservations/${reservationId}/release",
+      "line": 1265
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/valuation",
+      "line": 1272
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/reorder-suggestions/generate",
+      "line": 1276
+    },
+    {
+      "method": "GET",
+      "path": "/sales-orders",
+      "line": 1292
+    },
+    {
+      "method": "GET",
+      "path": "/sales-orders/${id}",
+      "line": 1296
+    },
+    {
+      "method": "POST",
+      "path": "/sales-orders",
+      "line": 1311
+    },
+    {
+      "method": "PUT",
+      "path": "/sales-orders/${id}",
+      "line": 1330
+    },
+    {
+      "method": "DELETE",
+      "path": "/sales-orders/${id}",
+      "line": 1337
+    },
+    {
+      "method": "POST",
+      "path": "/sales-orders/${id}/dispatch",
+      "line": 1341
+    },
+    {
+      "method": "GET",
+      "path": "/purchase-orders",
+      "line": 1357
+    },
+    {
+      "method": "GET",
+      "path": "/purchase-orders/${id}",
+      "line": 1361
+    },
+    {
+      "method": "POST",
+      "path": "/purchase-orders",
+      "line": 1372
+    },
+    {
+      "method": "PUT",
+      "path": "/purchase-orders/${id}",
+      "line": 1386
+    },
+    {
+      "method": "POST",
+      "path": "/purchase-orders/${id}/approve",
+      "line": 1393
+    },
+    {
+      "method": "DELETE",
+      "path": "/purchase-orders/${id}",
+      "line": 1399
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers",
+      "line": 1410
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers/${id}",
+      "line": 1414
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers",
+      "line": 1428
+    },
+    {
+      "method": "PUT",
+      "path": "/suppliers/${id}",
+      "line": 1435
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers/${id}/archive",
+      "line": 1442
+    },
+    {
+      "method": "GET",
+      "path": "/employees",
+      "line": 1449
+    },
+    {
+      "method": "GET",
+      "path": "/employees/${id}",
+      "line": 1453
+    },
+    {
+      "method": "POST",
+      "path": "/employees",
+      "line": 1457
+    },
+    {
+      "method": "PUT",
+      "path": "/employees/${id}",
+      "line": 1461
+    },
+    {
+      "method": "POST",
+      "path": "/employees/${id}/archive",
+      "line": 1465
+    },
+    {
+      "method": "GET",
+      "path": "/departments",
+      "line": 1471
+    },
+    {
+      "method": "GET",
+      "path": "/departments/${id}",
+      "line": 1475
+    },
+    {
+      "method": "POST",
+      "path": "/departments",
+      "line": 1479
+    },
+    {
+      "method": "GET",
+      "path": "/payroll",
+      "line": 1485
+    },
+    {
+      "method": "GET",
+      "path": "/payroll/${id}",
+      "line": 1489
+    },
+    {
+      "method": "POST",
+      "path": "/payroll",
+      "line": 1493
+    },
+    {
+      "method": "GET",
+      "path": "/etims/status",
+      "line": 1498
+    },
+    {
+      "method": "POST",
+      "path": "/etims/invoices",
+      "line": 1502
+    },
+    {
+      "method": "GET",
+      "path": "/organizations",
+      "line": 1509
+    },
+    {
+      "method": "GET",
+      "path": "/organizations/${id}",
+      "line": 1513
+    },
+    {
+      "method": "GET",
+      "path": "/branches",
+      "line": 1519
+    },
+    {
+      "method": "GET",
+      "path": "/branches/${id}",
+      "line": 1523
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "line": 1528
+    },
+    {
+      "method": "POST",
+      "path": "/auth/refresh",
+      "line": 1535
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "line": 1542
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "line": 1546
+    }
+  ],
+  "all": [
+    {
+      "method": "GET",
+      "path": "/channels",
+      "line": 81
+    },
+    {
+      "method": "GET",
+      "path": "/channels/${id}",
+      "line": 85
+    },
+    {
+      "method": "POST",
+      "path": "/channels",
+      "line": 89
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/${id}",
+      "line": 96
+    },
+    {
+      "method": "POST",
+      "path": "/channels/${id}/archive",
+      "line": 103
+    },
+    {
+      "method": "POST",
+      "path": "/channels/${id}/unarchive",
+      "line": 107
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/${id}",
+      "line": 111
+    },
+    {
+      "method": "GET",
+      "path": "/channels/${channelId}/members",
+      "line": 115
+    },
+    {
+      "method": "POST",
+      "path": "/channels/${channelId}/members",
+      "line": 119
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/${channelId}/members/${userId}",
+      "line": 126
+    },
+    {
+      "method": "GET",
+      "path": "/conversations",
+      "line": 139
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/${id}",
+      "line": 143
+    },
+    {
+      "method": "POST",
+      "path": "/conversations",
+      "line": 147
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/group",
+      "line": 154
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/${conversationId}/read",
+      "line": 161
+    },
+    {
+      "method": "GET",
+      "path": "/messages",
+      "line": 180
+    },
+    {
+      "method": "GET",
+      "path": "/messages/search",
+      "line": 188
+    },
+    {
+      "method": "GET",
+      "path": "/messages/${id}",
+      "line": 192
+    },
+    {
+      "method": "POST",
+      "path": "/messages",
+      "line": 203
+    },
+    {
+      "method": "PUT",
+      "path": "/messages/${id}",
+      "line": 210
+    },
+    {
+      "method": "DELETE",
+      "path": "/messages/${id}",
+      "line": 217
+    },
+    {
+      "method": "POST",
+      "path": "/messages/${id}/pin",
+      "line": 223
+    },
+    {
+      "method": "DELETE",
+      "path": "/messages/${id}/pin",
+      "line": 227
+    },
+    {
+      "method": "POST",
+      "path": "/messages/${id}/reactions",
+      "line": 231
+    },
+    {
+      "method": "DELETE",
+      "path": "/messages/${id}/reactions/${emoji}",
+      "line": 238
+    },
+    {
+      "method": "GET",
+      "path": "/messages/${id}/reactions",
+      "line": 244
+    },
+    {
+      "method": "GET",
+      "path": "/messages/${parentId}/thread",
+      "line": 254
+    },
+    {
+      "method": "GET",
+      "path": "/notifications",
+      "line": 265
+    },
+    {
+      "method": "GET",
+      "path": "/notifications/unread-count",
+      "line": 269
+    },
+    {
+      "method": "POST",
+      "path": "/notifications/${id}/read",
+      "line": 273
+    },
+    {
+      "method": "POST",
+      "path": "/notifications/read-all",
+      "line": 277
+    },
+    {
+      "method": "GET",
+      "path": "/notifications/preferences",
+      "line": 281
+    },
+    {
+      "method": "PUT",
+      "path": "/notifications/preferences",
+      "line": 285
+    },
+    {
+      "method": "POST",
+      "path": "/attachments/init",
+      "line": 300
+    },
+    {
+      "method": "POST",
+      "path": "/attachments/${id}/complete",
+      "line": 307
+    },
+    {
+      "method": "GET",
+      "path": "/attachments/${id}",
+      "line": 311
+    },
+    {
+      "method": "GET",
+      "path": "/attachments/${id}/download",
+      "line": 315
+    },
+    {
+      "method": "DELETE",
+      "path": "/attachments/${id}",
+      "line": 330
+    },
+    {
+      "method": "GET",
+      "path": "/meetings",
+      "line": 341
+    },
+    {
+      "method": "GET",
+      "path": "/meetings/${id}",
+      "line": 345
+    },
+    {
+      "method": "POST",
+      "path": "/meetings",
+      "line": 354
+    },
+    {
+      "method": "POST",
+      "path": "/meetings/${id}/join",
+      "line": 361
+    },
+    {
+      "method": "POST",
+      "path": "/meetings/${id}/leave",
+      "line": 365
+    },
+    {
+      "method": "POST",
+      "path": "/meetings/${id}/end",
+      "line": 369
+    },
+    {
+      "method": "GET",
+      "path": "/customers",
+      "line": 388
+    },
+    {
+      "method": "GET",
+      "path": "/customers/${id}",
+      "line": 392
+    },
+    {
+      "method": "POST",
+      "path": "/customers",
+      "line": 408
+    },
+    {
+      "method": "PUT",
+      "path": "/customers/${id}",
+      "line": 415
+    },
+    {
+      "method": "POST",
+      "path": "/customers/${id}/archive",
+      "line": 422
+    },
+    {
+      "method": "POST",
+      "path": "/customers/check-duplicates",
+      "line": 432
+    },
+    {
+      "method": "GET",
+      "path": "/customers/${customerId}/contacts",
+      "line": 440
+    },
+    {
+      "method": "POST",
+      "path": "/customers/${customerId}/contacts",
+      "line": 444
+    },
+    {
+      "method": "PUT",
+      "path": "/contacts/${id}",
+      "line": 451
+    },
+    {
+      "method": "POST",
+      "path": "/contacts/${id}/archive",
+      "line": 458
+    },
+    {
+      "method": "POST",
+      "path": "/customers/${customerId}/contacts/${contactId}/primary",
+      "line": 462
+    },
+    {
+      "method": "GET",
+      "path": "/customers/${customerId}/activities",
+      "line": 475
+    },
+    {
+      "method": "POST",
+      "path": "/customers/${customerId}/activities",
+      "line": 484
+    },
+    {
+      "method": "GET",
+      "path": "/deals",
+      "line": 507
+    },
+    {
+      "method": "GET",
+      "path": "/deals/${id}",
+      "line": 511
+    },
+    {
+      "method": "POST",
+      "path": "/deals",
+      "line": 525
+    },
+    {
+      "method": "PUT",
+      "path": "/deals/${id}",
+      "line": 532
+    },
+    {
+      "method": "POST",
+      "path": "/deals/${id}/stage",
+      "line": 551
+    },
+    {
+      "method": "POST",
+      "path": "/deals/${id}/reopen",
+      "line": 558
+    },
+    {
+      "method": "GET",
+      "path": "/deals/${id}/stage-history",
+      "line": 565
+    },
+    {
+      "method": "GET",
+      "path": "/tasks",
+      "line": 586
+    },
+    {
+      "method": "POST",
+      "path": "/tasks",
+      "line": 598
+    },
+    {
+      "method": "PUT",
+      "path": "/tasks/${id}",
+      "line": 605
+    },
+    {
+      "method": "POST",
+      "path": "/tasks/${id}/complete",
+      "line": 612
+    },
+    {
+      "method": "POST",
+      "path": "/tasks/${id}/snooze",
+      "line": 616
+    },
+    {
+      "method": "GET",
+      "path": "/tasks/upcoming",
+      "line": 629
+    },
+    {
+      "method": "GET",
+      "path": "/sales-reps/performance",
+      "line": 645
+    },
+    {
+      "method": "GET",
+      "path": "/sales-reps/${userId}/quotas",
+      "line": 649
+    },
+    {
+      "method": "POST",
+      "path": "/sales-reps/quotas",
+      "line": 653
+    },
+    {
+      "method": "GET",
+      "path": "/sales-reps/${userId}/commissions",
+      "line": 660
+    },
+    {
+      "method": "POST",
+      "path": "/sales-reps/commissions/calculate",
+      "line": 664
+    },
+    {
+      "method": "GET",
+      "path": "/crm/analytics/dashboard",
+      "line": 678
+    },
+    {
+      "method": "GET",
+      "path": "/crm/analytics/pipeline",
+      "line": 693
+    },
+    {
+      "method": "GET",
+      "path": "/crm/analytics/rep-performance",
+      "line": 707
+    },
+    {
+      "method": "GET",
+      "path": "/crm/analytics/customers",
+      "line": 717
+    },
+    {
+      "method": "GET",
+      "path": "/crm/premium/saved-views",
+      "line": 728
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/saved-views",
+      "line": 741
+    },
+    {
+      "method": "DELETE",
+      "path": "/crm/premium/saved-views/${id}",
+      "line": 748
+    },
+    {
+      "method": "GET",
+      "path": "/crm/premium/custom-fields/${entityType}",
+      "line": 754
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/custom-fields",
+      "line": 758
+    },
+    {
+      "method": "GET",
+      "path": "/crm/premium/custom-fields/${entityType}/${entityId}/values",
+      "line": 765
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/custom-fields/${entityType}/${entityId}/values",
+      "line": 775
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/import",
+      "line": 790
+    },
+    {
+      "method": "GET",
+      "path": "/crm/premium/import/${id}",
+      "line": 797
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/export",
+      "line": 801
+    },
+    {
+      "method": "GET",
+      "path": "/crm/premium/workflows",
+      "line": 814
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/workflows",
+      "line": 818
+    },
+    {
+      "method": "POST",
+      "path": "/crm/premium/workflows/${id}/toggle",
+      "line": 825
+    },
+    {
+      "method": "GET",
+      "path": "/accounts",
+      "line": 843
+    },
+    {
+      "method": "GET",
+      "path": "/accounts",
+      "line": 850
+    },
+    {
+      "method": "GET",
+      "path": "/accounts/${id}",
+      "line": 860
+    },
+    {
+      "method": "POST",
+      "path": "/accounts",
+      "line": 862
+    },
+    {
+      "method": "PUT",
+      "path": "/accounts/${id}",
+      "line": 865
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/accounts/${id}/ledger",
+      "line": 870
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/journals",
+      "line": 877
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/journals/${id}",
+      "line": 879
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/journals",
+      "line": 881
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/journals/${id}/reverse",
+      "line": 884
+    },
+    {
+      "method": "GET",
+      "path": "/invoices",
+      "line": 891
+    },
+    {
+      "method": "GET",
+      "path": "/invoices/${id}",
+      "line": 893
+    },
+    {
+      "method": "POST",
+      "path": "/invoices",
+      "line": 894
+    },
+    {
+      "method": "POST",
+      "path": "/invoices/${id}/post",
+      "line": 895
+    },
+    {
+      "method": "POST",
+      "path": "/invoices/${id}/void",
+      "line": 896
+    },
+    {
+      "method": "GET",
+      "path": "/payments",
+      "line": 902
+    },
+    {
+      "method": "POST",
+      "path": "/payments",
+      "line": 904
+    },
+    {
+      "method": "POST",
+      "path": "/payments/${id}/reverse",
+      "line": 905
+    },
+    {
+      "method": "GET",
+      "path": "/credit-notes",
+      "line": 911
+    },
+    {
+      "method": "POST",
+      "path": "/credit-notes",
+      "line": 913
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers/bills",
+      "line": 919
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers/bills/${id}",
+      "line": 921
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers/bills",
+      "line": 922
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers/bills/${id}/post",
+      "line": 923
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers/payments",
+      "line": 929
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers/payments",
+      "line": 931
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers/payments/${id}/reverse",
+      "line": 932
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/bank-accounts",
+      "line": 938
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-accounts",
+      "line": 940
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/bank-statements",
+      "line": 944
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-statements/import",
+      "line": 956
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/bank-reconciliation",
+      "line": 961
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-reconciliation",
+      "line": 971
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-reconciliation/${id}/auto-match",
+      "line": 974
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-reconciliation/${id}/finalize",
+      "line": 977
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-statements/${statementLineId}/match",
+      "line": 980
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/bank-statements/${statementLineId}/unmatch",
+      "line": 983
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/mpesa",
+      "line": 990
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/mpesa/${id}/link-payment",
+      "line": 993
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/mpesa/stk-push",
+      "line": 996
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/fiscal-years",
+      "line": 1003
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/fiscal-years",
+      "line": 1005
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/periods",
+      "line": 1009
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/periods/${periodId}/soft-close",
+      "line": 1011
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/periods/${periodId}/close",
+      "line": 1012
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/periods/${periodId}/reopen",
+      "line": 1013
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/tax-codes",
+      "line": 1019
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/tax-codes",
+      "line": 1021
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/vat-summary",
+      "line": 1025
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/fx-rates",
+      "line": 1032
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/fx-rates",
+      "line": 1034
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/reports/fx-revaluation",
+      "line": 1035
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/budgets",
+      "line": 1041
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/budgets",
+      "line": 1043
+    },
+    {
+      "method": "POST",
+      "path": "/accounting/budgets/${id}/approve",
+      "line": 1044
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/trial-balance",
+      "line": 1050
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/profit-loss",
+      "line": 1055
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/balance-sheet",
+      "line": 1060
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/cash-flow",
+      "line": 1065
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/ar-ageing",
+      "line": 1070
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/ap-ageing",
+      "line": 1075
+    },
+    {
+      "method": "GET",
+      "path": "/accounting/reports/budget-variance",
+      "line": 1080
+    },
+    {
+      "method": "GET",
+      "path": "/products",
+      "line": 1092
+    },
+    {
+      "method": "GET",
+      "path": "/products/${id}",
+      "line": 1096
+    },
+    {
+      "method": "POST",
+      "path": "/products",
+      "line": 1110
+    },
+    {
+      "method": "PUT",
+      "path": "/products/${id}",
+      "line": 1127
+    },
+    {
+      "method": "DELETE",
+      "path": "/products/${id}",
+      "line": 1134
+    },
+    {
+      "method": "GET",
+      "path": "/warehouses",
+      "line": 1146
+    },
+    {
+      "method": "GET",
+      "path": "/warehouses/${id}",
+      "line": 1150
+    },
+    {
+      "method": "POST",
+      "path": "/warehouses",
+      "line": 1159
+    },
+    {
+      "method": "PUT",
+      "path": "/warehouses/${id}",
+      "line": 1171
+    },
+    {
+      "method": "DELETE",
+      "path": "/warehouses/${id}",
+      "line": 1178
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/stock-levels",
+      "line": 1191
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/movements",
+      "line": 1205
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/movements/${id}",
+      "line": 1209
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/movements",
+      "line": 1222
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/transfer",
+      "line": 1238
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/reserve",
+      "line": 1258
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/reservations/${reservationId}/release",
+      "line": 1265
+    },
+    {
+      "method": "GET",
+      "path": "/inventory/valuation",
+      "line": 1272
+    },
+    {
+      "method": "POST",
+      "path": "/inventory/reorder-suggestions/generate",
+      "line": 1276
+    },
+    {
+      "method": "GET",
+      "path": "/sales-orders",
+      "line": 1292
+    },
+    {
+      "method": "GET",
+      "path": "/sales-orders/${id}",
+      "line": 1296
+    },
+    {
+      "method": "POST",
+      "path": "/sales-orders",
+      "line": 1311
+    },
+    {
+      "method": "PUT",
+      "path": "/sales-orders/${id}",
+      "line": 1330
+    },
+    {
+      "method": "DELETE",
+      "path": "/sales-orders/${id}",
+      "line": 1337
+    },
+    {
+      "method": "POST",
+      "path": "/sales-orders/${id}/dispatch",
+      "line": 1341
+    },
+    {
+      "method": "GET",
+      "path": "/purchase-orders",
+      "line": 1357
+    },
+    {
+      "method": "GET",
+      "path": "/purchase-orders/${id}",
+      "line": 1361
+    },
+    {
+      "method": "POST",
+      "path": "/purchase-orders",
+      "line": 1372
+    },
+    {
+      "method": "PUT",
+      "path": "/purchase-orders/${id}",
+      "line": 1386
+    },
+    {
+      "method": "POST",
+      "path": "/purchase-orders/${id}/approve",
+      "line": 1393
+    },
+    {
+      "method": "DELETE",
+      "path": "/purchase-orders/${id}",
+      "line": 1399
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers",
+      "line": 1410
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers/${id}",
+      "line": 1414
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers",
+      "line": 1428
+    },
+    {
+      "method": "PUT",
+      "path": "/suppliers/${id}",
+      "line": 1435
+    },
+    {
+      "method": "POST",
+      "path": "/suppliers/${id}/archive",
+      "line": 1442
+    },
+    {
+      "method": "GET",
+      "path": "/employees",
+      "line": 1449
+    },
+    {
+      "method": "GET",
+      "path": "/employees/${id}",
+      "line": 1453
+    },
+    {
+      "method": "POST",
+      "path": "/employees",
+      "line": 1457
+    },
+    {
+      "method": "PUT",
+      "path": "/employees/${id}",
+      "line": 1461
+    },
+    {
+      "method": "POST",
+      "path": "/employees/${id}/archive",
+      "line": 1465
+    },
+    {
+      "method": "GET",
+      "path": "/departments",
+      "line": 1471
+    },
+    {
+      "method": "GET",
+      "path": "/departments/${id}",
+      "line": 1475
+    },
+    {
+      "method": "POST",
+      "path": "/departments",
+      "line": 1479
+    },
+    {
+      "method": "GET",
+      "path": "/payroll",
+      "line": 1485
+    },
+    {
+      "method": "GET",
+      "path": "/payroll/${id}",
+      "line": 1489
+    },
+    {
+      "method": "POST",
+      "path": "/payroll",
+      "line": 1493
+    },
+    {
+      "method": "GET",
+      "path": "/etims/status",
+      "line": 1498
+    },
+    {
+      "method": "POST",
+      "path": "/etims/invoices",
+      "line": 1502
+    },
+    {
+      "method": "GET",
+      "path": "/organizations",
+      "line": 1509
+    },
+    {
+      "method": "GET",
+      "path": "/organizations/${id}",
+      "line": 1513
+    },
+    {
+      "method": "GET",
+      "path": "/branches",
+      "line": 1519
+    },
+    {
+      "method": "GET",
+      "path": "/branches/${id}",
+      "line": 1523
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "line": 1528
+    },
+    {
+      "method": "POST",
+      "path": "/auth/refresh",
+      "line": 1535
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "line": 1542
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "line": 1546
+    }
+  ]
+}
