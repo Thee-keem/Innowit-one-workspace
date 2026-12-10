@@ -1,0 +1,10 @@
+ INNOWIT_ONE_MASTER_PROJECT_STATUS.md |  36 ++++-
+ package.json                         |   5 +-
+ src-tauri/Cargo.lock                 | 303 ++++++++++++++++++++++++++++++-----
+ src-tauri/Cargo.toml                 |  15 +-
+ src-tauri/src/lib.rs                 | 301 +++++++++++++++++-----------------
+ src-tauri/tauri.conf.json            |  57 +++++--
+ src/main.tsx                         |   4 +
+ src/services/api/apiClient.ts        |  34 +++-
+ tsconfig.json                        |   2 +-
+ 9 files changed, 550 insertions(+), 207 deletions(-)

@@ -1,5 +1,6 @@
 import { io, Socket } from 'socket.io-client';
 import { getAccessToken, clearAuth } from '../../utils/auth';
+import { getApiBaseUrl } from '../api/apiClient';
 
 export type TypingStatus = 'idle' | 'typing';
 
@@ -261,7 +262,7 @@ class SocketClient {
         return;
       }
 
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+      const apiUrl = getApiBaseUrl().replace(/\/api\/?$/, '');
       
       this.socket = io(apiUrl, {
         auth: { token },

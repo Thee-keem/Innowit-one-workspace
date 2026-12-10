@@ -94,8 +94,8 @@ async function ensureCalendar(
     // Concurrent first-post for the same organization/year: another transaction
     // created the calendar. The unique constraint makes this safe to ignore.
     if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === 'P2002'
+      (error instanceof Prisma.PrismaClientKnownRequestError || (error as { code?: string })?.code === 'P2002') &&
+      (error as { code?: string })?.code === 'P2002'
     ) {
       return;
     }
@@ -163,7 +163,12 @@ export async function resolvePostingPeriod(
 /** Current open period for an organization, used as a UI default. */
 export async function currentPeriod(organizationId: string) {
   const now = new Date();
-  return prisma.$transaction((tx) =>
-    resolvePostingPeriod(tx, organizationId, now, { optional: true })
-  );
+  await ensureCalendar(prisma as unknown as Prisma.TransactionClient, organizationId, now);
+  return prisma.accountingPeriod.findFirst({
+    where: {
+      organizationId,
+      startDate: { lte: now },
+      endDate: { gte: now },
+    },
+  });
 }

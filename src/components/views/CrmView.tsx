@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   BarChart3,
   Users,
@@ -103,6 +103,8 @@ export function CrmView({
   const [serverError, setServerError] = useState<string | null>(null);
   const [mutationErrors, setMutationErrors] = useState<MutationError[]>([]);
   const [uiPrefs, setUiPrefs] = useState<CrmUiPrefs>(() => loadUiPrefs());
+  // Guards against duplicate/contradictory task-status requests (DEF-010).
+  const taskToggleInFlight = useRef<Set<string>>(new Set());
 
   // Persist UI preferences only
   useEffect(() => {
@@ -434,19 +436,29 @@ export function CrmView({
     }
   };
 
-  // 6. Toggle Task Status - Server authoritative with rollback
+  // 6. Toggle Task Status - Server authoritative with rollback (DEF-010)
   const handleToggleTaskStatus = async (taskId: string) => {
-    const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
-    const targetTask = crmState.tasks.find((t) => t.id === taskId);
-    const nextStatus = targetTask?.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED';
+    if (!taskId) {
+      addMutationError('toggle', 'task', 'Task id missing; cannot update status');
+      return;
+    }
 
+    const targetTask = crmState.tasks.find((t) => t.id === taskId);
     if (!targetTask) {
       addMutationError('toggle', 'task', 'Task not found', taskId);
-      throw new Error('Task not found');
+      return;
     }
+
+    // Ignore repeated clicks for the same task while a request is pending.
+    if (taskToggleInFlight.current.has(taskId)) return;
+
+    const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
+    const nextStatus = targetTask.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED';
 
     // Store previous state for rollback
     const previousTask = { ...targetTask };
+
+    taskToggleInFlight.current.add(taskId);
 
     // Optimistic update
     updateState((prev) => {
@@ -462,16 +474,22 @@ export function CrmView({
     });
 
     try {
-      await toggleTaskOnServer(taskId, targetTask.status);
+      const updated = await toggleTaskOnServer(taskId, targetTask.status);
+      // Reconcile with the authoritative server record.
+      updateState((prev) => ({
+        ...prev,
+        tasks: prev.tasks.map((t) => (t.id === taskId ? { ...t, ...updated } : t)),
+      }));
     } catch (err: any) {
-      // ROLLBACK
+      // ROLLBACK only when the server rejects the request.
       updateState((prev) => ({
         ...prev,
         tasks: prev.tasks.map((t) => (t.id === taskId ? previousTask : t)),
       }));
-      const message = `Failed to update task status: ${err.message || 'Server error'}. Changes reverted.`;
+      const message = `Failed to update task status: ${err?.message || 'Server error'}. Changes reverted.`;
       addMutationError('toggle', 'task', message, taskId);
-      throw err;
+    } finally {
+      taskToggleInFlight.current.delete(taskId);
     }
   };
 

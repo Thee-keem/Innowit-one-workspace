@@ -345,23 +345,20 @@ export function CollaborationView({
             <Badge variant="slateBlue">Phase 2 Core</Badge>
           </div>
           <p className="mt-0.5 text-xs text-[#54657E]">
-            Channels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and demonstration huddles.
+            Channels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and offline huddle notes (media unavailable).
           </p>
         </div>
 
-        {/* Global Action Pill: Demonstration Huddle Launcher */}
+        {/* Global Action Pill: Huddle launcher (media unavailable) */}
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setIsHuddleOpen(true)}
             className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#E03616] text-white hover:bg-[#C72E14] text-xs font-bold transition-all shadow-xs cursor-pointer group"
+            title="Huddles are unavailable in this build: no real-time media service is provisioned"
           >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-            </span>
             <Video size={14} />
-            <span>Join Huddle (#{activeChannel?.name || 'general'})</span>
+            <span>Huddle (unavailable)</span>
           </button>
         </div>
       </div>
@@ -515,19 +512,20 @@ export function CollaborationView({
             <div className="pt-3 border-t border-[#2D3A52] text-[11px] text-slate-300 px-2 space-y-2 bg-[#161E2E] -mx-3 -mb-3 p-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#E03616] animate-ping" />
-                  <span className="text-white font-semibold text-xs">Live Audio Huddle</span>
+                  <span className="h-2 w-2 rounded-full bg-slate-500" />
+                  <span className="text-white font-semibold text-xs">Huddle (unavailable)</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsHuddleOpen(true)}
                   className="text-[10px] text-[#E03616] hover:underline font-bold cursor-pointer"
+                  title="Huddles are unavailable: no real-time media service is provisioned"
                 >
-                  Join (4 Active)
+                  Details
                 </button>
               </div>
               <div className="text-[10px] text-slate-400">
-                Encrypted in-browser WebRTC signaling simulation.
+                No real-time media service is provisioned in this build.
               </div>
             </div>
           </div>
@@ -581,10 +579,10 @@ export function CollaborationView({
                   type="button"
                   onClick={() => setIsHuddleOpen(true)}
                   className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#1B2436] text-white hover:bg-[#27334D] text-xs font-semibold transition-colors cursor-pointer shadow-xs"
-                  title="Start Huddle in this Channel"
+                  title="Huddles unavailable: no real-time media service provisioned"
                 >
                   <Video size={13} className="text-[#E03616]" />
-                  <span>Huddle</span>
+                  <span>Huddle (off)</span>
                 </button>
               </div>
             </div>
@@ -672,7 +670,7 @@ export function CollaborationView({
         currentUserId={userId}
       />
 
-      {/* Huddle Demonstration Modal */}
+      {/* Huddle notes panel (media unavailable) */}
       <HuddleModal
         isOpen={isHuddleOpen}
         onClose={() => setIsHuddleOpen(false)}

@@ -1,6 +1,8 @@
 import express from 'express';
 import { createServer } from 'http';
 import { createHash } from 'crypto';
+import { spawnSync } from 'child_process';
+import path from 'path';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
@@ -11,14 +13,35 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { prisma } from './prisma';
 import { initializeRealtimeGateway } from './services/realtime/RealtimeGateway';
 import { buildHelmetOptions } from './config/security';
+import { ensureLocalSeed } from './bootstrap/ensureLocalSeed';
 
 // Load environment variables
 dotenv.config();
+
+// Bundled migration mode: run `prisma migrate deploy` and exit before starting HTTP server
+if (process.env.PRISMA_MIGRATE_DEPLOY === 'true') {
+  const prismaCli = path.resolve(process.cwd(), 'node_modules', 'prisma', 'build', 'index.js');
+  const schemaPath = path.resolve(process.cwd(), 'prisma', 'schema.prisma');
+  console.log('[Migration] Running prisma migrate deploy...');
+  const result = spawnSync(
+    process.execPath,
+    [prismaCli, 'migrate', 'deploy', '--schema', schemaPath],
+    { stdio: 'inherit', env: process.env }
+  );
+  if (result.error) {
+    console.error('[Migration] Failed to spawn Prisma CLI:', result.error);
+    process.exit(1);
+  }
+  process.exit(result.status ?? 1);
+}
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '3001', 10);
 const HOST = process.env.HOST || 'localhost';
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3002';
+const CORS_ORIGINS = FRONTEND_URL === 'tauri://localhost'
+  ? ['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost']
+  : FRONTEND_URL;
 
 // Trust proxy for rate limiting behind reverse proxy
 app.set('trust proxy', 1);
@@ -36,7 +59,7 @@ app.use(
 
 // CORS configuration
 app.use(cors({
-  origin: FRONTEND_URL,
+  origin: CORS_ORIGINS,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
@@ -250,12 +273,22 @@ async function shutdown() {
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 
-// Start server
-httpServer.listen(PORT, HOST, () => {
-  console.log(`🚀 Innowit One API server running on http://${HOST}:${PORT}`);
-  console.log(`   Health: http://${HOST}:${PORT}/health`);
-  console.log(`   Ready:  http://${HOST}:${PORT}/ready`);
-  console.log(`   Environment: ${process.env.NODE_ENV}`);
-});
+// Start server after ensuring empty local databases are seeded
+async function startServer() {
+  try {
+    await ensureLocalSeed();
+  } catch (err) {
+    console.error('[Bootstrap] Initial local seed failed (continuing startup):', err);
+  }
+
+  httpServer.listen(PORT, HOST, () => {
+    console.log(`🚀 Innowit One API server running on http://${HOST}:${PORT}`);
+    console.log(`   Health: http://${HOST}:${PORT}/health`);
+    console.log(`   Ready:  http://${HOST}:${PORT}/ready`);
+    console.log(`   Environment: ${process.env.NODE_ENV}`);
+  });
+}
+
+void startServer();
 
 export default app;

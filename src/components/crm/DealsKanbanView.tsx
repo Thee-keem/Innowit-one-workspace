@@ -131,7 +131,7 @@ export function DealsKanbanView({
     .reduce((sum, d) => sum + d.value, 0);
 
   return (
-    <div className="space-y-4">
+    <div className="w-full min-w-0 space-y-4">
       {/* Top Controls Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-3 rounded-xl border border-[#D8E2EC] shadow-xs">
         <div className="flex items-center gap-2 flex-1 max-w-md">
@@ -183,8 +183,9 @@ export function DealsKanbanView({
         </div>
       </div>
 
-      {/* 6-Column Kanban Board with horizontal scroll if needed */}
-      <div className="flex gap-3 min-h-[580px] overflow-x-auto pb-2">
+      {/* 6-Column Kanban Board — fits the content area; horizontal scroll is
+          contained inside this region if the viewport is too narrow (DEF-009). */}
+      <div className="flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain pb-2">
         {STAGES.map((col) => {
           const colDeals = getStageDeals(col.id);
           const colValue = colDeals.reduce((sum, d) => sum + d.value, 0);
@@ -192,7 +193,7 @@ export function DealsKanbanView({
           return (
             <div
               key={col.id}
-              className="rounded-xl border border-[#D8E2EC] bg-[#F8FAFC] flex flex-col w-[220px] min-w-[220px] max-w-[220px] shrink-0"
+              className="flex flex-1 basis-0 min-w-[168px] flex-col rounded-xl border border-[#D8E2EC] bg-[#F8FAFC]"
             >
               {/* Column Header in 30% Slate Blue style */}
               <div className="p-3 border-b border-[#D8E2EC] bg-[#1B2436] text-white rounded-t-xl">
@@ -210,8 +211,9 @@ export function DealsKanbanView({
                 </div>
               </div>
 
-              {/* Cards Container */}
-              <div className="flex-1 p-2 space-y-2.5 overflow-y-auto max-h-[640px]">
+              {/* Cards Container — bounded by the board height so only the
+                  column body scrolls and the page does not grow. */}
+              <div className="h-[calc(100dvh-19rem)] min-h-[280px] flex-1 space-y-2.5 overflow-y-auto overscroll-contain p-2">
                 {colDeals.length === 0 ? (
                   <div className="py-10 text-center text-[11px] text-[#64748B]">
                     No deals in this stage

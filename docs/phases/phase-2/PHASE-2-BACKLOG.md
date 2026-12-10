@@ -1,4 +1,4 @@
-﻿# PHASE 2 BACKLOG: INNOWIT ONE COLLABORATION ENGINE
+# PHASE 2 BACKLOG: INNOWIT ONE COLLABORATION ENGINE
 
 **Version:** 2.0 (Closeout Updated)  
 **Date:** 2026-11-18  
@@ -264,6 +264,13 @@
 | Frontend build passes | ✅ | Build log |
 | Backend lint/type check passes | ✅ | Lint log |
 | Tauri desktop builds | ⏳ | Build artifact |
+
+## REC-011 - Real-time Huddles infrastructure (added 2026-12-08, IOU-STARTUP-002)
+
+- **Status:** OPEN - NOT WAIVED.
+- **Context:** No SFU, TURN relay or signaling service is provisioned. The Huddle UI previously simulated a live call; as of IOU-STARTUP-002 it is an honest offline notes panel with disabled media controls.
+- **Required to close:** provision an SFU (mediasoup or LiveKit), a TURN relay, signaling over the existing Socket.IO server, per-role join permissions, recording policy, and multi-client end-to-end tests.
+- **Boundary:** Out of scope for IOU-STARTUP-002; requires separate authorization.
 
 ---
 

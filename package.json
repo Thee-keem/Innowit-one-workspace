@@ -20,12 +20,16 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "server:dev": "tsx watch server/index.ts",
-    "server:build": "tsc -p tsconfig.server.json && node -e \"require('fs').writeFileSync('dist/server/package.json', JSON.stringify({ type: 'commonjs' }, null, 2) + '\\n')\"",
+    "server:build": "tsc -p tsconfig.server.json && node -e \"require('fs').writeFileSync('dist/server/package.json', JSON.stringify({ type: 'commonjs' }, null, 2) + '\\n')\" && node scripts/copy-prod-deps.mjs",
     "server:start": "node dist/server/index.js",
     "worker:etims": "tsx server/workers/etimsWorker.ts",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
-    "tauri:icon": "tauri icon"
+    "tauri:icon": "tauri icon",
+    "backend:sea": "node scripts/build-sea.mjs",
+    "backend:build": "node scripts/build-backend.mjs",
+    "backend:bundle": "npm run server:build && npm run backend:build",
+    "postinstall": "npm run db:generate"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1178.0",
@@ -68,6 +72,7 @@
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.65.2",
+    "postject": "^1.0.0-alpha.6",
     "prisma": "^5.22.0",
     "socket.io-client": "^4.8.4",
     "supertest": "^7.3.2",

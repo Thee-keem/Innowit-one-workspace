@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Check,
   RefreshCw,
+  LogOut,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Branch, UserSessionPayload, SystemNotification } from '@/types';
@@ -26,6 +27,8 @@ interface TopBarProps {
   notifications?: SystemNotification[];
   onNotificationClick?: (linkHref?: string) => void;
   onClearNotifications?: () => void;
+  /** Sign out of the current authenticated session (DEF-005). */
+  onSignOut?: () => void;
 }
 
 export function TopBar({
@@ -40,6 +43,7 @@ export function TopBar({
   notifications = [],
   onNotificationClick,
   onClearNotifications,
+  onSignOut,
 }: TopBarProps) {
   const [branchDropdownOpen, setBranchDropdownOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -217,6 +221,17 @@ export function TopBar({
             </div>
           </div>
         </button>
+
+        {onSignOut && (
+          <button
+            onClick={onSignOut}
+            className="ml-1 flex items-center justify-center rounded p-1.5 text-slate-400 hover:bg-[#243048] hover:text-white transition-colors cursor-pointer"
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <LogOut size={15} />
+          </button>
+        )}
       </div>
     </header>
   );

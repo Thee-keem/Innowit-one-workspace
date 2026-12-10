@@ -100,6 +100,9 @@ export function mapServerDeal(d: any): DealRecord {
 }
 
 export function mapServerTask(t: any): TaskRecord {
+  if (!t || typeof t !== 'object' || !t.id) {
+    throw new Error('Server returned an invalid task payload (missing id)');
+  }
   return {
     id: t.id,
     title: t.title,
@@ -277,17 +280,18 @@ export async function createTaskOnServer(newTask: TaskRecord): Promise<TaskRecor
   };
 
   const res = await apiClient.createTask(payload);
-  return mapServerTask(res.data);
+  return mapServerTask(res?.data);
 }
 
 export async function toggleTaskOnServer(taskId: string, currentStatus: string): Promise<TaskRecord> {
-  if (currentStatus === 'COMPLETED') {
-    const res = await apiClient.updateTask(taskId, { status: 'PENDING' });
-    return mapServerTask(res.data);
-  } else {
-    const res = await apiClient.completeTask(taskId);
-    return mapServerTask(res.data);
+  if (!taskId) {
+    throw new Error('Task id is required');
   }
+  // The server has no /tasks/:id/complete endpoint; a status change is a
+  // normal update. This keeps a single code path for both directions.
+  const nextStatus = currentStatus === 'COMPLETED' ? 'PENDING' : 'COMPLETED';
+  const res = await apiClient.updateTask(taskId, { status: nextStatus });
+  return mapServerTask(res?.data);
 }
 
 export async function updateCustomerOnServer(customerId: string, updates: Partial<CustomerRecord>): Promise<CustomerRecord> {

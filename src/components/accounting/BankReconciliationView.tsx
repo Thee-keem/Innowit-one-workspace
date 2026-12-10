@@ -22,7 +22,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
-import { apiClient, ApiError } from '@/services/api/apiClient';
+import { apiClient, ApiError, getApiBaseUrl } from '@/services/api/apiClient';
 import { getAccessToken } from '@/utils/auth';
 import { UserRole } from '@/types';
 
@@ -44,8 +44,7 @@ import { UserRole } from '@/types';
  * resolved API call. No success state is shown before the server responds.
  */
 
-const API_BASE: string =
-  (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:3001/api';
+// Base URL resolved dynamically via getApiBaseUrl() at request time.
 
 // Server `authorize(...)` role lists, mirrored in the UI.
 const VIEW_ROLES: readonly UserRole[] = ['SUPER_ADMIN', 'ADMIN', 'FINANCE_MANAGER', 'ACCOUNTANT'];
@@ -180,7 +179,7 @@ async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promi
   };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  const response = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
+  const response = await fetch(`${getApiBaseUrl()}${endpoint}`, { ...options, headers });
 
   if (!response.ok) {
     const body = await response

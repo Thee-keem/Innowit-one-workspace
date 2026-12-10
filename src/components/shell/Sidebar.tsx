@@ -47,22 +47,32 @@ export interface NavSection {
   items: NavItem[];
 }
 
+/**
+ * Top-level module order is fixed by IOU-STARTUP-002 DEF-007:
+ *   1. ERP Operations
+ *   2. Business Intelligence & Automations
+ *   3. Accounting & Finance
+ * Remaining sections keep their previous relative order. Routes, permissions,
+ * labels, icons and nested items are unchanged.
+ */
 export const NAVIGATION_SECTIONS: NavSection[] = [
   {
-    title: 'COLLABORATION',
+    title: 'ERP OPERATIONS',
     items: [
-      { id: 'channels', label: 'Channels & Chat', href: '/collaboration', icon: MessageSquare, module: 'COLLABORATION' },
-      { id: 'notes', label: 'Notes & Living Docs', href: '/collaboration/notes', icon: BookOpen, module: 'COLLABORATION' },
-      { id: 'files', label: 'Workspace Files & Vault', href: '/collaboration/files', icon: FolderKanban, module: 'COLLABORATION' },
+      { id: 'inventory', label: 'Inventory & Stock', href: '/inventory/products', icon: Package, module: 'INVENTORY' },
+      { id: 'procurement', label: 'Purchase Orders', href: '/procurement/purchase-orders', icon: ShoppingCart, module: 'PROCUREMENT' },
+      { id: 'sales-fulfillment', label: 'Sales Fulfillment', href: '/sales-fulfillment', icon: PackageCheck, module: 'SALES' },
+      { id: 'sales-returns', label: 'Sales Returns', href: '/sales-returns', icon: RotateCcw, module: 'SALES' },
+      { id: 'hr-payroll', label: 'HR & Payroll', href: '/hr/payroll', icon: UserCheck, module: 'HR_PAYROLL' },
+      { id: 'hr-attendance', label: 'Attendance', href: '/hr/attendance', icon: Clock, module: 'HR_PAYROLL' },
+      { id: 'hr-leave', label: 'Leave Management', href: '/hr/leave', icon: Calendar, module: 'HR_PAYROLL' },
     ],
   },
   {
-    title: 'CRM & SALES',
+    title: 'BUSINESS INTELLIGENCE & AUTOMATIONS',
     items: [
-      { id: 'crm-dashboard', label: 'CRM Dashboard', href: '/crm/dashboard', icon: BarChart3, module: 'CRM' },
-      { id: 'customers', label: 'Customers', href: '/crm/customers', icon: Users, module: 'CRM' },
-      { id: 'deals', label: 'Deals Pipeline', href: '/crm/deals', icon: Briefcase, module: 'CRM' },
-      { id: 'tasks', label: 'Tasks & Activities', href: '/crm/tasks', icon: CheckSquare, module: 'CRM' },
+      { id: 'bi-executive', label: 'Executive BI Dashboard', href: '/bi/executive', icon: TrendingUp, module: 'BI_REPORTS' },
+      { id: 'bi-automations', label: 'Workflow Automations', href: '/bi/automations', icon: Zap, module: 'BI_REPORTS' },
     ],
   },
   {
@@ -81,15 +91,20 @@ export const NAVIGATION_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'ERP OPERATIONS',
+    title: 'COLLABORATION',
     items: [
-      { id: 'inventory', label: 'Inventory & Stock', href: '/inventory/products', icon: Package, module: 'INVENTORY' },
-      { id: 'procurement', label: 'Purchase Orders', href: '/procurement/purchase-orders', icon: ShoppingCart, module: 'PROCUREMENT' },
-      { id: 'sales-fulfillment', label: 'Sales Fulfillment', href: '/sales-fulfillment', icon: PackageCheck, module: 'SALES' },
-      { id: 'sales-returns', label: 'Sales Returns', href: '/sales-returns', icon: RotateCcw, module: 'SALES' },
-      { id: 'hr-payroll', label: 'HR & Payroll', href: '/hr/payroll', icon: UserCheck, module: 'HR_PAYROLL' },
-      { id: 'hr-attendance', label: 'Attendance', href: '/hr/attendance', icon: Clock, module: 'HR_PAYROLL' },
-      { id: 'hr-leave', label: 'Leave Management', href: '/hr/leave', icon: Calendar, module: 'HR_PAYROLL' },
+      { id: 'channels', label: 'Channels & Chat', href: '/collaboration', icon: MessageSquare, module: 'COLLABORATION' },
+      { id: 'notes', label: 'Notes & Living Docs', href: '/collaboration/notes', icon: BookOpen, module: 'COLLABORATION' },
+      { id: 'files', label: 'Workspace Files & Vault', href: '/collaboration/files', icon: FolderKanban, module: 'COLLABORATION' },
+    ],
+  },
+  {
+    title: 'CRM & SALES',
+    items: [
+      { id: 'crm-dashboard', label: 'CRM Dashboard', href: '/crm/dashboard', icon: BarChart3, module: 'CRM' },
+      { id: 'customers', label: 'Customers', href: '/crm/customers', icon: Users, module: 'CRM' },
+      { id: 'deals', label: 'Deals Pipeline', href: '/crm/deals', icon: Briefcase, module: 'CRM' },
+      { id: 'tasks', label: 'Tasks & Activities', href: '/crm/tasks', icon: CheckSquare, module: 'CRM' },
     ],
   },
   {
@@ -99,13 +114,6 @@ export const NAVIGATION_SECTIONS: NavSection[] = [
       { id: 'etims-queue', label: 'Submission Queue', href: '/etims/queue', icon: Building2, module: 'ETIMS_COMPLIANCE' },
       { id: 'etims-credit-notes', label: 'Credit Notes', href: '/etims/credit-notes', icon: FileText, module: 'ETIMS_COMPLIANCE' },
       { id: 'etims-reconciliation', label: '3-Way Reconciliation', href: '/etims/reconciliation', icon: CheckSquare, module: 'ETIMS_COMPLIANCE' },
-    ],
-  },
-  {
-    title: 'BUSINESS INTELLIGENCE & AUTOMATIONS',
-    items: [
-      { id: 'bi-executive', label: 'Executive BI Dashboard', href: '/bi/executive', icon: TrendingUp, module: 'BI_REPORTS' },
-      { id: 'bi-automations', label: 'Workflow Automations', href: '/bi/automations', icon: Zap, module: 'BI_REPORTS' },
     ],
   },
   {
@@ -135,7 +143,7 @@ export function Sidebar({
 }: SidebarProps) {
   return (
     <aside
-      className={`relative flex flex-col border-r border-[#243048] bg-[#1B2436] transition-all duration-200 select-none z-20 shrink-0 text-slate-200 ${
+      className={`relative flex min-h-0 flex-col border-r border-[#243048] bg-[#1B2436] transition-all duration-200 select-none z-20 shrink-0 text-slate-200 ${
         collapsed ? 'w-16' : 'w-64'
       }`}
     >
@@ -169,8 +177,13 @@ export function Sidebar({
         </button>
       </div>
 
-      {/* Nav Link Groups */}
-      <div className="flex-1 overflow-y-auto px-2 py-4 space-y-5">
+      {/* Nav Link Groups — min-h-0 lets this region shrink and scroll inside the
+          fixed-height sidebar so every entry is reachable (DEF-008). */}
+      <div
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-4 space-y-5"
+        tabIndex={0}
+        aria-label="Primary navigation"
+      >
         {NAVIGATION_SECTIONS.map((section, idx) => (
           <div key={idx} className="space-y-1">
             {!collapsed && (
@@ -229,7 +242,7 @@ export function Sidebar({
 
       {/* Bottom Status / Organization in Slate Blue */}
       {!collapsed && (
-        <div className="border-t border-[#243048] p-3 bg-[#141B29] text-[11px] text-slate-400">
+        <div className="shrink-0 border-t border-[#243048] p-3 bg-[#141B29] text-[11px] text-slate-400">
           <div className="font-medium text-slate-300 truncate">Innowit Technologies Ltd</div>
           <div className="font-mono text-[10px] text-slate-400 flex items-center justify-between mt-0.5">
             <span>PIN: P051234567Z</span>

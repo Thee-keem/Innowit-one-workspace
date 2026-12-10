@@ -2,11 +2,54 @@ import { getAccessToken } from '../../utils/auth';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
-class ApiClient {
-  private baseUrl: string;
+let dynamicApiBase: string | null = null;
 
-  constructor(baseUrl: string = API_BASE) {
-    this.baseUrl = baseUrl;
+/**
+ * Set the API base URL dynamically (called from Tauri backend-ready event)
+ */
+export function setApiBaseUrl(url: string) {
+  dynamicApiBase = url.replace(/\/$/, '') + '/api';
+  console.log('[ApiClient] API base URL set to:', dynamicApiBase);
+}
+
+/**
+ * Get the current API base URL
+ */
+export function getApiBaseUrl(): string {
+  if (dynamicApiBase) {
+    return dynamicApiBase;
+  }
+  // Fallback for development
+  return import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+}
+
+/**
+ * Reset to development defaults (for testing)
+ */
+export function resetApiBaseUrl() {
+  dynamicApiBase = null;
+}
+
+// ---------------------------------------------------------------------------
+// Session-expiry signalling
+// ---------------------------------------------------------------------------
+
+type UnauthorizedHandler = (info: { endpoint: string }) => void;
+
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+/**
+ * Register a callback invoked when a non-auth endpoint returns HTTP 401.
+ * The app shell uses this to return the user to the sign-in flow instead of
+ * leaving them on a protected page that cannot load data.
+ */
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null) {
+  unauthorizedHandler = handler;
+}
+
+class ApiClient {
+  private get baseUrl(): string {
+    return getApiBaseUrl();
   }
 
   private async request<T>(
@@ -24,10 +67,28 @@ class ApiClient {
       (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
     }
 
-    const response = await fetch(`${this.baseUrl}${endpoint}`, {
-      ...options,
-      headers,
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${this.baseUrl}${endpoint}`, {
+        ...options,
+        headers,
+      });
+    } catch (err: any) {
+      // Preserve the browser's network-level TypeError ("Failed to fetch") but
+      // add context, so the UI can distinguish "backend unreachable" from an
+      // application-level API error.
+      const message = err?.message === 'Failed to fetch'
+        ? `Failed to fetch ${endpoint} (backend unreachable at ${this.baseUrl})`
+        : err?.message || 'Network request failed';
+      const networkError = new Error(message);
+      (networkError as any).code = 'NETWORK_UNREACHABLE';
+      (networkError as any).cause = err;
+      throw networkError;
+    }
+
+    if (response.status === 401 && unauthorizedHandler && !endpoint.startsWith('/auth/')) {
+      unauthorizedHandler({ endpoint });
+    }
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ 
@@ -42,6 +103,61 @@ class ApiClient {
     }
 
     return response.json();
+  }
+
+  // -------------------------------------------------------------------------
+  // Authentication
+  // -------------------------------------------------------------------------
+
+  async login(email: string, password: string) {
+    return this.request<{
+      accessToken: string;
+      user: {
+        id: string;
+        email: string;
+        fullName: string;
+        role: string;
+        organizationId: string;
+        organizationName?: string | null;
+        branchId?: string | null;
+        branchName?: string | null;
+        avatarUrl?: string | null;
+      };
+    }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+  }
+
+  async refreshAccessToken(refreshToken: string) {
+    return this.request<{ accessToken: string }>('/auth/refresh', {
+      method: 'POST',
+      body: JSON.stringify({ refreshToken }),
+    });
+  }
+
+  async getCurrentUser() {
+    return this.request<{
+      user: {
+        id: string;
+        email: string;
+        fullName: string;
+        role: string;
+        organizationId: string;
+        organizationName?: string | null;
+        branchId?: string | null;
+        branchName?: string | null;
+        avatarUrl?: string | null;
+        isActive: boolean;
+      };
+    }>('/auth/me');
+  }
+
+  async logout(refreshToken?: string) {
+    return this.request<{ message: string }>('/auth/logout', {
+      method: 'POST',
+      body: JSON.stringify(refreshToken ? { refreshToken } : {}),
+    });
   }
 
   // Channels

@@ -31,9 +31,14 @@ export class RealtimeGateway {
   private socketRooms: Map<string, Set<string>> = new Map(); // socketId -> Set of room names
 
   constructor(httpServer: HttpServer) {
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3002';
+    const corsOrigin = frontendUrl === 'tauri://localhost'
+      ? ['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost']
+      : frontendUrl;
+
     this.io = new Server(httpServer, {
       cors: {
-        origin: process.env.FRONTEND_URL || 'http://localhost:3002',
+        origin: corsOrigin,
         credentials: true,
       },
       pingInterval: 25000,

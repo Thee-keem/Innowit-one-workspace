@@ -5,7 +5,8 @@
  * @license Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { Sidebar } from '@/components/shell/Sidebar';
 import { TopBar } from '@/components/shell/TopBar';
 import { CommandPalette } from '@/components/shell/CommandPalette';
@@ -121,6 +122,17 @@ import {
   QuotationRecord,
 } from '@/types';
 import { canViewModule } from '@/modules/auth/rbac';
+import { SignInView } from '@/components/auth/SignInView';
+import { apiClient, setUnauthorizedHandler } from '@/services/api/apiClient';
+import {
+  AuthSession,
+  activateSession,
+  deactivateSession,
+  defaultLandingRoute,
+  isAccessTokenExpired,
+  loadStoredSession,
+  toUserSessionPayload,
+} from '@/services/auth/session';
 
 // ERP API hooks
 import {
@@ -178,9 +190,12 @@ function toPayrollMonthNumber(month: string): number {
   return Number.isInteger(parsed) && parsed >= 1 && parsed <= 12 ? parsed : 1;
 }
 
+type AuthPhase = 'restoring' | 'signed-out' | 'signed-in';
+type BackendPhase = 'starting' | 'ready' | 'failed';
+
 export default function App() {
-  // Navigation State
-  const [currentPath, setCurrentPath] = useState('/accounting/chart-of-accounts');
+  // Navigation State — never a protected accounting module by default (DEF-005)
+  const [currentPath, setCurrentPath] = useState('/crm/dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Shell Modals
@@ -191,8 +206,153 @@ export default function App() {
   // Operational Context
   const [branches] = useState<Branch[]>(DEFAULT_BRANCHES);
   const [activeBranch, setActiveBranch] = useState<Branch>(DEFAULT_BRANCHES[0]);
-  const [currentUser, setCurrentUser] = useState<UserSessionPayload>(SEED_USERS[0]); // default Super Admin
+  const [currentUser, setCurrentUser] = useState<UserSessionPayload>(SEED_USERS[0]); // populated by the authenticated session
   const [isSandbox, setIsSandbox] = useState<boolean>(() => loadAirGapStatus().environment === 'SANDBOX');
+
+  // Authentication + startup readiness (DEF-005 / DEF-006)
+  const [authPhase, setAuthPhase] = useState<AuthPhase>('restoring');
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [backendPhase, setBackendPhase] = useState<BackendPhase>('starting');
+  const [backendError, setBackendError] = useState<string | null>(null);
+  const [startupAttempt, setStartupAttempt] = useState(0);
+
+  const completeSignIn = useCallback((session: AuthSession) => {
+    activateSession(session);
+    setCurrentUser(toUserSessionPayload(session.user));
+    setCurrentPath(defaultLandingRoute(session.user.role));
+    setAuthNotice(null);
+    setAuthPhase('signed-in');
+  }, []);
+
+  const signOut = useCallback((notice?: string) => {
+    deactivateSession();
+    setAuthNotice(notice ?? null);
+    setAuthPhase('signed-out');
+  }, []);
+
+  // A 401 from any non-auth endpoint means the session is no longer valid:
+  // return to the sign-in flow instead of staying on a dead protected page.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      signOut('Your session expired. Please sign in again.');
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [signOut]);
+
+  // Restore a persisted session on launch. Expired or rejected sessions fall
+  // back to sign-in rather than silently rendering a protected module.
+  useEffect(() => {
+    let cancelled = false;
+    const stored = loadStoredSession();
+
+    if (!stored) {
+      setAuthPhase('signed-out');
+      return;
+    }
+
+    if (isAccessTokenExpired(stored.accessToken)) {
+      deactivateSession();
+      setAuthNotice('Your previous session expired. Please sign in again.');
+      setAuthPhase('signed-out');
+      return;
+    }
+
+    activateSession(stored);
+    setCurrentUser(toUserSessionPayload(stored.user));
+    setCurrentPath(defaultLandingRoute(stored.user.role));
+    setAuthPhase('signed-in');
+
+    // Validate the token against the local backend; drop to sign-in on 401.
+    apiClient
+      .getCurrentUser()
+      .then((res) => {
+        if (cancelled || !res?.user) return;
+        const refreshed: AuthSession = {
+          ...stored,
+          user: { ...stored.user, ...res.user } as AuthSession['user'],
+        };
+        activateSession(refreshed);
+        setCurrentUser(toUserSessionPayload(refreshed.user));
+      })
+      .catch((err: any) => {
+        if (cancelled) return;
+        if (err?.status === 401) {
+          signOut('Your session expired. Please sign in again.');
+        }
+        // Any other failure keeps the existing session; API calls surface the
+        // real error rather than masking it.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [signOut]);
+
+  // Backend readiness gate: never fire module requests before the sidecar has
+  // initialized PostgreSQL, migrations and the HTTP API (DEF-006).
+  useEffect(() => {
+    let mounted = true;
+    let unlistenReady: (() => void) | undefined;
+    let unlistenError: (() => void) | undefined;
+
+    const init = async () => {
+      try {
+        const { listen } = await import('@tauri-apps/api/event');
+        const { invoke } = await import('@tauri-apps/api/core');
+
+        unlistenReady = await listen('backend-ready', () => {
+          if (!mounted) return;
+          setBackendPhase('ready');
+          setBackendError(null);
+        });
+        unlistenError = await listen<{ message?: string }>('backend-error', (event) => {
+          if (!mounted) return;
+          setBackendPhase('failed');
+          setBackendError(event.payload?.message || 'Local services failed to start.');
+        });
+
+        try {
+          const status = await invoke<{ phase?: string; ready?: boolean; error?: string | null }>(
+            'get_startup_status'
+          );
+          if (!mounted) return;
+          if (status?.ready) {
+            setBackendPhase('ready');
+          } else if (status?.phase === 'failed') {
+            setBackendPhase('failed');
+            setBackendError(status.error || 'Local services failed to start.');
+          }
+        } catch {
+          // Command unavailable on older binaries: assume ready once IPC works.
+          if (mounted) setBackendPhase('ready');
+        }
+      } catch {
+        // Not running under Tauri (browser/dev server): API base comes from env.
+        if (mounted) setBackendPhase('ready');
+      }
+    };
+
+    init();
+
+    return () => {
+      mounted = false;
+      unlistenReady?.();
+      unlistenError?.();
+    };
+  }, [startupAttempt]);
+
+  const retryStartup = useCallback(async () => {
+    setBackendError(null);
+    setBackendPhase('starting');
+    setStartupAttempt((n) => n + 1);
+    try {
+      const { invoke } = await import('@tauri-apps/api/core');
+      await invoke('trigger_startup_sequence');
+    } catch (err: any) {
+      setBackendPhase('failed');
+      setBackendError(err?.message || 'Retry failed. Restart the application.');
+    }
+  }, []);
 
   // Kernel State Stores
   const [accounts, setAccounts] = useState<Account[]>(DEFAULT_ACCOUNTS);
@@ -1528,8 +1688,24 @@ export default function App() {
     return <ChartOfAccountsApiView userRole={currentUser.role} />;
   };
 
+  // -------------------------------------------------------------------------
+  // Startup + authentication gates (DEF-005 / DEF-006).
+  // A fresh or signed-out install never renders a protected business module.
+  // -------------------------------------------------------------------------
+  if (backendPhase === 'failed') {
+    return <StartupFailureScreen message={backendError} onRetry={retryStartup} />;
+  }
+
+  if (backendPhase === 'starting' || authPhase === 'restoring') {
+    return <StartupLoadingScreen />;
+  }
+
+  if (authPhase !== 'signed-in') {
+    return <SignInView initialError={authNotice} backendReady onAuthenticated={completeSignIn} />;
+  }
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F0F4F8] text-[#0F172A]">
+    <div className="flex h-dvh w-full overflow-hidden bg-[#F0F4F8] text-[#0F172A]">
       {/* Persistent Left Sidebar */}
       <Sidebar
         currentPath={currentPath}
@@ -1540,7 +1716,7 @@ export default function App() {
       />
 
       {/* Main Execution Viewport */}
-      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden min-w-0">
         <TopBar
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
           onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
@@ -1559,9 +1735,10 @@ export default function App() {
           notifications={notifications}
           onNotificationClick={(href) => href && setCurrentPath(href)}
           onClearNotifications={handleClearNotifications}
+          onSignOut={() => signOut()}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F0F4F8]">
+        <main className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F0F4F8]">
           {renderActiveView()}
         </main>
       </div>
@@ -1599,6 +1776,89 @@ export default function App() {
         userRole={currentUser.role}
         taxpayerPin={etimsConfig.kraPin}
       />
+    </div>
+  );
+}
+
+/**
+ * Shown while PostgreSQL, migrations and the local HTTP API are still starting.
+ * Blocks module requests so views never render a premature "Failed to fetch".
+ */
+function StartupLoadingScreen() {
+  return (
+    <div className="flex h-dvh w-full items-center justify-center bg-[#F0F4F8] text-[#0F172A]">
+      <div className="flex max-w-md flex-col items-center gap-4 text-center">
+        <div className="flex h-11 w-11 items-center justify-center rounded bg-[#E03616] text-sm font-bold text-white">
+          IN
+        </div>
+        <div>
+          <h1 className="text-base font-semibold tracking-tight">Starting Innowit One</h1>
+          <p className="mt-1 text-xs text-[#54657E]">
+            Initializing the local database and business services. This usually takes a few seconds.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 text-xs font-medium text-[#334155]">
+          <Loader2 size={14} className="animate-spin text-[#E03616]" />
+          Preparing local services…
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Shown when the local stack cannot start (for example a missing runtime or a
+ * failed database initialization). Surfaces the real error with recovery
+ * options instead of letting pages fail later with "Failed to fetch".
+ */
+function StartupFailureScreen({
+  message,
+  onRetry,
+}: {
+  message: string | null;
+  onRetry: () => void;
+}) {
+  return (
+    <div className="flex h-dvh w-full items-center justify-center bg-[#F0F4F8] p-6 text-[#0F172A]">
+      <div className="w-full max-w-xl rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-sm">
+        <div className="flex items-start gap-3">
+          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+            <AlertTriangle size={16} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-base font-semibold tracking-tight">Local services failed to start</h1>
+            <p className="mt-1 text-xs leading-relaxed text-[#54657E]">
+              Innowit One could not start its local database or backend. The application cannot load
+              business data until this is resolved.
+            </p>
+          </div>
+        </div>
+
+        <pre className="mt-4 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-red-200 bg-red-50 p-3 text-[11px] leading-relaxed text-red-800">
+          {message || 'Unknown startup error.'}
+        </pre>
+
+        <div className="mt-4 rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] p-3 text-[11px] leading-relaxed text-[#334155]">
+          <p className="font-semibold">Common causes and fixes</p>
+          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#54657E]">
+            <li>Missing Microsoft Visual C++ 2015-2022 Redistributable (x64): install it and retry.</li>
+            <li>Port already in use: close other Innowit One instances and retry.</li>
+            <li>Antivirus blocking the bundled PostgreSQL binaries: allow the install folder.</li>
+          </ul>
+        </div>
+
+        <div className="mt-5 flex items-center justify-between">
+          <span className="text-[10px] font-mono text-[#94A3B8]">
+            Logs: %LOCALAPPDATA%\com.innowit.one\logs
+          </span>
+          <button
+            onClick={onRetry}
+            className="flex items-center gap-2 rounded-lg bg-[#1B2436] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#243048]"
+          >
+            <RefreshCw size={13} /> Retry startup
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

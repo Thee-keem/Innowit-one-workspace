@@ -279,7 +279,7 @@ function computeLineFulfillment(item: SalesOrderItem, order: SalesOrder) {
 // API Helper — uses fetch directly since apiClient.request is private
 // ============================================================
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+import { getApiBaseUrl } from '@/services/api/apiClient';
 
 async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = getAccessToken();
@@ -292,7 +292,7 @@ async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promi
     (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE}${endpoint}`, {
+  const response = await fetch(`${getApiBaseUrl()}${endpoint}`, {
     ...options,
     headers,
   });
