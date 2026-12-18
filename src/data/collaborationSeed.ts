@@ -12,7 +12,7 @@ export const SEED_CHANNELS: ChannelRecord[] = [
     id: 'ch_general',
     name: 'general',
     description: 'Company-wide operational announcements and cross-departmental alignment.',
-    topic: 'Innowit One Workspace deployment · All-hands alignment',
+    topic: 'Innowit One Business Suite deployment · All-hands alignment',
     isPrivate: false,
     memberCount: 12,
     createdById: 'usr_super_01',
@@ -147,7 +147,7 @@ export const SEED_MESSAGES: MessageRecord[] = [
     senderName: 'Kimani Mwangi',
     senderRole: 'SUPER_ADMIN',
     senderAvatar: 'KM',
-    content: 'Welcome everyone to the **Innowit One Workspace OS** Phase 2 deployment! The collaboration engine now supports threaded discussions, workspace asset repositories, and interactive huddles.',
+    content: 'Welcome everyone to the **Innowit One Business Suite** Phase 2 deployment! The collaboration engine now supports threaded discussions, workspace asset repositories, and interactive huddles.',
     timestamp: 'Yesterday at 09:15 AM',
     isPinned: true,
     reactions: [

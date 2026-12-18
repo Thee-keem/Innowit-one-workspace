@@ -896,6 +896,12 @@ export interface AutomationRule {
   isActive: boolean;
   lastExecutedAt?: string;
   executionCount: number;
+  /**
+   * Backend-managed system rule key. Non-null means the rule is owned by the
+   * automation backend and must not be deleted by a user (matches the API's
+   * 403 SYSTEM_RULE_CANNOT_DELETE contract). Absent for user-created rules.
+   */
+  systemKey?: string | null;
 }
 
 export interface AutomationExecutionLog {

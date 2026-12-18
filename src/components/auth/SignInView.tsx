@@ -11,6 +11,7 @@ import { AlertCircle, Eye, EyeOff, Loader2, Lock, LogIn, ShieldCheck, Mail } fro
 import { apiClient, ApiError } from '@/services/api/apiClient';
 import { AuthSession } from '@/services/auth/session';
 import { UserRole } from '@/types';
+import { APP_TAGLINE, APP_VERSION_LABEL } from '@/config/appIdentity';
 
 interface SignInViewProps {
   onAuthenticated: (session: AuthSession) => void;
@@ -87,8 +88,8 @@ export function SignInView({ onAuthenticated, initialError, backendReady = true 
             <span className="font-semibold tracking-tight text-white text-base leading-none">
               Innowit <span className="text-[#E03616]">One</span>
             </span>
-            <span className="text-[10px] text-slate-400 font-mono tracking-wider mt-1">
-              BUSINESS OPERATING SYSTEM
+            <span className="text-[10px] text-slate-400 font-mono tracking-wider mt-1 uppercase">
+              {APP_TAGLINE}
             </span>
           </div>
         </div>
@@ -97,7 +98,7 @@ export function SignInView({ onAuthenticated, initialError, backendReady = true 
           <h1 className="text-3xl font-semibold leading-tight text-white">
             Welcome to your
             <br />
-            business operating system.
+            business suite.
           </h1>
           <p className="max-w-sm text-sm leading-relaxed text-slate-400">
             Sign in to reach accounting, ERP operations, CRM, tax compliance and
@@ -118,7 +119,7 @@ export function SignInView({ onAuthenticated, initialError, backendReady = true 
         </div>
 
         <div className="text-[10px] font-mono text-slate-500">
-          v1.0.0 · Kenya · Local deployment
+          {APP_VERSION_LABEL} · Kenya · Local deployment
         </div>
       </div>
 

@@ -1202,15 +1202,27 @@ model AutomationRule {
   actionConfigJson String      @db.Text
   targetRole       String      @default("ALL")
   isActive         Boolean     @default(true)
+  // ---- IOU-STARTUP-003 DEF-016: real persisted schedule + execution state ----
+  scheduleCron     String?     // 5-field cron expression; null = event-triggered only
+  timezone         String      @default("Africa/Nairobi")
+  ownerUserId      String?     // null = system-managed job
+  systemKey        String?     // non-null = protected system-managed job identifier
+  lastRunAt        DateTime?
+  lastRunStatus    String?     // "SUCCESS" | "WARNING" | "FAILED"
+  nextRunAt        DateTime?
+  runCount         Int         @default(0)
   createdAt        DateTime    @default(now())
   updatedAt        DateTime    @updatedAt
 
   organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   executionLogs    AutomationExecutionLog[]
 
+  @@unique([organizationId, systemKey], map: "AutomationRule_org_systemKey_key")
   @@index([organizationId])
   @@index([trigger])
   @@index([isActive])
+  @@index([nextRunAt])
+  @@index([ownerUserId])
 }
 
 model AutomationExecutionLog {
@@ -1222,11 +1234,18 @@ model AutomationExecutionLog {
   matchedEntityCount Int         @default(0)
   details            String?     @db.Text
   executedAt         DateTime    @default(now())
+  // ---- IOU-STARTUP-003 DEF-016: execution provenance ----
+  organizationId     String?     // tenant scoping for execution-history queries
+  triggeredBy        String      @default("SCHEDULER") // "SCHEDULER" | "MANUAL" | "EVENT"
+  startedAt          DateTime?
+  finishedAt         DateTime?
+  durationMs         Int?
 
   rule               AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
 
   @@index([ruleId])
   @@index([executedAt])
+  @@index([organizationId, executedAt])
 }
 
 model ImportJob {

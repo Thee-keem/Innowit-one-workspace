@@ -29,6 +29,7 @@ import {
   AutomationActionType,
   UserRole,
 } from '@/types';
+import { classifyAutomationHealth } from '@/modules/automation/health';
 
 interface WorkflowAutomationsViewProps {
   rules: AutomationRule[];
@@ -37,6 +38,7 @@ interface WorkflowAutomationsViewProps {
   onRunEngine: () => void;
   onCreateRule: (newRule: AutomationRule) => void;
   onRunSingleRule?: (rule: AutomationRule) => void;
+  onDeleteRule?: (rule: AutomationRule) => void;
   userRole: UserRole;
   userFullName: string;
 }
@@ -48,6 +50,7 @@ export function WorkflowAutomationsView({
   onRunEngine,
   onCreateRule,
   onRunSingleRule,
+  onDeleteRule,
   userRole,
   userFullName,
 }: WorkflowAutomationsViewProps) {
@@ -118,6 +121,12 @@ export function WorkflowAutomationsView({
 
   const activeRulesCount = rules.filter((r) => r.isActive).length;
   const totalExecutions = rules.reduce((sum, r) => sum + r.executionCount, 0);
+  const ruleHealthList = rules.map((r) => ({ rule: r, health: classifyAutomationHealth(r, logs) }));
+  const failedHealthCount = ruleHealthList.filter((x) => x.health.tone === 'RED').length;
+  const amberHealthCount = ruleHealthList.filter((x) => x.health.tone === 'AMBER').length;
+  const greenHealthCount = ruleHealthList.filter((x) => x.health.tone === 'GREEN').length;
+  const overallTone =
+    failedHealthCount > 0 ? 'RED' : amberHealthCount > 0 ? 'AMBER' : greenHealthCount > 0 ? 'GREEN' : 'UNKNOWN';
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -129,8 +138,17 @@ export function WorkflowAutomationsView({
             <h1 className="text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl">
               Event-Driven Workflow Automation
             </h1>
-            <Badge variant="bloodOrange" className="text-[10px]">
-              ENGINE ACTIVE
+            <Badge
+              variant={overallTone === 'RED' ? 'bloodOrange' : overallTone === 'GREEN' ? 'success' : 'neutral'}
+              className="text-[10px]"
+            >
+              {overallTone === 'RED'
+                ? `${failedHealthCount} FAILED`
+                : overallTone === 'AMBER'
+                ? `${amberHealthCount} ATTENTION`
+                : overallTone === 'GREEN'
+                ? 'HEALTHY'
+                : 'LOCAL EVALUATION'}
             </Badge>
           </div>
           <p className="text-xs text-[#64748B] mt-1">
@@ -190,11 +208,15 @@ export function WorkflowAutomationsView({
         </div>
 
         <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Engine Status</div>
-          <div className="mt-1 flex items-center gap-1.5 text-xs text-[#10B981] font-bold">
-            <CheckCircle2 size={16} />
-            <span>CRON RUNNER READY</span>
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Evidence Health</div>
+          <div className="mt-1 flex items-center gap-1.5 text-xs font-bold text-slate-800">
+            <span className="text-[#10B981]">{greenHealthCount} OK</span>
+            <span className="text-slate-300">/</span>
+            <span className="text-amber-600">{amberHealthCount} Warn</span>
+            <span className="text-slate-300">/</span>
+            <span className="text-[#E03616]">{failedHealthCount} Fail</span>
           </div>
+          <div className="mt-0.5 text-[10px] text-slate-400">Local evaluation only (no backend cron)</div>
         </div>
       </div>
 
@@ -225,7 +247,15 @@ export function WorkflowAutomationsView({
       {/* TAB 1: RULES GRID */}
       {activeTab === 'RULES' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {rules.map((rule) => {
+          {ruleHealthList.map(({ rule, health }) => {
+            const healthToneClass =
+              health.tone === 'GREEN'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : health.tone === 'RED'
+                ? 'bg-red-50 text-red-700 border-red-200'
+                : health.tone === 'AMBER'
+                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                : 'bg-slate-100 text-slate-600 border-slate-200';
             return (
               <div
                 key={rule.id}
@@ -234,27 +264,54 @@ export function WorkflowAutomationsView({
                 }`}
               >
                 <div>
-                  {/* Top Bar: Trigger Badge & Toggle */}
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1 rounded bg-[#F0F4F8] px-2 py-0.5 text-[10px] font-mono font-bold text-[#1B2436] border border-[#D8E2EC]">
-                      <Zap size={11} className="text-[#E03616]" />
-                      {rule.trigger}
-                    </span>
-
-                    {/* Active Toggle Switch */}
-                    <button
-                      onClick={() => onToggleRule(rule.id)}
-                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        rule.isActive ? 'bg-[#1B2436]' : 'bg-slate-300'
-                      }`}
-                      title={rule.isActive ? 'Click to Pause Rule' : 'Click to Activate Rule'}
-                    >
+                  {/* Top Bar: Trigger Badge, Health Pill & Toggle */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="inline-flex items-center gap-1 rounded bg-[#F0F4F8] px-2 py-0.5 text-[10px] font-mono font-bold text-[#1B2436] border border-[#D8E2EC] truncate">
+                        <Zap size={11} className="text-[#E03616] shrink-0" />
+                        {rule.trigger}
+                      </span>
                       <span
-                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                          rule.isActive ? 'translate-x-4' : 'translate-x-0'
+                        title={health.reason}
+                        className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold border shrink-0 ${healthToneClass}`}
+                      >
+                        {health.label}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onDeleteRule?.(rule)}
+                        disabled={!onDeleteRule || rule.systemKey != null}
+                        title={
+                          rule.systemKey != null
+                            ? 'System-managed rules cannot be deleted'
+                            : 'Delete this rule'
+                        }
+                        className={
+                          rule.systemKey != null || !onDeleteRule
+                            ? 'rounded px-1.5 py-0.5 text-[10px] font-medium text-slate-400 border border-slate-200 cursor-not-allowed opacity-60'
+                            : 'rounded px-1.5 py-0.5 text-[10px] font-medium text-[#E03616] border border-[#E03616]/30 hover:bg-[#E03616]/5'
+                        }
+                      >
+                        Delete
+                      </button>
+                      {/* Active Toggle Switch */}
+                      <button
+                        onClick={() => onToggleRule(rule.id)}
+                        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                          rule.isActive ? 'bg-[#1B2436]' : 'bg-slate-300'
                         }`}
-                      />
-                    </button>
+                        title={rule.isActive ? 'Click to Pause Rule' : 'Click to Activate Rule'}
+                      >
+                        <span
+                          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                            rule.isActive ? 'translate-x-4' : 'translate-x-0'
+                          }`}
+                        />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Title & Description */}

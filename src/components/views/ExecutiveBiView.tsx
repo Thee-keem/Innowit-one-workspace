@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   TrendingUp,
   TrendingDown,
@@ -9,6 +9,9 @@ import {
   Calendar,
   Download,
   Printer,
+  FileDown,
+  CheckCircle2,
+  AlertTriangle,
   ShieldCheck,
   Building2,
   PieChart,
@@ -36,6 +39,17 @@ import {
   BiDateRange,
 } from '@/types';
 import { formatKES } from '@/lib/utils';
+import { DEFAULT_ORGANIZATION } from '@/data/kernel';
+import {
+  buildExecutiveReportModel,
+  buildCsvFileName,
+  buildPdfFileName,
+  downloadBytes,
+  formatIsoDate,
+  renderExecutiveReportCsv,
+  renderExecutiveReportPdf,
+} from '@/modules/reporting';
+import type { ExecutiveReportInput } from '@/modules/reporting';
 
 interface ExecutiveBiViewProps {
   accounts: Account[];
@@ -223,55 +237,137 @@ export function ExecutiveBiView({
     });
   }, [totalRevenueBase, costOfSalesBase, operatingExpensesBase, rangeFactor]);
 
-  // Export CSV Handler
-  const handleExportCsv = () => {
-    const lines = [
-      'INNOWIT ONE WORKSPACE — EXECUTIVE BI & OPERATIONAL ANALYTICS DATASET',
-      `Generated At: ${new Date().toISOString()}`,
-      `Period: ${dateRange}`,
-      '',
-      '--- CORE FINANCIAL METRICS ---',
-      'Metric,Amount (KES),Percentage / Multiplier',
-      `"Period Revenue","${periodRevenue.toFixed(2)}","100%"`,
-      `"Cost of Goods Sold (COGS)","${periodCogs.toFixed(2)}","${(periodRevenue > 0 ? (periodCogs / periodRevenue) * 100 : 0).toFixed(1)}%"`,
-      `"Gross Profit","${periodGrossProfit.toFixed(2)}","${grossMarginPct.toFixed(1)}%"`,
-      `"Operating Expenses (OPEX)","${periodOpex.toFixed(2)}","${(periodRevenue > 0 ? (periodOpex / periodRevenue) * 100 : 0).toFixed(1)}%"`,
-      `"Net Operating Income","${periodNetIncome.toFixed(2)}","${netMarginPct.toFixed(1)}%"`,
-      `"Liquid Cash & Bank","${liquidCash.toFixed(2)}",""`,
-      `"Total Accounts Receivable (AR)","${totalAr.toFixed(2)}",""`,
-      `"Total Accounts Payable (AP)","${totalAp.toFixed(2)}",""`,
-      `"Total Inventory Valuation","${totalInventoryValuation.toFixed(2)}",""`,
-      `"Net Working Capital","${workingCapital.toFixed(2)}",""`,
-      `"Estimated Cash Runway","${cashRunwayMonths.toFixed(1)} Months",""`,
-      '',
-      '--- TOP SELLING PRODUCTS ---',
-      'SKU,Product Name,Category,Units Sold,Revenue (KES),Profit (KES),Gross Margin %',
-      ...topProducts.map((p) =>
-        `"${p.sku}","${p.name.replace(/"/g, '""')}","${p.category}","${p.unitsSold}","${p.revenue.toFixed(2)}","${p.profit.toFixed(2)}","${p.margin.toFixed(1)}%"`
-      ),
-      '',
-      '--- SALES REP PERFORMANCE ---',
-      'Sales Rep,Deals Won,Total Revenue (KES),Quota (KES),Attainment %',
-      ...salesLeaderboard.map((r) =>
-        `"${r.name}","${r.dealsWon}","${r.totalWonKes.toFixed(2)}","${r.quotaKes.toFixed(2)}","${r.attainment.toFixed(1)}%"`
-      ),
-      '',
-      '--- ACCOUNTS RECEIVABLE AGING ---',
-      'Bucket,Amount (KES),Share %',
-      `"0 - 30 Days (Current)","${arAging.current0to30.toFixed(2)}","58%"`,
-      `"31 - 60 Days","${arAging.days31to60.toFixed(2)}","24%"`,
-      `"61 - 90 Days","${arAging.days61to90.toFixed(2)}","12%"`,
-      `"90+ Days (High Risk)","${arAging.daysOver90.toFixed(2)}","6%"`,
-    ];
+  // ---------------------------------------------------------------------------
+  // Real PDF / CSV export suite (DEF-015)
+  //
+  // Both artefacts are generated from the live dashboard values above. The PDF is
+  // built object-by-object by the in-house writer in `@/modules/reporting/pdf`
+  // (no screenshot, no external library) and the CSV is RFC 4180 with a UTF-8 BOM.
+  // ---------------------------------------------------------------------------
+  const [exportFeedback, setExportFeedback] = useState<{
+    kind: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `Innowit_Executive_BI_${dateRange}_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  useEffect(() => {
+    if (!exportFeedback) return undefined;
+    const timer = window.setTimeout(() => setExportFeedback(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [exportFeedback]);
+
+  const canExport =
+    accounts.length > 0 ||
+    products.length > 0 ||
+    customers.length > 0 ||
+    invoices.length > 0 ||
+    journalEntries.length > 0;
+
+  const emptyExportMessage =
+    'No ledger, catalogue or customer data is loaded in this session, so there is nothing to export.';
+
+  const buildReportInput = (): ExecutiveReportInput => ({
+    organizationName: DEFAULT_ORGANIZATION.legalName,
+    organizationPin: DEFAULT_ORGANIZATION.kraPin,
+    currency: DEFAULT_ORGANIZATION.currency,
+    periodKey: dateRange,
+    generatedAt: new Date(),
+    preparedFor: userFullName,
+    preparedRole: userRole,
+    metrics: {
+      periodRevenue,
+      periodCogs,
+      periodGrossProfit,
+      periodOpex,
+      periodNetIncome,
+      grossMarginPct,
+      netMarginPct,
+      liquidCash,
+      totalAr,
+      totalAp,
+      totalInventoryValuation,
+      currentAssets,
+      currentLiabilities,
+      workingCapital,
+      cashRunwayMonths,
+      monthlyBurn,
+    },
+    monthlyTrend: monthlyTrendData,
+    topProducts,
+    salesLeaderboard,
+    arAging,
+    customerConcentration,
+    dataCounts: {
+      accounts: accounts.length,
+      journalEntries: journalEntries.length,
+      invoices: invoices.length,
+      products: products.length,
+      customers: customers.length,
+      deals: deals.length,
+      employees: employees.length,
+    },
+  });
+
+  const handleExportPdf = () => {
+    try {
+      if (!canExport) {
+        setExportFeedback({ kind: 'error', message: emptyExportMessage });
+        return;
+      }
+      const model = buildExecutiveReportModel(buildReportInput());
+      const bytes = renderExecutiveReportPdf(model);
+      const signature = String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3], bytes[4]);
+      if (signature !== '%PDF-' || bytes.length < 1024) {
+        throw new Error('the generated document is not a valid PDF stream');
+      }
+      downloadBytes(
+        bytes,
+        buildPdfFileName(model.periodKey, formatIsoDate(new Date(model.generatedAtIso.replace(' ', 'T')))),
+        'application/pdf'
+      );
+      setExportFeedback({
+        kind: 'success',
+        message: `PDF report exported: ${(bytes.length / 1024).toFixed(1)} KB, ${model.blocks.length} sections, period ${model.periodLabel}.`,
+      });
+    } catch (error) {
+      setExportFeedback({
+        kind: 'error',
+        message: `PDF export failed: ${error instanceof Error ? error.message : String(error)}`,
+      });
+    }
+  };
+
+  const handleExportCsv = () => {
+    try {
+      if (!canExport) {
+        setExportFeedback({ kind: 'error', message: emptyExportMessage });
+        return;
+      }
+      const model = buildExecutiveReportModel(buildReportInput());
+      const csv = renderExecutiveReportCsv(model);
+      const bytes = new TextEncoder().encode(csv);
+      if (bytes.length < 32) {
+        throw new Error('the generated CSV stream is empty');
+      }
+      const hasBom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+      if (!hasBom) {
+        throw new Error('the generated CSV is missing its UTF-8 byte order mark');
+      }
+      downloadBytes(
+        bytes,
+        buildCsvFileName(model.periodKey, formatIsoDate(new Date(model.generatedAtIso.replace(' ', 'T')))),
+        'text/csv;charset=utf-8'
+      );
+      const rows = csv.split('\r\n').filter((line) => line.length > 0).length;
+      setExportFeedback({
+        kind: 'success',
+        message: `CSV export complete: ${rows} records, UTF-8 with BOM, period ${model.periodLabel}.`,
+      });
+    } catch (error) {
+      setExportFeedback({
+        kind: 'error',
+        message: `CSV export failed: ${error instanceof Error ? error.message : String(error)}`,
+      });
+    }
   };
 
   const handlePrintSummary = () => {
@@ -320,6 +416,8 @@ export function ExecutiveBiView({
             variant="outline"
             size="sm"
             onClick={handleExportCsv}
+            disabled={!canExport}
+            title={canExport ? 'Download an RFC 4180 CSV of the live dashboard data' : emptyExportMessage}
             className="flex items-center space-x-1.5 text-xs text-[#1B2436] border-[#D8E2EC] hover:bg-[#F0F4F8]"
           >
             <Download size={13} className="text-[#E03616]" />
@@ -329,14 +427,54 @@ export function ExecutiveBiView({
           <Button
             variant="primary"
             size="sm"
-            onClick={handlePrintSummary}
+            onClick={handleExportPdf}
+            disabled={!canExport}
+            title={canExport ? 'Generate a paginated PDF report from live dashboard data' : emptyExportMessage}
             className="flex items-center space-x-1.5 text-xs bg-[#1B2436] text-white hover:bg-[#243048]"
           >
-            <Printer size={13} className="text-[#E03616]" />
-            <span>Print PDF</span>
+            <FileDown size={13} className="text-[#E03616]" />
+            <span>Export PDF</span>
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handlePrintSummary}
+            className="flex items-center space-x-1.5 text-xs text-[#475569]"
+          >
+            <Printer size={13} />
+            <span>Print</span>
           </Button>
         </div>
       </div>
+
+      {/* Export feedback (success / failure) */}
+      {exportFeedback && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`flex items-start gap-2 rounded-lg border px-3.5 py-2.5 text-xs font-medium ${
+            exportFeedback.kind === 'success'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              : 'border-red-200 bg-red-50 text-red-800'
+          }`}
+        >
+          {exportFeedback.kind === 'success' ? (
+            <CheckCircle2 size={14} className="mt-0.5 shrink-0" />
+          ) : (
+            <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+          )}
+          <span>{exportFeedback.message}</span>
+        </div>
+      )}
+
+      {/* Explicit empty state: exports stay disabled rather than emitting an empty file */}
+      {!canExport && (
+        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-800">
+          <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+          <span>{emptyExportMessage} Exports stay disabled until data is present.</span>
+        </div>
+      )}
 
       {/* 6 High-Impact Executive KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">

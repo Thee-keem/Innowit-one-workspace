@@ -96,12 +96,21 @@ impl LifecycleState {
             return Ok(());
         }
 
-        // Allocate ports if not already set
+        // Allocate ports if not already set, and re-allocate any port that a
+        // previous (possibly crashed) run still holds so startup never fails
+        // with "address already in use".
         {
             let mut config = self.inner.config.write().await;
-            if config.postgres_port == 0 || config.api_port == 0 {
+            let mut changed = false;
+            if config.postgres_port == 0 {
                 config.postgres_port = PortAllocator::find_free_port(54320, 54330)?;
+                changed = true;
+            }
+            if config.api_port == 0 || !PortAllocator::is_port_free(config.api_port) {
                 config.api_port = PortAllocator::find_free_port(3100, 3200)?;
+                changed = true;
+            }
+            if changed {
                 config.save()?;
             }
         }
@@ -112,22 +121,41 @@ impl LifecycleState {
         // Create sidecar manager
         let config = self.inner.config.read().await.clone();
         let mut sidecar_manager = crate::sidecar::SidecarManager::new(config.clone());
-        
+
         // Determine if this is first run
         let first_run = !config.first_run_completed;
 
-        // Start PostgreSQL
-        sidecar_manager.start_postgres(first_run).await
-            .context("Failed to start PostgreSQL")?;
+        // Start PostgreSQL -> migrations -> backend. If any phase fails, stop
+        // whatever already started so a failed launch never leaks processes.
+        let started: Result<BackendConfig> = async {
+            sidecar_manager
+                .start_postgres(first_run)
+                .await
+                .context("Failed to start PostgreSQL")?;
 
-        // Run migrations
-        let secrets = get_backend_secrets().context("Failed to get backend secrets")?;
-        sidecar_manager.run_migrations(&secrets).await
-            .context("Failed to run database migrations")?;
+            let secrets = get_backend_secrets().context("Failed to get backend secrets")?;
+            sidecar_manager
+                .run_migrations(&secrets)
+                .await
+                .context("Failed to run database migrations")?;
 
-        // Start Express backend
-        let backend_config = sidecar_manager.start_backend(secrets).await
-            .context("Failed to start Express backend")?;
+            sidecar_manager
+                .start_backend(secrets)
+                .await
+                .context("Failed to start Express backend")
+        }
+        .await;
+
+        let backend_config = match started {
+            Ok(config) => config,
+            Err(err) => {
+                log::error!("Startup failed, stopping partially started services: {:#}", err);
+                if let Err(stop_err) = sidecar_manager.stop_all().await {
+                    log::error!("Cleanup after failed startup also failed: {:#}", stop_err);
+                }
+                return Err(err);
+            }
+        };
 
         // Store backend config for frontend
         *self.inner.backend_config.write().await = Some(backend_config.clone());
@@ -166,24 +194,44 @@ impl LifecycleState {
         self.initialize(app).await
     }
 
-    /// Graceful shutdown of all services
+    /// Graceful shutdown of all services. Idempotent: repeated calls (tray
+    /// quit, ExitRequested, frontend command) return immediately once the
+    /// first shutdown is in progress or complete.
     pub async fn shutdown(&self) -> Result<()> {
-        log::info!("Initiating graceful shutdown...");
+        {
+            let mut shutting_down = self.inner.shutting_down.write().await;
+            if *shutting_down {
+                log::info!("Shutdown already in progress; ignoring duplicate request");
+                return Ok(());
+            }
+            *shutting_down = true;
+        }
 
-        *self.inner.shutting_down.write().await = true;
+        log::info!("Initiating graceful shutdown...");
+        *self.inner.startup_phase.write().await = "stopping".to_string();
 
         // Get and stop sidecar manager
         let mut sidecar_manager = self.inner.sidecar_manager.lock().await.take();
-        if let Some(mut manager) = sidecar_manager {
-            manager.stop_all().await?;
-        }
+        let stop_result = if let Some(mut manager) = sidecar_manager.take() {
+            manager.stop_all().await
+        } else {
+            Ok(())
+        };
 
         *self.inner.startup_complete.write().await = false;
         *self.inner.backend_config.write().await = None;
-        *self.inner.startup_phase.write().await = "idle".to_string();
+        *self.inner.startup_phase.write().await = "stopped".to_string();
 
-        log::info!("Graceful shutdown complete");
-        Ok(())
+        match stop_result {
+            Ok(()) => {
+                log::info!("Graceful shutdown complete");
+                Ok(())
+            }
+            Err(err) => {
+                log::error!("Graceful shutdown finished with errors: {:#}", err);
+                Err(err)
+            }
+        }
     }
 
     /// Get full startup status for the frontend readiness gate.

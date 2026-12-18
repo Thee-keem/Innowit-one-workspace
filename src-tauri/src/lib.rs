@@ -1,13 +1,20 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-//! Innowit One - Business Operating System
+//! Innowit One Business Suite
 //! Tauri 2 desktop application with embedded PostgreSQL and Express backend sidecar.
 
 pub mod config;
+pub mod exit_guard;
 pub mod lifecycle;
+#[cfg(windows)]
+pub mod process_guard;
+#[cfg(windows)]
+pub mod session_end;
 pub mod sidecar;
 pub mod secrets;
+
+use std::sync::{Arc, atomic::AtomicBool};
 
 use tauri::{
     menu::{Menu, MenuItem},
@@ -16,6 +23,20 @@ use tauri::{
 };
 
 use serde::{Deserialize, Serialize};
+
+use crate::exit_guard::{ExitGuard, run_graceful_shutdown, ExitRequestResult};
+#[cfg(windows)]
+use crate::session_end::register_session_end_handler;
+
+/// Guards the exit path so the graceful shutdown runs exactly once, no matter
+/// how the application is asked to quit (window close-to-tray, tray "Quit",
+/// OS shutdown, or a future `shutdown_services` call). IOU-STARTUP-003 DEF-012.
+/// These statics are DEPRECATED: replaced by ExitGuard in exit_guard.rs.
+/// Kept for reference; no longer used in the shutdown path.
+#[allow(dead_code)]
+static EXIT_HANDLING_STARTED: AtomicBool = AtomicBool::new(false);
+#[allow(dead_code)]
+static SHUTDOWN_COMPLETE: AtomicBool = AtomicBool::new(false);
 
 // ---------------------------------------------------------------------------
 // Notification bridge types (Phase 2.7)
@@ -156,6 +177,10 @@ async fn shutdown_services(state: tauri::State<'_, lifecycle::LifecycleState>) -
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let lifecycle_state = lifecycle::LifecycleState::new();
+    // Shared exit guard coordinates tray quit, ExitRequested, and WM_ENDSESSION
+    let exit_guard = Arc::new(ExitGuard::new());
+    let exit_guard_for_run = exit_guard.clone();
+    let _lifecycle_for_run = lifecycle_state.clone();
 
     tauri::Builder::default()
         .plugin(tauri_plugin_log::Builder::default().build())
@@ -170,8 +195,8 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_positioner::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(lifecycle_state)
-        .setup(|app| {
+        .manage(lifecycle_state.clone())
+        .setup(move |app| {
             // Setup logging
             if cfg!(debug_assertions) {
                 app.handle().plugin(
@@ -193,12 +218,12 @@ pub fn run() {
                 .menu(&menu)
                 .on_menu_event(move |app, event| match event.id.as_ref() {
                     "quit" => {
-                        // Trigger graceful shutdown
-                        let lifecycle = app.state::<lifecycle::LifecycleState>();
-                        tauri::async_runtime::block_on(async move {
-                            let _ = lifecycle.shutdown().await;
-                        });
-                        std::process::exit(0);
+                        // Route every quit through `ExitRequested` so the
+                        // graceful, bounded shutdown runs once and the UI
+                        // thread is never blocked (DEF-012). This replaces the
+                        // previous `block_on(shutdown)` + `process::exit(0)`
+                        // which froze the window and skipped cleanup.
+                        app.exit(0);
                     }
                     "show" => {
                         if let Some(window) = app.get_webview_window("main") {
@@ -241,20 +266,48 @@ pub fn run() {
             // Initialize lifecycle manager and start services
             let app_handle = app.handle().clone();
             let app_handle_for_init = app_handle.clone();
+            let lifecycle_for_init = lifecycle_state.clone();
             tauri::async_runtime::spawn(async move {
-                let lifecycle_state = app_handle.state::<lifecycle::LifecycleState>();
-                if let Err(e) = lifecycle_state.initialize(app_handle_for_init).await {
+                if let Err(e) = lifecycle_for_init.initialize(app_handle_for_init.clone()).await {
                     log::error!("Failed to initialize lifecycle: {}", e);
                     // Surface the real failure to the UI instead of letting
                     // every page fail later with "Failed to fetch" (DEF-006).
-                    if let Err(emit_err) = app_handle.emit(
+                    if let Err(emit_err) = app_handle_for_init.emit(
                         "backend-error",
                         serde_json::json!({ "message": format!("{:#}", e), "phase": "failed" }),
                     ) {
                         log::error!("Failed to emit backend-error event: {}", emit_err);
                     }
                 }
+
+                // INNOWIT_SELFTEST_EXIT=1: non-interactive self-test trigger.
+                // After lifecycle init completes, call app.exit(0) which routes
+                // through ExitRequested -> ExitGuard -> graceful shutdown.
+                // Byte-for-byte identical to the tray "quit" menu item path.
+                if std::env::var("INNOWIT_SELFTEST_EXIT").ok().as_deref() == Some("1") {
+                    log::info!("INNOWIT_SELFTEST_EXIT=1 detected; triggering self-test exit after init");
+                    // Give a brief moment for any post-init events to flush
+                    tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+                    app_handle_for_init.exit(0);
+                }
             });
+
+            // Register Windows session-end handler (WM_QUERYENDSESSION / WM_ENDSESSION)
+            #[cfg(windows)]
+            {
+                let app_handle_for_session = app.handle().clone();
+                let lifecycle_for_session: Arc<lifecycle::LifecycleState> = lifecycle_state.clone().into();
+                let exit_guard_for_session = exit_guard.clone();
+                if let Err(err) = register_session_end_handler(
+                    app_handle_for_session,
+                    lifecycle_for_session,
+                    exit_guard_for_session,
+                ) {
+                    log::error!("Failed to register Windows session-end handler: {:#}", err);
+                } else {
+                    log::info!("Windows session-end handler active");
+                }
+            }
 
             Ok(())
         })
@@ -276,6 +329,55 @@ pub fn run() {
             trigger_startup_sequence,
             shutdown_services,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while building tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(move |app_handle, event| {
+            // IOU-STARTUP-003 DEF-012: intercept every exit request so the
+            // backend and PostgreSQL stop gracefully (bounded) before the
+            // process disappears. Without this, closing the app left
+            // `postgres.exe` and the Node sidecar running (orphans) or forced
+            // an abrupt `taskkill`.
+            if let tauri::RunEvent::ExitRequested { api, .. } = event {
+                let exit_guard = exit_guard_for_run.clone();
+                // Deref + clone to get an owned AppHandle (not a reference) for the async task
+                let app = (*app_handle).clone();
+
+                // Check the shared guard first
+                match exit_guard.try_start_shutdown() {
+                    ExitRequestResult::AlreadyComplete => {
+                        // Shutdown already done; allow exit
+                        return;
+                    }
+                    ExitRequestResult::AlreadyInProgress => {
+                        // Another path is handling shutdown; prevent exit and wait
+                        api.prevent_exit();
+                        log::info!("ExitRequested: shutdown already in progress via another path; waiting");
+                        return;
+                    }
+                    ExitRequestResult::Started => {
+                        // This path owns the shutdown
+                        api.prevent_exit();
+
+                        tauri::async_runtime::spawn(async move {
+                            // Get lifecycle state inside the async block using the owned AppHandle
+                            let lifecycle = app.state::<lifecycle::LifecycleState>();
+                            let (result, elapsed) = run_graceful_shutdown(&lifecycle, || lifecycle.shutdown()).await;
+
+                            match &result {
+                                Ok(()) => {
+                                    log::info!("ExitRequested shutdown completed successfully in {} ms", elapsed);
+                                }
+                                Err(err) => {
+                                    log::error!("ExitRequested shutdown finished with errors after {} ms: {:#}", elapsed, err);
+                                }
+                            }
+
+                            exit_guard.mark_complete();
+                            log::info!("Exit cleanup complete; terminating application");
+                            app.exit(0);
+                        });
+                    }
+                }
+            }
+        });
 }

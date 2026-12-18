@@ -35,6 +35,13 @@ import {
   loadUiPrefs,
   saveUiPrefs,
   CrmUiPrefs,
+  applyTaskStatus,
+  reconcileTaskRecord,
+  restoreTaskRecord,
+  removeTaskRecord,
+  createInFlightGuard,
+  describeTaskStatusError,
+  isDeletedTaskError,
 } from '@/modules/crm/store';
 import {
   SEED_CUSTOMERS,
@@ -104,7 +111,7 @@ export function CrmView({
   const [mutationErrors, setMutationErrors] = useState<MutationError[]>([]);
   const [uiPrefs, setUiPrefs] = useState<CrmUiPrefs>(() => loadUiPrefs());
   // Guards against duplicate/contradictory task-status requests (DEF-010).
-  const taskToggleInFlight = useRef<Set<string>>(new Set());
+  const taskToggleInFlight = useRef(createInFlightGuard());
 
   // Persist UI preferences only
   useEffect(() => {
@@ -443,53 +450,55 @@ export function CrmView({
       return;
     }
 
-    const targetTask = crmState.tasks.find((t) => t.id === taskId);
+    const targetTask = crmState.tasks.find((t) => t && t.id === taskId);
     if (!targetTask) {
       addMutationError('toggle', 'task', 'Task not found', taskId);
       return;
     }
 
     // Ignore repeated clicks for the same task while a request is pending.
-    if (taskToggleInFlight.current.has(taskId)) return;
+    if (!taskToggleInFlight.current.acquire(taskId)) return;
 
     const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
     const nextStatus = targetTask.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED';
+    const previousStatus = targetTask.status;
+    const previousCompletedAt = targetTask.completedAt;
 
     // Store previous state for rollback
     const previousTask = { ...targetTask };
 
-    taskToggleInFlight.current.add(taskId);
-
-    // Optimistic update
-    updateState((prev) => {
-      const updatedTasks = prev.tasks.map((t) => {
-        if (t.id !== taskId) return t;
-        return {
-          ...t,
-          status: nextStatus as TaskRecord['status'],
-          completedAt: nextStatus === 'COMPLETED' ? timestamp : undefined,
-        };
-      });
-      return { ...prev, tasks: updatedTasks };
-    });
-
     try {
-      const updated = await toggleTaskOnServer(taskId, targetTask.status);
+      // Optimistic update
+      updateState((prev) => ({
+        ...prev,
+        tasks: applyTaskStatus(prev.tasks, taskId, nextStatus, timestamp),
+      }));
+
+      const updated = await toggleTaskOnServer(taskId, previousStatus);
       // Reconcile with the authoritative server record.
       updateState((prev) => ({
         ...prev,
-        tasks: prev.tasks.map((t) => (t.id === taskId ? { ...t, ...updated } : t)),
+        tasks: reconcileTaskRecord(prev.tasks, updated),
       }));
     } catch (err: any) {
-      // ROLLBACK only when the server rejects the request.
+      const deletedElsewhere = isDeletedTaskError(err);
+      // ROLLBACK only when the server rejects the request. A task the server
+      // reports as deleted is removed from the list instead of being restored
+      // in a state the database no longer holds.
       updateState((prev) => ({
         ...prev,
-        tasks: prev.tasks.map((t) => (t.id === taskId ? previousTask : t)),
+        tasks: deletedElsewhere
+          ? removeTaskRecord(prev.tasks, taskId)
+          : restoreTaskRecord(prev.tasks, { ...previousTask, status: previousStatus, completedAt: previousCompletedAt }),
       }));
-      const message = `Failed to update task status: ${err?.message || 'Server error'}. Changes reverted.`;
+      const detail = describeTaskStatusError(err, taskId);
+      const message = deletedElsewhere
+        ? `Failed to update task status: ${detail}`
+        : `Failed to update task status: ${detail} Changes reverted.`;
       addMutationError('toggle', 'task', message, taskId);
+      console.error(`Failed to update task status for ${taskId}:`, err);
     } finally {
-      taskToggleInFlight.current.delete(taskId);
+      taskToggleInFlight.current.release(taskId);
     }
   };
 

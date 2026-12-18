@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   MessageSquare,
   Users,
@@ -16,6 +16,7 @@ import {
   BarChart3,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Layers,
   Lock,
   Shield,
@@ -33,6 +34,7 @@ import {
 } from 'lucide-react';
 import { UserRole, SystemModule } from '@/types';
 import { canViewModule } from '@/modules/auth/rbac';
+import { APP_SHORT_NAME, APP_VERSION_LABEL } from '@/config/appIdentity';
 
 export interface NavItem {
   id: string;
@@ -43,21 +45,58 @@ export interface NavItem {
 }
 
 export interface NavSection {
+  id: string;
+  /** Display title. Rendered uppercase by the shell. */
   title: string;
+  /** Optional leading glyph shown next to the section title. */
+  icon?: React.ElementType;
+  /** DEF-013 default expansion state for a fresh session. */
+  defaultExpanded: boolean;
   items: NavItem[];
 }
 
 /**
- * Top-level module order is fixed by IOU-STARTUP-002 DEF-007:
- *   1. ERP Operations
- *   2. Business Intelligence & Automations
- *   3. Accounting & Finance
- * Remaining sections keep their previous relative order. Routes, permissions,
- * labels, icons and nested items are unchanged.
+ * Sidebar order is fixed by IOU-STARTUP-003 DEF-013:
+ *   1. Collaboration
+ *   2. CRM & Sales
+ *   3. ERP Operations
+ *   4. Business Intelligence & Automations
+ *   5. Accounting & Finance
+ *   6. Tax Codes & VAT
+ *   7. Tax Compliance
+ *   8. System Governance & Audit
+ *
+ * Route permissions, labels, icons and item payloads are unchanged from
+ * IOU-STARTUP-002. The only structural change is that "Tax Codes & VAT"
+ * is promoted from an Accounting & Finance child to its own section, which
+ * is what DEF-013 requires; the route itself is untouched.
  */
 export const NAVIGATION_SECTIONS: NavSection[] = [
   {
-    title: 'ERP OPERATIONS',
+    id: 'collaboration',
+    title: 'Collaboration',
+    defaultExpanded: false,
+    items: [
+      { id: 'channels', label: 'Channels & Chat', href: '/collaboration', icon: MessageSquare, module: 'COLLABORATION' },
+      { id: 'notes', label: 'Notes & Living Docs', href: '/collaboration/notes', icon: BookOpen, module: 'COLLABORATION' },
+      { id: 'files', label: 'Workspace Files & Vault', href: '/collaboration/files', icon: FolderKanban, module: 'COLLABORATION' },
+    ],
+  },
+  {
+    id: 'crm-sales',
+    title: 'CRM & Sales',
+    defaultExpanded: true,
+    items: [
+      { id: 'crm-dashboard', label: 'CRM Dashboard', href: '/crm/dashboard', icon: BarChart3, module: 'CRM' },
+      { id: 'customers', label: 'Customers', href: '/crm/customers', icon: Users, module: 'CRM' },
+      { id: 'deals', label: 'Deals Pipeline', href: '/crm/deals', icon: Briefcase, module: 'CRM' },
+      { id: 'tasks', label: 'Tasks & Activities', href: '/crm/tasks', icon: CheckSquare, module: 'CRM' },
+    ],
+  },
+  {
+    id: 'erp-operations',
+    title: 'ERP Operations',
+    defaultExpanded: true,
     items: [
       { id: 'inventory', label: 'Inventory & Stock', href: '/inventory/products', icon: Package, module: 'INVENTORY' },
       { id: 'procurement', label: 'Purchase Orders', href: '/procurement/purchase-orders', icon: ShoppingCart, module: 'PROCUREMENT' },
@@ -69,21 +108,24 @@ export const NAVIGATION_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'BUSINESS INTELLIGENCE & AUTOMATIONS',
+    id: 'bi-automations',
+    title: 'Business Intelligence & Automations',
+    defaultExpanded: false,
     items: [
       { id: 'bi-executive', label: 'Executive BI Dashboard', href: '/bi/executive', icon: TrendingUp, module: 'BI_REPORTS' },
       { id: 'bi-automations', label: 'Workflow Automations', href: '/bi/automations', icon: Zap, module: 'BI_REPORTS' },
     ],
   },
   {
-    title: 'ACCOUNTING & FINANCE',
+    id: 'accounting-finance',
+    title: 'Accounting & Finance',
+    defaultExpanded: true,
     items: [
       { id: 'chart-of-accounts', label: 'Chart of Accounts', href: '/accounting/chart-of-accounts', icon: Layers, module: 'ACCOUNTING' },
       { id: 'journal-entries', label: 'Journal Entries', href: '/accounting/journal-entries', icon: FileText, module: 'ACCOUNTING' },
       { id: 'invoices', label: 'Sales Invoices', href: '/accounting/invoices', icon: CreditCard, module: 'ACCOUNTING' },
       { id: 'supplier-bills', label: 'Supplier Bills', href: '/accounting/supplier-bills', icon: Receipt, module: 'ACCOUNTING' },
       { id: 'fiscal-periods', label: 'Fiscal Periods', href: '/accounting/fiscal-periods', icon: Calendar, module: 'ACCOUNTING' },
-      { id: 'tax-codes', label: 'Tax Codes & VAT', href: '/accounting/tax-codes', icon: Percent, module: 'ACCOUNTING' },
       { id: 'fx-rates', label: 'FX Rates', href: '/accounting/fx-rates', icon: BarChart2, module: 'ACCOUNTING' },
       { id: 'budgets', label: 'Budgets', href: '/accounting/budgets', icon: PieChart, module: 'ACCOUNTING' },
       { id: 'bank-reconciliation', label: 'Bank Reconciliation', href: '/accounting/bank-reconciliation', icon: Landmark, module: 'ACCOUNTING' },
@@ -91,24 +133,18 @@ export const NAVIGATION_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'COLLABORATION',
+    id: 'tax-codes-vat',
+    title: 'Tax Codes & VAT',
+    icon: Percent,
+    defaultExpanded: false,
     items: [
-      { id: 'channels', label: 'Channels & Chat', href: '/collaboration', icon: MessageSquare, module: 'COLLABORATION' },
-      { id: 'notes', label: 'Notes & Living Docs', href: '/collaboration/notes', icon: BookOpen, module: 'COLLABORATION' },
-      { id: 'files', label: 'Workspace Files & Vault', href: '/collaboration/files', icon: FolderKanban, module: 'COLLABORATION' },
+      { id: 'tax-codes', label: 'Tax Codes & VAT', href: '/accounting/tax-codes', icon: Percent, module: 'ACCOUNTING' },
     ],
   },
   {
-    title: 'CRM & SALES',
-    items: [
-      { id: 'crm-dashboard', label: 'CRM Dashboard', href: '/crm/dashboard', icon: BarChart3, module: 'CRM' },
-      { id: 'customers', label: 'Customers', href: '/crm/customers', icon: Users, module: 'CRM' },
-      { id: 'deals', label: 'Deals Pipeline', href: '/crm/deals', icon: Briefcase, module: 'CRM' },
-      { id: 'tasks', label: 'Tasks & Activities', href: '/crm/tasks', icon: CheckSquare, module: 'CRM' },
-    ],
-  },
-  {
-    title: 'TAX COMPLIANCE',
+    id: 'tax-compliance',
+    title: 'Tax Compliance',
+    defaultExpanded: false,
     items: [
       { id: 'etims-config', label: 'eTIMS Setup', href: '/etims/configuration', icon: ShieldCheck, module: 'ETIMS_COMPLIANCE' },
       { id: 'etims-queue', label: 'Submission Queue', href: '/etims/queue', icon: Building2, module: 'ETIMS_COMPLIANCE' },
@@ -117,7 +153,9 @@ export const NAVIGATION_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'SYSTEM GOVERNANCE & AUDIT',
+    id: 'system-governance',
+    title: 'System Governance & Audit',
+    defaultExpanded: false,
     items: [
       { id: 'system-audit', label: 'System Audit Trail', href: '/system/audit-logs', icon: Shield, module: 'SYSTEM_ADMIN' },
       { id: 'rbac-matrix', label: '12-Role RBAC Matrix', href: '/system/rbac', icon: ShieldCheck, module: 'SYSTEM_ADMIN' },
@@ -134,6 +172,13 @@ interface SidebarProps {
   userRole: UserRole;
 }
 
+function sectionForPath(path: string): string | undefined {
+  const match = NAVIGATION_SECTIONS.find((section) =>
+    section.items.some((item) => item.href === path)
+  );
+  return match?.id;
+}
+
 export function Sidebar({
   currentPath,
   onNavigate,
@@ -141,6 +186,90 @@ export function Sidebar({
   onToggleCollapse,
   userRole,
 }: SidebarProps) {
+  const defaultExpansion = useMemo<Record<string, boolean>>(
+    () => Object.fromEntries(NAVIGATION_SECTIONS.map((s) => [s.id, s.defaultExpanded])),
+    []
+  );
+
+  const [expandedSections, setExpandedSections] =
+    useState<Record<string, boolean>>(defaultExpansion);
+
+  const activeSectionId = useMemo(() => sectionForPath(currentPath), [currentPath]);
+
+  // DEF-013: preserve the active route's visibility. Whenever navigation lands
+  // inside a collapsed section, reveal that section without touching the rest.
+  useEffect(() => {
+    if (!activeSectionId) return;
+    setExpandedSections((prev) =>
+      prev[activeSectionId] ? prev : { ...prev, [activeSectionId]: true }
+    );
+  }, [activeSectionId]);
+
+  const toggleSection = useCallback((id: string) => {
+    setExpandedSections((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
+  const handleSectionKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLButtonElement>, id: string, isExpanded: boolean) => {
+      if (event.key === 'ArrowRight' && !isExpanded) {
+        event.preventDefault();
+        setExpandedSections((prev) => ({ ...prev, [id]: true }));
+      } else if (event.key === 'ArrowLeft' && isExpanded) {
+        event.preventDefault();
+        setExpandedSections((prev) => ({ ...prev, [id]: false }));
+      }
+    },
+    []
+  );
+
+  const renderItem = (item: NavItem) => {
+    const Icon = item.icon;
+    const isActive = currentPath === item.href;
+    const isAllowed = canViewModule(userRole, item.module);
+
+    return (
+      <button
+        key={item.href}
+        type="button"
+        onClick={() => onNavigate(item.href)}
+        aria-current={isActive ? 'page' : undefined}
+        className={`flex h-9 w-full items-center justify-between rounded-md px-3 text-[13px] font-medium transition-colors text-left group cursor-pointer ${
+          isActive
+            ? 'bg-[#27334D] text-white border-l-3 border-[#E03616] font-semibold'
+            : isAllowed
+            ? 'text-slate-300 hover:bg-[#243048] hover:text-white'
+            : 'text-slate-500 hover:bg-[#243048]/50 hover:text-slate-400 opacity-60'
+        }`}
+        title={
+          collapsed
+            ? `${item.label}${!isAllowed ? ' (Locked for ' + userRole + ')' : ''}`
+            : !isAllowed
+            ? `Access restricted for role: ${userRole}`
+            : undefined
+        }
+      >
+        <div className="flex items-center min-w-0">
+          <Icon
+            size={17}
+            className={
+              collapsed
+                ? 'mx-auto shrink-0'
+                : `mr-3 shrink-0 ${isActive ? 'text-[#E03616]' : 'text-slate-400 group-hover:text-white'}`
+            }
+          />
+          {!collapsed && <span className="truncate">{item.label}</span>}
+        </div>
+
+        {!collapsed && !isAllowed && (
+          <Lock
+            size={12}
+            className="text-slate-500 ml-1 shrink-0 group-hover:text-slate-400 transition-colors"
+          />
+        )}
+      </button>
+    );
+  };
+
   return (
     <aside
       className={`relative flex min-h-0 flex-col border-r border-[#243048] bg-[#1B2436] transition-all duration-200 select-none z-20 shrink-0 text-slate-200 ${
@@ -157,9 +286,11 @@ export function Sidebar({
             </div>
             <div className="flex flex-col">
               <span className="font-semibold tracking-tight text-white text-[13px] leading-none">
-                Innowit <span className="text-[#E03616]">One</span>
+                {APP_SHORT_NAME.split(' ')[0]} <span className="text-[#E03616]">One</span>
               </span>
-              <span className="text-[10px] text-slate-400 font-mono tracking-wider mt-1">WORKSPACE OS</span>
+              <span className="text-[10px] text-slate-400 font-mono tracking-wider mt-1">
+                BUSINESS SUITE
+              </span>
             </div>
           </div>
         )}
@@ -169,76 +300,72 @@ export function Sidebar({
           </div>
         )}
         <button
+          type="button"
           onClick={onToggleCollapse}
           className="rounded p-1 text-slate-400 hover:bg-[#243048] hover:text-white transition-colors cursor-pointer"
           title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!collapsed}
         >
           {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
         </button>
       </div>
 
-      {/* Nav Link Groups — min-h-0 lets this region shrink and scroll inside the
+      {/* Nav groups. min-h-0 lets this region shrink and scroll inside the
           fixed-height sidebar so every entry is reachable (DEF-008). */}
-      <div
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-4 space-y-5"
-        tabIndex={0}
+      <nav
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-4 space-y-4"
         aria-label="Primary navigation"
       >
-        {NAVIGATION_SECTIONS.map((section, idx) => (
-          <div key={idx} className="space-y-1">
-            {!collapsed && (
-              <h3 className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                {section.title}
-              </h3>
-            )}
-            {section.items.map((item) => {
-              const Icon = item.icon;
-              const isActive = currentPath === item.href;
-              const isAllowed = canViewModule(userRole, item.module);
+        {NAVIGATION_SECTIONS.map((section) => {
+          const isExpanded = collapsed ? true : !!expandedSections[section.id];
+          const headerId = `nav-section-${section.id}-header`;
+          const panelId = `nav-section-${section.id}-items`;
+          const SectionIcon = section.icon;
 
-              return (
-                <button
-                  key={item.href}
-                  onClick={() => onNavigate(item.href)}
-                  className={`flex h-9 w-full items-center justify-between rounded-md px-3 text-[13px] font-medium transition-colors text-left group cursor-pointer ${
-                    isActive
-                      ? 'bg-[#27334D] text-white border-l-3 border-[#E03616] font-semibold'
-                      : isAllowed
-                      ? 'text-slate-300 hover:bg-[#243048] hover:text-white'
-                      : 'text-slate-500 hover:bg-[#243048]/50 hover:text-slate-400 opacity-60'
-                  }`}
-                  title={
-                    collapsed
-                      ? `${item.label}${!isAllowed ? ' (Locked for ' + userRole + ')' : ''}`
-                      : !isAllowed
-                      ? `Access restricted for role: ${userRole}`
-                      : undefined
-                  }
-                >
-                  <div className="flex items-center min-w-0">
-                    <Icon
-                      size={17}
-                      className={
-                        collapsed
-                          ? 'mx-auto shrink-0'
-                          : `mr-3 shrink-0 ${isActive ? 'text-[#E03616]' : 'text-slate-400 group-hover:text-white'}`
-                      }
-                    />
-                    {!collapsed && <span className="truncate">{item.label}</span>}
-                  </div>
-
-                  {!collapsed && !isAllowed && (
-                    <Lock
+          return (
+            <div key={section.id} className="space-y-1">
+              {!collapsed && (
+                <h3 className="m-0">
+                  <button
+                    type="button"
+                    id={headerId}
+                    aria-expanded={isExpanded}
+                    aria-controls={panelId}
+                    onClick={() => toggleSection(section.id)}
+                    onKeyDown={(event) =>
+                      handleSectionKeyDown(event, section.id, isExpanded)
+                    }
+                    className="flex w-full items-center justify-between gap-2 rounded px-3 py-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase hover:text-slate-200 hover:bg-[#243048]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E03616] focus-visible:ring-offset-1 focus-visible:ring-offset-[#1B2436] transition-colors cursor-pointer"
+                    title={`${isExpanded ? 'Collapse' : 'Expand'} ${section.title}`}
+                  >
+                    <span className="flex items-center gap-1.5 min-w-0">
+                      {SectionIcon ? <SectionIcon size={11} className="shrink-0" /> : null}
+                      <span className="truncate">{section.title}</span>
+                    </span>
+                    <ChevronDown
                       size={12}
-                      className="text-slate-500 ml-1 shrink-0 group-hover:text-slate-400 transition-colors"
+                      aria-hidden="true"
+                      className={`shrink-0 transition-transform duration-150 ${
+                        isExpanded ? 'rotate-0' : '-rotate-90'
+                      }`}
                     />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+                  </button>
+                </h3>
+              )}
+              <div
+                id={panelId}
+                role="group"
+                aria-labelledby={collapsed ? undefined : headerId}
+                hidden={!collapsed && !isExpanded}
+                className="space-y-1"
+              >
+                {section.items.map(renderItem)}
+              </div>
+            </div>
+          );
+        })}
+      </nav>
 
       {/* Bottom Status / Organization in Slate Blue */}
       {!collapsed && (
@@ -246,7 +373,7 @@ export function Sidebar({
           <div className="font-medium text-slate-300 truncate">Innowit Technologies Ltd</div>
           <div className="font-mono text-[10px] text-slate-400 flex items-center justify-between mt-0.5">
             <span>PIN: P051234567Z</span>
-            <span className="text-[#E03616] font-semibold">v1.0-KE</span>
+            <span className="text-[#E03616] font-semibold">{APP_VERSION_LABEL}</span>
           </div>
         </div>
       )}

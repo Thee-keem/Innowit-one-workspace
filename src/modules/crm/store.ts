@@ -99,9 +99,23 @@ export function mapServerDeal(d: any): DealRecord {
   };
 }
 
+/**
+ * DEF-010: describes whatever the server actually returned so a bad payload
+ * produces an actionable message instead of `Cannot read properties of null
+ * (reading 'id')`.
+ */
+function describePayload(value: unknown): string {
+  if (value === null) return 'null';
+  if (value === undefined) return 'undefined';
+  if (Array.isArray(value)) return 'an array';
+  return typeof value;
+}
+
 export function mapServerTask(t: any): TaskRecord {
-  if (!t || typeof t !== 'object' || !t.id) {
-    throw new Error('Server returned an invalid task payload (missing id)');
+  if (!t || typeof t !== 'object' || typeof t.id !== 'string' || t.id.length === 0) {
+    throw new Error(
+      `Server returned an invalid task payload (expected an object with a string id, received ${describePayload(t)})`
+    );
   }
   return {
     id: t.id,
@@ -152,37 +166,78 @@ export function saveUiPrefs(prefs: CrmUiPrefs): void {
 // SERVER SYNC — Authoritative source of truth
 // ============================================================================
 
+// DEF-010: every list endpoint caps `limit` at 100 (`server/routes/*.ts`
+// listQuerySchema uses `.max(100)`). The CRM used to request `limit: 500`, which
+// the server rejected with HTTP 400, so the whole sync threw and the UI silently
+// stayed on local seed data (`task_001`, `cust_safaricom`, ...). Mutations then
+// targeted those non-UUID seed ids and always failed. Page within the cap instead.
+export const SERVER_PAGE_SIZE = 100;
+const MAX_SERVER_PAGES = 50;
+
+interface PagedResponse<T> {
+  data?: T[];
+  pagination?: { page?: number; totalPages?: number; total?: number };
+}
+
+function errorDetail(error: unknown): string {
+  const message = error instanceof Error ? error.message : '';
+  return message ? `: ${message}` : '';
+}
+
+async function fetchAllServerPages<T>(
+  fetchPage: (page: number, limit: number) => Promise<PagedResponse<T>>
+): Promise<T[]> {
+  const items: T[] = [];
+
+  for (let page = 1; page <= MAX_SERVER_PAGES; page += 1) {
+    const response = await fetchPage(page, SERVER_PAGE_SIZE);
+    const batch = Array.isArray(response?.data) ? (response.data as T[]) : [];
+    items.push(...batch);
+
+    const reportedTotalPages = Number(response?.pagination?.totalPages);
+    if (Number.isFinite(reportedTotalPages) && reportedTotalPages > 0) {
+      if (page >= reportedTotalPages) break;
+      continue;
+    }
+
+    // No usable pagination metadata: stop on the first short page.
+    if (batch.length < SERVER_PAGE_SIZE) break;
+  }
+
+  return items;
+}
+
 export async function fetchCrmStateFromServer(): Promise<Partial<CrmState>> {
   const result: Partial<CrmState> = {};
 
   try {
-    const custRes = await apiClient.getCustomers({ limit: 500 });
-    if (custRes?.data) {
-      result.customers = custRes.data.map(mapServerCustomer);
-    }
+    const customers = await fetchAllServerPages((page, limit) =>
+      apiClient.getCustomers({ page, limit })
+    );
+    result.customers = customers.map(mapServerCustomer);
   } catch (e) {
     console.error('Failed to load customers from server:', e);
-    throw new Error('Failed to load customers from server');
+    throw new Error(`Failed to load customers from server${errorDetail(e)}`);
   }
 
   try {
-    const dealsRes = await apiClient.getDeals({ limit: 500 });
-    if (dealsRes?.data) {
-      result.deals = dealsRes.data.map(mapServerDeal);
-    }
+    const deals = await fetchAllServerPages((page, limit) =>
+      apiClient.getDeals({ page, limit })
+    );
+    result.deals = deals.map(mapServerDeal);
   } catch (e) {
     console.error('Failed to load deals from server:', e);
-    throw new Error('Failed to load deals from server');
+    throw new Error(`Failed to load deals from server${errorDetail(e)}`);
   }
 
   try {
-    const tasksRes = await apiClient.getTasks({ limit: 500 });
-    if (tasksRes?.data) {
-      result.tasks = tasksRes.data.map(mapServerTask);
-    }
+    const tasks = await fetchAllServerPages((page, limit) =>
+      apiClient.getTasks({ page, limit })
+    );
+    result.tasks = tasks.map(mapServerTask);
   } catch (e) {
     console.error('Failed to load tasks from server:', e);
-    throw new Error('Failed to load tasks from server');
+    throw new Error(`Failed to load tasks from server${errorDetail(e)}`);
   }
 
   return result;
@@ -283,9 +338,128 @@ export async function createTaskOnServer(newTask: TaskRecord): Promise<TaskRecor
   return mapServerTask(res?.data);
 }
 
+// ============================================================================
+// TASK STATUS TOGGLE (DEF-010)
+// ============================================================================
+
+/** Server task ids are UUIDs (`Task.id @default(uuid())`, `z.string().uuid()`). */
+const SERVER_TASK_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function isServerTaskId(taskId: unknown): taskId is string {
+  return typeof taskId === 'string' && SERVER_TASK_ID_PATTERN.test(taskId);
+}
+
+/**
+ * Maps a failed `updateTask` call onto a message the user can act on. The raw
+ * server message is preserved, never hidden.
+ */
+export function describeTaskStatusError(error: unknown, taskId: string): string {
+  const status = Number((error as any)?.status);
+  const code = String((error as any)?.code || '');
+  const raw =
+    error instanceof Error && error.message
+      ? error.message
+      : typeof error === 'string' && error
+      ? error
+      : 'Unknown server error';
+
+  if (status === 404 || code === 'NOT_FOUND' || code === 'TASK_NOT_FOUND') {
+    return `task ${taskId} no longer exists on the server (it may have been deleted elsewhere). It was removed from this list.`;
+  }
+  if (status === 403 || code === 'FORBIDDEN') {
+    return `you do not have permission to change task ${taskId}. Server said: ${raw}`;
+  }
+  if (status === 400 || code === 'VALIDATION_ERROR') {
+    return `the server rejected the update for task ${taskId} as invalid: ${raw}`;
+  }
+  if (code === 'NETWORK_UNREACHABLE') {
+    return `the server could not be reached while updating task ${taskId}: ${raw}`;
+  }
+  return raw;
+}
+
+/** A deleted task disappears from the list instead of being resurrected by a rollback. */
+export function isDeletedTaskError(error: unknown): boolean {
+  const status = Number((error as any)?.status);
+  const code = String((error as any)?.code || '');
+  return status === 404 || code === 'NOT_FOUND' || code === 'TASK_NOT_FOUND';
+}
+
+/**
+ * De-duplicates rapid clicks per task id. `acquire` returns false while a
+ * request for the same task is still in flight, so a double click can never
+ * produce two racing updates with contradictory statuses.
+ */
+export interface InFlightGuard {
+  acquire(taskId: string): boolean;
+  release(taskId: string): void;
+  isBusy(taskId: string): boolean;
+  size(): number;
+}
+
+export function createInFlightGuard(): InFlightGuard {
+  const active = new Set<string>();
+  return {
+    acquire(taskId: string): boolean {
+      if (!taskId || active.has(taskId)) return false;
+      active.add(taskId);
+      return true;
+    },
+    release(taskId: string): void {
+      active.delete(taskId);
+    },
+    isBusy(taskId: string): boolean {
+      return active.has(taskId);
+    },
+    size(): number {
+      return active.size;
+    },
+  };
+}
+
+/** Optimistic list update. Null entries are skipped instead of dereferenced. */
+export function applyTaskStatus(
+  tasks: TaskRecord[],
+  taskId: string,
+  status: TaskRecord['status'],
+  completedAt?: string
+): TaskRecord[] {
+  return tasks.map((task) => {
+    if (!task || task.id !== taskId) return task;
+    return {
+      ...task,
+      status,
+      completedAt: status === 'COMPLETED' ? completedAt ?? task.completedAt : undefined,
+    };
+  });
+}
+
+/** Reconcile a task with the authoritative server record. */
+export function reconcileTaskRecord(tasks: TaskRecord[], updated: TaskRecord): TaskRecord[] {
+  if (!updated || !isServerTaskId(updated.id)) return tasks;
+  return tasks.map((task) => (task && task.id === updated.id ? { ...task, ...updated } : task));
+}
+
+/** Restore the pre-toggle snapshot after a rejected update. */
+export function restoreTaskRecord(tasks: TaskRecord[], previous: TaskRecord): TaskRecord[] {
+  if (!previous || !previous.id) return tasks;
+  return tasks.map((task) => (task && task.id === previous.id ? previous : task));
+}
+
+/** Drop a task the server reports as gone. */
+export function removeTaskRecord(tasks: TaskRecord[], taskId: string): TaskRecord[] {
+  return tasks.filter((task) => !!task && task.id !== taskId);
+}
+
 export async function toggleTaskOnServer(taskId: string, currentStatus: string): Promise<TaskRecord> {
-  if (!taskId) {
+  if (typeof taskId !== 'string' || taskId.trim().length === 0) {
     throw new Error('Task id is required');
+  }
+  if (!isServerTaskId(taskId)) {
+    throw new Error(
+      `Task id "${taskId}" is not a server task id. The task list is still showing local placeholder data; reload once the CRM server sync succeeds.`
+    );
   }
   // The server has no /tasks/:id/complete endpoint; a status change is a
   // normal update. This keeps a single code path for both directions.

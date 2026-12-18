@@ -123,7 +123,8 @@ import {
 } from '@/types';
 import { canViewModule } from '@/modules/auth/rbac';
 import { SignInView } from '@/components/auth/SignInView';
-import { apiClient, setUnauthorizedHandler } from '@/services/api/apiClient';
+import { apiClient, setUnauthorizedHandler, setApiBaseUrl } from '@/services/api/apiClient';
+import { useFullscreenShortcut } from '@/hooks/useFullscreenShortcut';
 import {
   AuthSession,
   activateSession,
@@ -194,6 +195,10 @@ type AuthPhase = 'restoring' | 'signed-out' | 'signed-in';
 type BackendPhase = 'starting' | 'ready' | 'failed';
 
 export default function App() {
+  // DEF-017: F11 toggles native fullscreen; Escape leaves it (never stealing
+  // Escape from inputs or open dialogs).
+  useFullscreenShortcut();
+
   // Navigation State — never a protected accounting module by default (DEF-005)
   const [currentPath, setCurrentPath] = useState('/crm/dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -312,11 +317,17 @@ export default function App() {
         });
 
         try {
-          const status = await invoke<{ phase?: string; ready?: boolean; error?: string | null }>(
-            'get_startup_status'
-          );
+          const status = await invoke<{
+            phase?: string;
+            ready?: boolean;
+            error?: string | null;
+            backend?: { public_api_url?: string };
+          }>('get_startup_status');
           if (!mounted) return;
           if (status?.ready) {
+            if (status.backend?.public_api_url) {
+              setApiBaseUrl(status.backend.public_api_url);
+            }
             setBackendPhase('ready');
           } else if (status?.phase === 'failed') {
             setBackendPhase('failed');
@@ -413,8 +424,31 @@ export default function App() {
     });
   };
 
-  const handleCreateRule = (newRule: AutomationRule) => {
+  const handleDeleteRule = (rule: AutomationRule) => {
+    // System-managed rules are owned by the automation backend and the API
+    // refuses their deletion (403 SYSTEM_RULE_CANNOT_DELETE); mirror that here.
+    if (rule.systemKey) return;
+
     setAutomationRules((prev) => {
+      const updated = prev.filter((r) => r.id !== rule.id);
+      saveAutomationRules(updated);
+
+      logAuditEntry({
+        userId: currentUser.userId,
+        userFullName: currentUser.fullName,
+        userRole: currentUser.role,
+        action: 'DELETE',
+        entityType: 'AutomationRule',
+        entityId: rule.id,
+        entityName: rule.name,
+        changes: { deleted: { name: rule.name, trigger: rule.trigger } },
+      });
+      setAuditLogs(loadAuditLogs());
+      return updated;
+    });
+  };
+
+  const handleCreateRule = (newRule: AutomationRule) => {    setAutomationRules((prev) => {
       const updated = [newRule, ...prev];
       saveAutomationRules(updated);
 
@@ -473,6 +507,23 @@ export default function App() {
   const createPayrollRunMutation = useCreatePayrollRun();
   const createPayslipsMutation = useCreatePayslips();
   const approvePayrollRunMutation = useApprovePayrollRun();
+
+  // DEF-014: Refetch ERP/HR hooks once the backend sidecar is ready and the user is authenticated.
+  useEffect(() => {
+    if (backendPhase !== 'ready' || authPhase !== 'signed-in') return;
+    void productsCatalog.refetch();
+    void warehouses.refetch();
+    void stockLevels.refetch();
+    void stockMovements.refetch();
+    void purchaseOrders.refetch();
+    void suppliers.refetch();
+    void grns.refetch();
+    void salesOrders.refetch();
+    void departments.refetch();
+    void employees.refetch();
+    void payrollRuns.refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [backendPhase, authPhase]);
 
   // Handlers for state updates
   const handleAddAccount = (newAcc: Account) => {
@@ -1622,6 +1673,7 @@ export default function App() {
           onToggleRule={handleToggleRule}
           onRunEngine={handleRunAutomations}
           onCreateRule={handleCreateRule}
+          onDeleteRule={handleDeleteRule}
           userRole={currentUser.role}
           userFullName={currentUser.fullName}
         />

@@ -199,6 +199,10 @@ import salesReturnsRoutes from './routes/salesReturns';
 import procurementRoutes from './routes/procurement';
 import attendanceRoutes from './routes/attendance';
 import leaveRoutes from './routes/leave';
+// IOU-STARTUP-003 DEF-016 — real automation backend.
+import automationRoutes from './routes/automations';
+import { startScheduler, stopScheduler } from './services/automation/scheduler';
+import { ensureSystemAutomationRules } from './services/automation/seed';
 
 apiRouter.use('/auth', authRoutes);
 apiRouter.use('/organizations', organizationRoutes);
@@ -246,8 +250,36 @@ apiRouter.use('/sales-returns', salesReturnsRoutes);
 apiRouter.use('/procurement', procurementRoutes);
 apiRouter.use('/attendance', attendanceRoutes);
 apiRouter.use('/leave', leaveRoutes);
+// IOU-STARTUP-003 DEF-016 — workflow automation rules, history, alerts.
+apiRouter.use('/automations', automationRoutes);
 
 app.use('/api', apiRouter);
+
+// ---------------------------------------------------------------------------
+// IOU-STARTUP-003 DEF-012 — authenticated, local-only graceful shutdown.
+// The Tauri shell generates a fresh token per launch and passes it as
+// INNOWIT_SHUTDOWN_TOKEN. Without a matching token this endpoint is invisible
+// (404) so it adds no attack surface to the product API.
+// ---------------------------------------------------------------------------
+const SHUTDOWN_TOKEN = process.env.INNOWIT_SHUTDOWN_TOKEN;
+
+app.post('/internal/shutdown', (req, res) => {
+  if (!SHUTDOWN_TOKEN) {
+    res.status(404).json({ error: 'Not found' });
+    return;
+  }
+
+  const provided = req.header('x-innowit-shutdown-token');
+  if (provided !== SHUTDOWN_TOKEN) {
+    res.status(403).json({ error: 'Forbidden' });
+    return;
+  }
+
+  res.status(202).json({ status: 'shutting_down' });
+  setImmediate(() => {
+    void shutdown('tauri-request');
+  });
+});
 
 // 404 handler
 app.use(notFoundHandler);
@@ -262,16 +294,39 @@ const httpServer = createServer(app);
 const realtimeGateway = initializeRealtimeGateway(httpServer);
 console.log('🔌 Socket.IO server initialized');
 
-// Graceful shutdown
-async function shutdown() {
-  console.log('Shutting down gracefully...');
-  realtimeGateway.getIO().close();
-  await prisma.$disconnect();
+// Graceful shutdown (IOU-STARTUP-003 DEF-012): stop accepting connections,
+// close the realtime gateway, release Prisma connections, then exit. A hard
+// timeout guarantees the process cannot hang the desktop shell on quit.
+let shuttingDown = false;
+async function shutdown(reason: string = 'signal') {
+  if (shuttingDown) {
+    return;
+  }
+  shuttingDown = true;
+  console.log(`[Shutdown] Graceful shutdown started (${reason})...`);
+
+  const forceExit = setTimeout(() => {
+    console.error('[Shutdown] Forcing exit after 8s timeout');
+    process.exit(1);
+  }, 8000);
+  forceExit.unref();
+
+  try {
+    await stopScheduler(httpServer);
+    await new Promise<void>((resolve) => httpServer.close(() => resolve()));
+    realtimeGateway.getIO().close();
+    await prisma.$disconnect();
+  } catch (err) {
+    console.error('[Shutdown] Error while closing resources:', err);
+  }
+
+  clearTimeout(forceExit);
+  console.log('[Shutdown] Complete');
   process.exit(0);
 }
 
-process.on('SIGTERM', shutdown);
-process.on('SIGINT', shutdown);
+process.on('SIGTERM', () => void shutdown('SIGTERM'));
+process.on('SIGINT', () => void shutdown('SIGINT'));
 
 // Start server after ensuring empty local databases are seeded
 async function startServer() {
@@ -286,6 +341,21 @@ async function startServer() {
     console.log(`   Health: http://${HOST}:${PORT}/health`);
     console.log(`   Ready:  http://${HOST}:${PORT}/ready`);
     console.log(`   Environment: ${process.env.NODE_ENV}`);
+
+    // IOU-STARTUP-003 DEF-016: seed protected system rules, then start the
+    // in-process automation scheduler. A refusal (e.g. protected database)
+    // must never take the product API down, so both are guarded.
+    void ensureSystemAutomationRules()
+      .catch((err) => {
+        console.error('[Automation] System rule seed failed (continuing startup):', err);
+      })
+      .finally(() => {
+        try {
+          startScheduler(httpServer);
+        } catch (err) {
+          console.error('[Automation] Scheduler refused to start:', err);
+        }
+      });
   });
 }
 

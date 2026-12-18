@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import * as erpApi from './api';
+import { getAccessToken } from '@/utils/auth';
 
 export type { ApiState } from './api';
 
@@ -47,6 +48,10 @@ export function useErpList<T>(
   }, [fetcher, initialParams]);
 
   useEffect(() => {
+    if (!getAccessToken()) {
+      setState((prev) => ({ ...prev, loading: false }));
+      return;
+    }
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

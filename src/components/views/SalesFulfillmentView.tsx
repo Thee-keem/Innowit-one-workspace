@@ -20,7 +20,7 @@ import { Badge } from '@/components/ui/Badge';
 import { formatKES } from '@/lib/utils';
 import { hasPermission } from '@/modules/auth/rbac';
 import { UserRole } from '@/types';
-import { apiClient, ApiError } from '@/services/api/apiClient';
+import { apiClient, ApiError, getApiBaseUrl } from '@/services/api/apiClient';
 import { getAccessToken } from '@/utils/auth';
 
 // ============================================================
@@ -277,9 +277,6 @@ function computeLineFulfillment(item: SalesOrderItem, order: SalesOrder) {
 
 // ============================================================
 // API Helper — uses fetch directly since apiClient.request is private
-// ============================================================
-
-import { getApiBaseUrl } from '@/services/api/apiClient';
 
 async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = getAccessToken();

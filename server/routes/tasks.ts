@@ -1,5 +1,6 @@
 import { Router, Response } from 'express';
 import { z } from 'zod';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma';
 import { authenticateToken, AuthenticatedRequest, authorize, UserRole } from '../middleware/auth';
 import { validateBody, validateParams, validateQuery } from '../middleware/validation';
@@ -13,6 +14,10 @@ const createTaskSchema = z.object({
   priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']).default('MEDIUM'),
   status: z.enum(['PENDING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']).default('PENDING'),
   dueDate: z.string().datetime().optional().nullable(),
+  // DEF-010: the CRM client (`apiClient.createTask`) sends `dueAt`. Accepting the
+  // alias here keeps the wire contract working instead of silently dropping the
+  // due date through zod's unknown-key stripping.
+  dueAt: z.string().datetime().optional().nullable(),
   assignedToId: z.string().uuid('Invalid assignee ID'),
   customerId: z.string().uuid().optional().nullable(),
   dealId: z.string().uuid().optional().nullable(),
@@ -43,15 +48,62 @@ const listQuerySchema = z.object({
   dueAfter: z.string().datetime().optional(),
 });
 
+const managerRoles: UserRole[] = ['SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'SALES_MANAGER', 'HR_MANAGER', 'PROJECT_MANAGER'];
+
+const taskInclude = {
+  assignedTo: { select: { id: true, fullName: true, email: true } },
+  customer: { select: { id: true, name: true, customerCode: true } },
+  deal: { select: { id: true, title: true, stage: true } },
+} as const;
+
+/**
+ * DEF-010: the tenant key for a task is `Task.organizationId` (denormalized,
+ * required, indexed). The previous implementation derived it from
+ * `task.customer?.organizationId || task.deal?.customer.organizationId`, which
+ *   - returned `undefined` for tasks with no customer and no deal (=> 403 on a
+ *     task the caller legitimately owns), and
+ *   - threw a null-property TypeError when a deal existed but its customer
+ *     relation did not resolve.
+ * The customer/deal relations are now only a fallback, and every hop is
+ * null-safe.
+ */
+function resolveTaskOrganizationId(task: {
+  organizationId?: string | null;
+  customer?: { organizationId?: string | null } | null;
+  deal?: { customer?: { organizationId?: string | null } | null } | null;
+}): string | null {
+  const fromCustomer = task.customer ? task.customer.organizationId ?? null : null;
+  const fromDeal = task.deal && task.deal.customer ? task.deal.customer.organizationId ?? null : null;
+  return task.organizationId ?? fromCustomer ?? fromDeal ?? null;
+}
+
+/**
+ * DEF-010: normalize the `dueAt` alias onto `dueDate` and drop keys that are not
+ * columns, so `prisma.task.create/update` never receives an unknown argument.
+ */
+function normalizeTaskTimestamps(data: Record<string, any>): Record<string, any> {
+  const normalized: Record<string, any> = { ...data };
+  if (normalized.dueDate === undefined && normalized.dueAt !== undefined) {
+    normalized.dueDate = normalized.dueAt;
+  }
+  delete normalized.dueAt;
+  if (typeof normalized.dueDate === 'string') {
+    normalized.dueDate = new Date(normalized.dueDate);
+  }
+  return normalized;
+}
+
 // GET /api/tasks
 router.get('/', authenticateToken, validateQuery(listQuerySchema), asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
   const { page, limit, search, status, priority, assignedToId, customerId, dealId, projectId, salesOrderId, overdue, dueBefore, dueAfter } = req.query as any;
   const skip = (page - 1) * limit;
 
-  const where: any = {};
+  // Tenant scope by the denormalized `organizationId` column. The previous
+  // relation-only OR filter hid every task that had neither a customer nor a
+  // deal, and it also overwrote the `search` OR clause below.
+  const where: any = { organizationId: req.user!.organizationId };
 
   // Non-managers can only see their own tasks
-  const managerRoles: UserRole[] = ['SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'SALES_MANAGER', 'HR_MANAGER', 'PROJECT_MANAGER'];
   if (!managerRoles.includes(req.user!.role)) {
     where.assignedToId = req.user!.userId;
   } else if (assignedToId) {
@@ -67,14 +119,14 @@ router.get('/', authenticateToken, validateQuery(listQuerySchema), asyncHandler(
 
   if (overdue) {
     where.dueDate = { lt: new Date() };
-    where.status = { not: 'COMPLETED' };
+    where.status = { notIn: ['COMPLETED', 'CANCELLED'] };
   }
 
   if (dueBefore) {
-    where.dueDate = { ...where.dueDate, lte: new Date(dueBefore) };
+    where.dueDate = { ...(where.dueDate || {}), lte: new Date(dueBefore) };
   }
   if (dueAfter) {
-    where.dueDate = { ...where.dueDate, gte: new Date(dueAfter) };
+    where.dueDate = { ...(where.dueDate || {}), gte: new Date(dueAfter) };
   }
 
   if (search) {
@@ -84,28 +136,13 @@ router.get('/', authenticateToken, validateQuery(listQuerySchema), asyncHandler(
     ];
   }
 
-  // Ensure customer/deal belongs to organization
-  if (customerId || dealId || projectId || salesOrderId) {
-    // Filtered by specific entity - already scoped
-  } else {
-    // For general task list, filter by organization through customer or deal
-    where.OR = [
-      { customer: { organizationId: req.user!.organizationId } },
-      { deal: { customer: { organizationId: req.user!.organizationId } } },
-    ];
-  }
-
   const [tasks, total] = await Promise.all([
     prisma.task.findMany({
       where,
       skip,
       take: limit,
       orderBy: [{ priority: 'desc' }, { dueDate: 'asc' }, { createdAt: 'desc' }],
-      include: {
-        assignedTo: { select: { id: true, fullName: true, email: true } },
-        customer: { select: { id: true, name: true, customerCode: true } },
-        deal: { select: { id: true, title: true, stage: true } },
-      },
+      include: taskInclude,
     }),
     prisma.task.count({ where }),
   ]);
@@ -135,16 +172,14 @@ router.get('/:id', authenticateToken, validateParams(taskParamsSchema), asyncHan
   });
 
   if (!task) {
-    throw new AppError(404, 'NOT_FOUND', 'Task not found');
+    throw new AppError(404, 'TASK_NOT_FOUND', 'Task not found');
   }
 
-  // Check organization access through customer or deal
-  const orgId = task.customer?.organizationId || task.deal?.customer.organizationId;
-  if (orgId !== req.user!.organizationId) {
+  const orgId = resolveTaskOrganizationId(task as any);
+  if (!orgId || orgId !== req.user!.organizationId) {
     throw new AppError(403, 'FORBIDDEN', 'Access denied');
   }
 
-  const managerRoles: UserRole[] = ['SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'SALES_MANAGER', 'HR_MANAGER', 'PROJECT_MANAGER'];
   if (!managerRoles.includes(req.user!.role) && task.assignedToId !== req.user!.userId) {
     throw new AppError(403, 'FORBIDDEN', 'Access denied');
   }
@@ -183,21 +218,23 @@ router.post('/', authenticateToken, validateBody(createTaskSchema), asyncHandler
       include: { customer: true },
     });
 
-    if (!deal || deal.customer.organizationId !== req.user!.organizationId) {
+    if (!deal || !deal.customer || deal.customer.organizationId !== req.user!.organizationId) {
       throw new AppError(404, 'NOT_FOUND', 'Deal not found');
     }
   }
 
+  const normalized = normalizeTaskTimestamps(data);
+
   const task = await prisma.task.create({
     data: {
-      ...data,
-      dueDate: data.dueDate ? new Date(data.dueDate) : null,
-    },
-    include: {
-      assignedTo: { select: { id: true, fullName: true, email: true } },
-      customer: { select: { id: true, name: true, customerCode: true } },
-      deal: { select: { id: true, title: true, stage: true } },
-    },
+      ...normalized,
+      // DEF-010: `Task.organizationId` is required with no default. The route
+      // previously spread only the request body, so every POST /tasks failed
+      // with a Prisma validation error and no task could ever be created.
+      organizationId: req.user!.organizationId,
+      dueDate: normalized.dueDate ?? null,
+    } as Prisma.TaskUncheckedCreateInput,
+    include: taskInclude,
   });
 
   res.status(201).json({ data: task });
@@ -211,21 +248,20 @@ router.put('/:id', authenticateToken, validateParams(taskParamsSchema), validate
   const task = await prisma.task.findUnique({
     where: { id },
     include: {
-      customer: true,
-      deal: { include: { customer: true } },
+      customer: { select: { organizationId: true } },
+      deal: { select: { customer: { select: { organizationId: true } } } },
     },
   });
 
   if (!task) {
-    throw new AppError(404, 'NOT_FOUND', 'Task not found');
+    throw new AppError(404, 'TASK_NOT_FOUND', 'Task not found (it may have been deleted)');
   }
 
-  const orgId = task.customer?.organizationId || task.deal?.customer.organizationId;
-  if (orgId !== req.user!.organizationId) {
+  const orgId = resolveTaskOrganizationId(task as any);
+  if (!orgId || orgId !== req.user!.organizationId) {
     throw new AppError(403, 'FORBIDDEN', 'Access denied');
   }
 
-  const managerRoles: UserRole[] = ['SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'SALES_MANAGER', 'HR_MANAGER', 'PROJECT_MANAGER'];
   if (!managerRoles.includes(req.user!.role) && task.assignedToId !== req.user!.userId) {
     throw new AppError(403, 'FORBIDDEN', 'Access denied');
   }
@@ -241,22 +277,30 @@ router.put('/:id', authenticateToken, validateParams(taskParamsSchema), validate
     }
   }
 
-  const updateData: any = { ...data };
-  if (data.dueDate) {
-    updateData.dueDate = new Date(data.dueDate);
-  } else if (data.dueDate === null) {
-    updateData.dueDate = null;
+  const updateData = normalizeTaskTimestamps(data);
+
+  // Keep `completedAt` consistent with `status` so the mapped task record is
+  // truthful after a toggle in either direction. Re-completing an already
+  // completed task preserves the original completion timestamp (idempotent).
+  if (updateData.status) {
+    updateData.completedAt =
+      updateData.status === 'COMPLETED' ? task.completedAt ?? new Date() : null;
   }
 
-  const updatedTask = await prisma.task.update({
-    where: { id },
-    data: updateData,
-    include: {
-      assignedTo: { select: { id: true, fullName: true, email: true } },
-      customer: { select: { id: true, name: true, customerCode: true } },
-      deal: { select: { id: true, title: true, stage: true } },
-    },
-  });
+  let updatedTask;
+  try {
+    updatedTask = await prisma.task.update({
+      where: { id },
+      data: updateData,
+      include: taskInclude,
+    });
+  } catch (error) {
+    // The task can disappear between the read above and the write.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      throw new AppError(404, 'TASK_NOT_FOUND', 'Task not found (it may have been deleted)');
+    }
+    throw error;
+  }
 
   res.json({ data: updatedTask });
 }));
@@ -268,23 +312,30 @@ router.delete('/:id', authenticateToken, authorize('SUPER_ADMIN', 'ADMIN', 'SALE
   const task = await prisma.task.findUnique({
     where: { id },
     include: {
-      customer: true,
-      deal: { include: { customer: true } },
+      customer: { select: { organizationId: true } },
+      deal: { select: { customer: { select: { organizationId: true } } } },
     },
   });
 
   if (!task) {
-    throw new AppError(404, 'NOT_FOUND', 'Task not found');
+    throw new AppError(404, 'TASK_NOT_FOUND', 'Task not found');
   }
 
-  const orgId = task.customer?.organizationId || task.deal?.customer.organizationId;
-  if (orgId !== req.user!.organizationId) {
+  const orgId = resolveTaskOrganizationId(task as any);
+  if (!orgId || orgId !== req.user!.organizationId) {
     throw new AppError(403, 'FORBIDDEN', 'Access denied');
   }
 
-  await prisma.task.delete({
-    where: { id },
-  });
+  try {
+    await prisma.task.delete({
+      where: { id },
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      throw new AppError(404, 'TASK_NOT_FOUND', 'Task not found');
+    }
+    throw error;
+  }
 
   res.json({ message: 'Task deleted successfully' });
 }));
