@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   MessageSquare,
   Users,
@@ -15,7 +15,7 @@ import {
   ShieldCheck,
   BarChart3,
   ChevronLeft,
-  ChevronRight,
+  ChevronDown,
   Layers,
   Lock,
   Shield,
@@ -166,6 +166,13 @@ interface SidebarProps {
   onCloseMobile?: () => void;
 }
 
+interface FloatingTooltip {
+  label: string;
+  sublabel?: string;
+  top: number;
+  left: number;
+}
+
 function toSectionLabel(title: string): string {
   if (title === 'OVERVIEW') return 'Overview';
   if (title === 'STARTER RETAIL') return 'Shop Essentials';
@@ -197,8 +204,27 @@ export function Sidebar({
       ? GROWTH_NAV_SECTIONS
       : ENTERPRISE_NAV_SECTIONS;
 
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+  const [tooltip, setTooltip] = useState<FloatingTooltip | null>(null);
+
   const isTierNativePath = (href: string) =>
     href.startsWith('/starter/') || href.startsWith('/growth/');
+
+  // Ensure the section containing the current route is always visible when navigating
+  useEffect(() => {
+    const owner = activeSections.find((sec) => sec.items.some((item) => item.href === currentPath));
+    if (owner && collapsedSections[owner.title]) {
+      setCollapsedSections((prev) => ({ ...prev, [owner.title]: false }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPath, productTier]);
+
+  // Clear tooltip whenever sidebar expands or scrolls
+  useEffect(() => {
+    if (!collapsed) setTooltip(null);
+  }, [collapsed]);
+
+  // Escape key closes mobile drawer
   useEffect(() => {
     if (!mobileOpen || !onCloseMobile) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -208,64 +234,115 @@ export function Sidebar({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileOpen, onCloseMobile]);
 
+  const toggleSection = (title: string) => {
+    setCollapsedSections((prev) => ({ ...prev, [title]: !prev[title] }));
+  };
+
   const handleNavClick = (href: string) => {
+    setTooltip(null);
     onNavigate(href);
     if (onCloseMobile) onCloseMobile();
   };
 
+  const showRailTooltip = useCallback(
+    (el: HTMLElement, label: string, sublabel?: string) => {
+      if (!collapsed || mobileOpen) return;
+      const rect = el.getBoundingClientRect();
+      setTooltip({
+        label,
+        sublabel,
+        top: rect.top + rect.height / 2,
+        left: rect.right + 10,
+      });
+    },
+    [collapsed, mobileOpen]
+  );
+
+  const hideRailTooltip = useCallback(() => {
+    setTooltip(null);
+  }, []);
+
   return (
     <>
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-[#0F172A]/50 backdrop-blur-[2px] lg:hidden"
-          onClick={onCloseMobile}
-          aria-hidden="true"
-        />
-      )}
+      {/* Coordinated Mobile Backdrop Fade */}
+      <div
+        className={`fixed inset-0 z-30 bg-[#0F172A]/55 backdrop-blur-[2px] lg:hidden transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={onCloseMobile}
+        aria-hidden="true"
+      />
 
       <aside
         aria-label="Primary navigation"
-        className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-[#1F2A3F] bg-[#111827] transition-transform duration-200 select-none shrink-0 text-slate-200 w-[272px] max-w-[85vw] lg:static lg:z-20 lg:translate-x-0 lg:transition-all ${
-          mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-[#1F2A3F] bg-[#111827] select-none shrink-0 text-slate-200 w-[272px] max-w-[85vw] transition-[transform,width,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] lg:static lg:z-20 lg:translate-x-0 will-change-[width,transform] ${
+          mobileOpen
+            ? 'translate-x-0 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.5)] pointer-events-auto'
+            : '-translate-x-full shadow-none lg:pointer-events-auto pointer-events-none'
         } ${collapsed ? 'lg:w-[72px]' : 'lg:w-[258px]'}`}
       >
         {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between px-4 border-b border-white/[0.07] shrink-0">
-          <div className={`flex items-center gap-3 min-w-0 ${collapsed ? 'lg:hidden' : ''}`}>
-            <div className="h-8 w-8 rounded-lg bg-[#E03616] flex items-center justify-center font-bold text-white text-xs shadow-[0_4px_12px_rgba(224,54,22,0.35)] shrink-0">
+        <div
+          className={`flex h-16 items-center border-b border-white/[0.07] shrink-0 transition-[padding] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            collapsed ? 'px-4 lg:px-0 lg:justify-center' : 'px-4 justify-between'
+          }`}
+        >
+          <div className={`flex items-center min-w-0 ${collapsed ? 'lg:justify-center' : 'gap-3'}`}>
+            <button
+              type="button"
+              onClick={collapsed ? onToggleCollapse : undefined}
+              aria-label={collapsed ? 'Expand sidebar navigation' : undefined}
+              onMouseEnter={(e) =>
+                collapsed && showRailTooltip(e.currentTarget, 'Innowit One', 'Click to expand sidebar')
+              }
+              onMouseLeave={hideRailTooltip}
+              onFocus={(e) =>
+                collapsed && showRailTooltip(e.currentTarget, 'Innowit One', 'Click to expand sidebar')
+              }
+              onBlur={hideRailTooltip}
+              className={`h-8 w-8 rounded-lg bg-[#E03616] flex items-center justify-center font-bold text-white text-xs shadow-[0_4px_14px_rgba(224,54,22,0.36),inset_0_1px_0_rgba(255,255,255,0.2)] shrink-0 transition-transform duration-150 ${
+                collapsed ? 'lg:cursor-pointer lg:hover:scale-[1.06] lg:active:scale-[0.96]' : 'cursor-default'
+              }`}
+            >
               IN
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="font-bold tracking-[-0.02em] text-white text-[14.5px] leading-none truncate">
+            </button>
+
+            <div
+              className={`flex flex-col min-w-0 overflow-hidden transition-[opacity,transform,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                collapsed
+                  ? 'lg:opacity-0 lg:-translate-x-2 lg:max-w-0 lg:pointer-events-none'
+                  : 'opacity-100 translate-x-0 max-w-[160px]'
+              }`}
+            >
+              <span className="font-bold tracking-[-0.02em] text-white text-[14.5px] leading-none whitespace-nowrap">
                 Innowit <span className="text-[#F15A3B]">One</span>
               </span>
-              <span className="text-[11px] text-slate-400 mt-1 truncate">
+              <span className="text-[11px] text-slate-400 mt-1 whitespace-nowrap">
                 {PRODUCT_TIERS[productTier].badgeText}
               </span>
             </div>
           </div>
 
-          {collapsed && (
-            <div className="hidden lg:flex h-8 w-8 mx-auto rounded-lg bg-[#E03616] items-center justify-center font-bold text-white text-xs shadow-[0_4px_12px_rgba(224,54,22,0.35)] shrink-0">
-              IN
-            </div>
-          )}
-
+          {/* Desktop Collapse Button (visible when expanded) */}
           <button
             type="button"
             onClick={onToggleCollapse}
-            className="hidden lg:flex items-center justify-center rounded-lg h-7 w-7 text-slate-400 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer shrink-0"
-            title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className={`hidden lg:flex items-center justify-center rounded-lg h-7 w-7 text-slate-400 hover:bg-white/[0.09] hover:text-white active:scale-[0.92] transition-[background-color,color,transform,opacity] duration-150 cursor-pointer shrink-0 ${
+              collapsed ? 'lg:hidden' : ''
+            }`}
+            title="Collapse sidebar"
+            aria-label="Collapse sidebar"
+            aria-expanded={!collapsed}
           >
-            {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+            <ChevronLeft size={15} />
           </button>
 
+          {/* Mobile Drawer Close Button */}
           {onCloseMobile && (
             <button
               type="button"
               onClick={onCloseMobile}
-              className="flex lg:hidden items-center justify-center rounded-lg p-1.5 min-h-[36px] min-w-[36px] text-slate-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer"
+              className="flex lg:hidden items-center justify-center rounded-lg p-1.5 min-h-[36px] min-w-[36px] text-slate-300 hover:bg-white/[0.09] hover:text-white active:scale-[0.92] transition-[background-color,color,transform] duration-150 cursor-pointer ml-auto"
               aria-label="Close navigation menu"
             >
               <X size={18} />
@@ -274,81 +351,208 @@ export function Sidebar({
         </div>
 
         {/* Navigation Groups */}
-        <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6 no-scrollbar">
-          {activeSections.map((section) => (
-            <div key={section.title} className="space-y-1">
-              <h3
-                className={`px-2.5 pb-1 text-[11px] font-medium tracking-[0.01em] text-slate-500 ${
-                  collapsed ? 'lg:hidden' : ''
-                }`}
-              >
-                {toSectionLabel(section.title)}
-              </h3>
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                const isActive = currentPath === item.href;
-                const isAllowed =
-                  isTierNativePath(item.href) || canViewModule(userRole, item.module);
-
-                return (
-                  <button
-                    key={item.href}
-                    type="button"
-                    onClick={() => handleNavClick(item.href)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`flex h-10 lg:h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] transition-all duration-150 text-left group cursor-pointer ${
-                      isActive
-                        ? 'bg-white/[0.11] text-white font-semibold shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
-                        : isAllowed
-                        ? 'text-slate-300/90 font-medium hover:bg-white/[0.06] hover:text-white'
-                        : 'text-slate-500 font-medium hover:bg-white/[0.04] hover:text-slate-400 opacity-65'
-                    }`}
-                    title={
-                      collapsed
-                        ? `${item.label}${!isAllowed ? ' (Locked for ' + userRole + ')' : ''}`
-                        : !isAllowed
-                        ? `Access restricted for role: ${userRole}`
-                        : undefined
-                    }
-                  >
-                    <div className="flex items-center min-w-0">
-                      <Icon
-                        size={16}
-                        className={`shrink-0 ${
-                          collapsed ? 'mr-3 lg:mx-auto lg:mr-0' : 'mr-2.5'
-                        } ${isActive ? 'text-[#F15A3B]' : 'text-slate-400 group-hover:text-slate-200'}`}
-                      />
-                      <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>
-                        {item.label}
-                      </span>
-                    </div>
-
-                    {!isAllowed && (
-                      <Lock
-                        size={12}
-                        className={`text-slate-500 ml-1 shrink-0 ${collapsed ? 'lg:hidden' : ''}`}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </nav>
-
-        {/* Organization Footer */}
-        <div
-          className={`border-t border-white/[0.07] px-4 py-3.5 text-[11px] text-slate-400 shrink-0 ${
-            collapsed ? 'lg:hidden' : ''
+        <nav
+          onScroll={hideRailTooltip}
+          className={`flex-1 overflow-y-auto overflow-x-hidden py-4 no-scrollbar transition-[padding] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            collapsed ? 'px-3 lg:px-2 space-y-3' : 'px-3 space-y-5'
           }`}
         >
-          <div className="font-medium text-slate-200 truncate">Innowit Technologies Ltd</div>
-          <div className="font-mono text-[10.5px] text-slate-400 flex items-center justify-between mt-1">
-            <span>PIN: P051234567Z</span>
-            <span className="text-slate-300">KE · KES</span>
+          {activeSections.map((section, sectionIdx) => {
+            const isSectionCollapsed = Boolean(collapsedSections[section.title]);
+            const canCollapseSection = activeSections.length > 1;
+            const showAccordionOpen = collapsed || !isSectionCollapsed;
+
+            return (
+              <div key={section.title} className="space-y-1">
+                {/* Divider between sections when collapsed */}
+                {collapsed && sectionIdx > 0 && (
+                  <div
+                    aria-hidden="true"
+                    className="hidden lg:block mx-2.5 mb-2 border-t border-white/[0.08]"
+                  />
+                )}
+
+                {/* Collapsible Section Header */}
+                {canCollapseSection ? (
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(section.title)}
+                    aria-expanded={!isSectionCollapsed}
+                    className={`flex w-full items-center justify-between rounded-md px-2.5 py-1 text-[11px] font-medium tracking-[0.015em] text-slate-400/85 hover:text-slate-200 hover:bg-white/[0.04] transition-[color,background-color,opacity,max-height] duration-150 cursor-pointer group ${
+                      collapsed ? 'lg:hidden' : ''
+                    }`}
+                  >
+                    <span className="truncate">{toSectionLabel(section.title)}</span>
+                    <ChevronDown
+                      size={13}
+                      className={`shrink-0 text-slate-500 group-hover:text-slate-300 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isSectionCollapsed ? '-rotate-90' : 'rotate-0'
+                      }`}
+                    />
+                  </button>
+                ) : (
+                  <h3
+                    className={`px-2.5 pb-1 text-[11px] font-medium tracking-[0.015em] text-slate-400/85 ${
+                      collapsed ? 'lg:hidden' : ''
+                    }`}
+                  >
+                    {toSectionLabel(section.title)}
+                  </h3>
+                )}
+
+                {/* Section Items Accordion */}
+                <div className="accordion-panel" data-open={showAccordionOpen ? 'true' : 'false'}>
+                  <div className="accordion-panel-inner space-y-0.5 pt-0.5">
+                    {section.items.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = currentPath === item.href;
+                      const isAllowed =
+                        isTierNativePath(item.href) || canViewModule(userRole, item.module);
+
+                      return (
+                        <button
+                          key={item.href}
+                          type="button"
+                          onClick={() => handleNavClick(item.href)}
+                          aria-current={isActive ? 'page' : undefined}
+                          aria-label={
+                            collapsed
+                              ? `${item.label}${!isAllowed ? ` (Locked for ${userRole})` : ''}`
+                              : undefined
+                          }
+                          onMouseEnter={(e) =>
+                            showRailTooltip(
+                              e.currentTarget,
+                              item.label,
+                              !isAllowed ? `Restricted for ${userRole}` : undefined
+                            )
+                          }
+                          onMouseLeave={hideRailTooltip}
+                          onFocus={(e) =>
+                            showRailTooltip(
+                              e.currentTarget,
+                              item.label,
+                              !isAllowed ? `Restricted for ${userRole}` : undefined
+                            )
+                          }
+                          onBlur={hideRailTooltip}
+                          className={`relative flex h-10 lg:h-9 w-full items-center rounded-lg text-[13px] transition-[background-color,color,box-shadow,transform,padding] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.985] text-left group cursor-pointer ${
+                            collapsed ? 'px-2.5 justify-between lg:px-0 lg:justify-center' : 'px-2.5 justify-between'
+                          } ${
+                            isActive
+                              ? 'bg-white/[0.11] text-white font-semibold shadow-[inset_0_0_0_1px_rgba(255,255,255,0.09)]'
+                              : isAllowed
+                              ? 'text-slate-300/90 font-medium hover:bg-white/[0.06] hover:text-white'
+                              : 'text-slate-500 font-medium hover:bg-white/[0.04] hover:text-slate-400 opacity-65'
+                          }`}
+                        >
+                          {/* Subtle active accent marker */}
+                          <span
+                            aria-hidden="true"
+                            className={`absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[3px] rounded-r-full bg-[#E03616] transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              isActive ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50'
+                            }`}
+                          />
+
+                          <div
+                            className={`flex items-center min-w-0 ${
+                              collapsed ? 'lg:justify-center' : ''
+                            }`}
+                          >
+                            <Icon
+                              size={16}
+                              className={`shrink-0 transition-[color,transform] duration-150 ${
+                                collapsed ? 'mr-2.5 lg:mr-0' : 'mr-2.5'
+                              } ${
+                                isActive
+                                  ? 'text-[#F15A3B]'
+                                  : 'text-slate-400 group-hover:text-slate-200 group-hover:scale-[1.06]'
+                              }`}
+                            />
+                            <span
+                              className={`truncate transition-[opacity,transform,max-width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                                collapsed
+                                  ? 'lg:opacity-0 lg:-translate-x-1 lg:max-w-0 lg:overflow-hidden lg:pointer-events-none'
+                                  : 'opacity-100 translate-x-0 max-w-[180px]'
+                              }`}
+                            >
+                              {item.label}
+                            </span>
+                          </div>
+
+                          {!isAllowed && (
+                            <Lock
+                              size={12}
+                              className={`text-slate-500 ml-1 shrink-0 transition-opacity duration-150 ${
+                                collapsed ? 'lg:hidden' : ''
+                              }`}
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </nav>
+
+        {/* Bottom Toggle Rail Strip on Desktop Collapsed State + Organization Footer */}
+        <div className="border-t border-white/[0.07] shrink-0">
+          {collapsed && (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              onMouseEnter={(e) => showRailTooltip(e.currentTarget, 'Expand sidebar')}
+              onMouseLeave={hideRailTooltip}
+              onFocus={(e) => showRailTooltip(e.currentTarget, 'Expand sidebar')}
+              onBlur={hideRailTooltip}
+              aria-label="Expand sidebar"
+              aria-expanded={false}
+              className="hidden lg:flex w-full h-11 items-center justify-center text-slate-400 hover:bg-white/[0.06] hover:text-white transition-colors duration-150 cursor-pointer"
+            >
+              <ChevronLeft size={16} className="rotate-180 transition-transform duration-200" />
+            </button>
+          )}
+
+          <div
+            className={`px-4 py-3.5 text-[11px] text-slate-400 overflow-hidden transition-[opacity,max-height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              collapsed ? 'lg:hidden' : 'opacity-100'
+            }`}
+          >
+            <div className="font-medium text-slate-200 truncate">Innowit Technologies Ltd</div>
+            <div className="font-mono text-[10.5px] text-slate-400 flex items-center justify-between mt-1">
+              <span>PIN: P051234567Z</span>
+              <span className="text-slate-300">KE · KES</span>
+            </div>
           </div>
         </div>
       </aside>
+
+      {/* Refined Floating Tooltip for Collapsed Desktop Rail (escapes overflow clipping) */}
+      {collapsed && !mobileOpen && tooltip && (
+        <div
+          role="tooltip"
+          style={{ top: tooltip.top, left: tooltip.left }}
+          className="hidden lg:flex fixed z-50 -translate-y-1/2 items-center pointer-events-none animate-tooltip-in"
+        >
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 rotate-45 bg-[#141D2E] border-l border-b border-[#2D3C57] -mr-1 shrink-0"
+          />
+          <div className="rounded-lg border border-[#2D3C57] bg-[#141D2E] px-2.5 py-1.5 shadow-[0_12px_28px_-8px_rgba(15,23,42,0.55)]">
+            <div className="text-[12px] font-medium text-white whitespace-nowrap leading-tight">
+              {tooltip.label}
+            </div>
+            {tooltip.sublabel && (
+              <div className="text-[10.5px] text-slate-400 whitespace-nowrap mt-0.5 leading-tight">
+                {tooltip.sublabel}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }

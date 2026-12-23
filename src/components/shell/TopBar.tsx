@@ -111,41 +111,58 @@ export function TopBar({
             <button
               type="button"
               onClick={() => setBranchDropdownOpen((v) => !v)}
+              aria-haspopup="menu"
               aria-expanded={branchDropdownOpen}
               aria-label={`Active branch: ${activeBranch.name}. Click to switch branch`}
-              className="flex items-center gap-2 rounded-xl px-2.5 sm:px-3 h-9 text-[12.5px] text-[#334155] bg-[#F8FAFC] hover:bg-[#EDF2F7] transition-colors cursor-pointer border border-[#E6ECF2] max-w-full min-w-0"
+              className={`flex items-center gap-2 rounded-xl px-2.5 sm:px-3 h-9 text-[12.5px] text-[#334155] border transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer max-w-full min-w-0 ${
+                branchDropdownOpen
+                  ? 'bg-white border-[#BAC9D9] shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08)]'
+                  : 'bg-[#F8FAFC] border-[#E6ECF2] hover:bg-white hover:border-[#CAD6E2]'
+              }`}
             >
               <Building2 size={14} className="text-[#E03616] shrink-0" />
-              <span className="font-semibold text-[#0F172A] truncate max-w-[100px] sm:max-w-[180px] md:max-w-[220px]">
+              <span className="font-semibold text-[#0F172A] truncate max-w-[96px] sm:max-w-[180px] md:max-w-[220px]">
                 {activeBranch.name}
               </span>
-              <ChevronDown size={13} className="text-[#8393A7] shrink-0" />
+              <ChevronDown
+                size={13}
+                className={`text-[#8393A7] shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  branchDropdownOpen ? 'rotate-180 text-[#0F172A]' : 'rotate-0'
+                }`}
+              />
             </button>
 
             {branchDropdownOpen && (
-              <div className="absolute left-0 mt-2 w-[min(17rem,calc(100vw-1rem))] rounded-xl border border-[#D8E2EC] bg-white py-1.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] z-30">
+              <div
+                role="menu"
+                className="absolute left-0 mt-2 w-[min(17.5rem,calc(100vw-1rem))] rounded-xl border border-[#D8E2EC] bg-white py-1.5 shadow-[0_20px_44px_-12px_rgba(15,23,42,0.2)] z-30 animate-surface-in-left"
+              >
                 <div className="px-3.5 py-2 text-[11px] font-medium text-[#64748B] border-b border-[#F1F5F9]">
                   Select active branch
                 </div>
-                {branches.map((b) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    onClick={() => {
-                      onSelectBranch(b);
-                      setBranchDropdownOpen(false);
-                    }}
-                    className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-[12.5px] hover:bg-[#F5F8FC] transition-colors cursor-pointer gap-2"
-                  >
-                    <div className="min-w-0">
-                      <div className="font-semibold text-[#0F172A] truncate">{b.name}</div>
-                      <div className="text-[11px] text-[#64748B] truncate">{b.address}</div>
-                    </div>
-                    {b.id === activeBranch.id && (
-                      <Check size={14} className="text-[#E03616] shrink-0" />
-                    )}
-                  </button>
-                ))}
+                {branches.map((b) => {
+                  const isActive = b.id === activeBranch.id;
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        onSelectBranch(b);
+                        setBranchDropdownOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between px-3.5 py-2.5 text-left text-[12.5px] transition-colors duration-150 cursor-pointer gap-2 ${
+                        isActive ? 'bg-[#F8FAFC]' : 'hover:bg-[#F5F8FC]'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[#0F172A] truncate">{b.name}</div>
+                        <div className="text-[11px] text-[#64748B] truncate">{b.address}</div>
+                      </div>
+                      {isActive && <Check size={14} className="text-[#E03616] shrink-0" />}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -184,17 +201,26 @@ export function TopBar({
           <button
             type="button"
             onClick={() => setTierDropdownOpen((v) => !v)}
+            aria-haspopup="menu"
             aria-expanded={tierDropdownOpen}
             aria-label={`Product tier: ${PRODUCT_TIERS[productTier].name}. Click to switch tier`}
-            className="inline-flex items-center gap-1.5 h-8 rounded-lg px-2 sm:px-2.5 text-[11.5px] font-semibold bg-[#1B2436] text-white hover:bg-[#26334D] transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 h-8 rounded-lg px-2 sm:px-2.5 text-[11.5px] font-semibold bg-[#1B2436] text-white border border-[#24324B] shadow-[0_1px_2px_rgba(15,23,42,0.18),inset_0_1px_0_rgba(255,255,255,0.08)] hover:bg-[#24324B] hover:-translate-y-[0.5px] active:translate-y-0 active:scale-[0.98] transition-[background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer shrink-0"
           >
             <Layers size={13} className="text-[#F15A3B] shrink-0" />
             <span>{PRODUCT_TIERS[productTier].name}</span>
-            <ChevronDown size={12} className="text-slate-300 shrink-0" />
+            <ChevronDown
+              size={12}
+              className={`text-slate-300 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                tierDropdownOpen ? 'rotate-180 text-white' : 'rotate-0'
+              }`}
+            />
           </button>
 
           {tierDropdownOpen && (
-            <div className="fixed sm:absolute right-2 sm:right-0 top-16 sm:top-auto sm:mt-2 w-[min(18rem,calc(100vw-1rem))] rounded-xl border border-[#D8E2EC] bg-white py-1.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] z-30">
+            <div
+              role="menu"
+              className="fixed sm:absolute right-2 sm:right-0 top-16 sm:top-auto sm:mt-2 w-[min(18.5rem,calc(100vw-1rem))] rounded-xl border border-[#D8E2EC] bg-white py-1.5 shadow-[0_20px_44px_-12px_rgba(15,23,42,0.22)] z-30 animate-surface-in-right"
+            >
               <div className="px-3.5 py-2 text-[11px] font-medium text-[#64748B] border-b border-[#F1F5F9]">
                 Switch product tier
               </div>
@@ -205,11 +231,12 @@ export function TopBar({
                   <button
                     key={tierId}
                     type="button"
+                    role="menuitem"
                     onClick={() => {
                       onSelectTier(tierId);
                       setTierDropdownOpen(false);
                     }}
-                    className={`flex w-full items-start justify-between gap-2 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                    className={`flex w-full items-start justify-between gap-2 px-3.5 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
                       active ? 'bg-[#F8FAFC]' : 'hover:bg-[#F5F8FC]'
                     }`}
                   >
@@ -280,7 +307,7 @@ export function TopBar({
           </button>
 
           {notificationsOpen && (
-            <div className="fixed sm:absolute right-2 sm:right-0 top-16 sm:top-auto sm:mt-2 w-[min(22rem,calc(100vw-1rem))] rounded-2xl border border-[#D8E2EC] bg-white shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] z-30 overflow-hidden">
+            <div className="fixed sm:absolute right-2 sm:right-0 top-16 sm:top-auto sm:mt-2 w-[min(22rem,calc(100vw-1rem))] rounded-2xl border border-[#D8E2EC] bg-white shadow-[0_20px_44px_-12px_rgba(15,23,42,0.22)] z-30 overflow-hidden animate-surface-in-right">
               <div className="flex items-center justify-between border-b border-[#EEF2F6] px-4 py-3 bg-[#F8FAFC]">
                 <div className="flex items-center gap-2">
                   <span className="text-[13px] font-semibold text-[#0F172A]">Notifications</span>

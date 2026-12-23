@@ -42,14 +42,19 @@ export function SectionTabs<T extends string = string>({
               aria-selected={active}
               onClick={() => onChange(item.id)}
               className={cn(
-                'relative inline-flex items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer rounded-t-lg',
+                'relative inline-flex items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium whitespace-nowrap shrink-0 transition-[color,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer rounded-t-lg active:scale-[0.98]',
                 active
                   ? 'text-[#0F172A] font-semibold'
-                  : 'text-[#64748B] hover:text-[#1E293B]'
+                  : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
               )}
             >
               {item.icon && (
-                <span className={cn('shrink-0', active ? 'text-[#E03616]' : 'text-[#94A3B8]')}>
+                <span
+                  className={cn(
+                    'shrink-0 transition-colors duration-150',
+                    active ? 'text-[#E03616]' : 'text-[#94A3B8]'
+                  )}
+                >
                   {item.icon}
                 </span>
               )}
@@ -57,19 +62,20 @@ export function SectionTabs<T extends string = string>({
               {typeof item.count === 'number' && (
                 <span
                   className={cn(
-                    'text-[11px] font-mono tabular-nums',
+                    'text-[11px] font-mono tabular-nums transition-colors duration-150',
                     active ? 'text-[#E03616] font-semibold' : 'text-[#94A3B8]'
                   )}
                 >
                   {item.count}
                 </span>
               )}
-              {active && (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#E03616]"
-                />
-              )}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-[#E03616] transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] origin-center',
+                  active ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-50'
+                )}
+              />
             </button>
           );
         })}
@@ -95,14 +101,19 @@ export function SectionTabs<T extends string = string>({
             aria-selected={active}
             onClick={() => onChange(item.id)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] whitespace-nowrap shrink-0 transition-all cursor-pointer',
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] whitespace-nowrap shrink-0 transition-[background-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer',
               active
-                ? 'bg-white text-[#0F172A] font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.08)]'
-                : 'text-[#54657E] font-medium hover:text-[#0F172A]'
+                ? 'bg-white text-[#0F172A] font-semibold shadow-[0_1px_3px_rgba(15,23,42,0.1),0_0_0_1px_rgba(15,23,42,0.03)]'
+                : 'text-[#54657E] font-medium hover:text-[#0F172A] hover:bg-white/50'
             )}
           >
             {item.icon && (
-              <span className={cn('shrink-0', active ? 'text-[#E03616]' : 'text-[#8393A7]')}>
+              <span
+                className={cn(
+                  'shrink-0 transition-colors duration-150',
+                  active ? 'text-[#E03616]' : 'text-[#8393A7]'
+                )}
+              >
                 {item.icon}
               </span>
             )}
@@ -110,7 +121,7 @@ export function SectionTabs<T extends string = string>({
             {typeof item.count === 'number' && (
               <span
                 className={cn(
-                  'text-[11px] font-mono tabular-nums',
+                  'text-[11px] font-mono tabular-nums transition-colors duration-150',
                   active ? 'text-[#E03616]' : 'text-[#8393A7]'
                 )}
               >

@@ -46,11 +46,12 @@ export function RoleSwitcherModal({
                 <button
                   key={tierId}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => onSelectTier(tierId)}
-                  className={`h-8 rounded-lg px-3 text-[12px] font-medium transition-colors cursor-pointer ${
+                  className={`h-8 rounded-lg px-3 text-[12px] font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] cursor-pointer ${
                     active
-                      ? 'bg-[#1B2436] text-white'
-                      : 'bg-white border border-[#D8E2EC] text-[#475569] hover:bg-[#EDF2F7]'
+                      ? 'bg-[#1B2436] text-white shadow-[0_1px_3px_rgba(15,23,42,0.2)]'
+                      : 'bg-white border border-[#D8E2EC] text-[#475569] hover:bg-[#EDF2F7] hover:border-[#BAC9D9] hover:text-[#0F172A]'
                   }`}
                 >
                   {PRODUCT_TIERS[tierId].name}
@@ -73,14 +74,15 @@ export function RoleSwitcherModal({
           return (
             <button
               key={user.userId}
+              type="button"
               onClick={() => {
                 onSelectUser(user);
                 onClose();
               }}
-              className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer relative flex flex-col justify-between ${
+              className={`p-3.5 rounded-xl border text-left transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.99] cursor-pointer relative flex flex-col justify-between ${
                 isSelected
-                  ? 'border-[#E03616] bg-[#E03616]/5 shadow-sm ring-1 ring-[#E03616]/40'
-                  : 'border-[#D8E2EC] bg-[#F8FAFC] hover:bg-[#E8EEF5] hover:border-[#CAD6E2]'
+                  ? 'border-[#E03616] bg-[#E03616]/[0.04] shadow-[0_4px_12px_-4px_rgba(224,54,22,0.18)] ring-1 ring-[#E03616]/30'
+                  : 'border-[#E6ECF2] bg-[#F8FAFC] hover:bg-white hover:border-[#BAC9D9] hover:shadow-[0_6px_16px_-6px_rgba(15,23,42,0.08)]'
               }`}
             >
               <div>

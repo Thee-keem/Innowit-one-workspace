@@ -38,9 +38,9 @@ export function KpiCard({
 
   const surfaceClass =
     emphasis === 'slate'
-      ? 'bg-[#141D2E] border-[#24324B] text-white shadow-[0_6px_20px_-8px_rgba(15,23,42,0.35)]'
+      ? 'bg-[#141D2E] border-[#24324B] text-white shadow-[0_8px_24px_-10px_rgba(15,23,42,0.42),inset_0_1px_0_rgba(255,255,255,0.06)]'
       : emphasis === 'accent'
-      ? 'bg-white border-[#E03616]/25 shadow-[0_1px_3px_rgba(224,54,22,0.06)]'
+      ? 'bg-white border-[#E03616]/25 shadow-[0_1px_3px_rgba(224,54,22,0.07)]'
       : 'bg-white border-[#E6ECF2] shadow-[0_1px_3px_rgba(15,23,42,0.04),0_1px_2px_-1px_rgba(15,23,42,0.02)]';
 
   return (
@@ -48,12 +48,14 @@ export function KpiCard({
       type={isInteractive ? 'button' : undefined}
       onClick={onClick}
       className={cn(
-        'w-full rounded-2xl border p-4 sm:p-5 text-left transition-all duration-150 flex flex-col justify-between gap-3 min-w-0',
+        'group w-full rounded-2xl border p-4 sm:p-5 text-left transition-[transform,box-shadow,border-color,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col justify-between gap-3 min-w-0',
         surfaceClass,
         isInteractive &&
           (emphasis === 'slate'
-            ? 'cursor-pointer hover:bg-[#1B263B]'
-            : 'cursor-pointer hover:border-[#C2D0DE] hover:shadow-[0_6px_18px_-6px_rgba(15,23,42,0.08)]'),
+            ? 'cursor-pointer hover:-translate-y-[1.5px] hover:bg-[#192438] hover:border-[#324565] hover:shadow-[0_14px_28px_-12px_rgba(15,23,42,0.48)] active:translate-y-0 active:scale-[0.99]'
+            : emphasis === 'accent'
+            ? 'cursor-pointer hover:-translate-y-[1.5px] hover:border-[#E03616]/45 hover:shadow-[0_10px_24px_-10px_rgba(224,54,22,0.16)] active:translate-y-0 active:scale-[0.99]'
+            : 'cursor-pointer hover:-translate-y-[1.5px] hover:border-[#BAC9D9] hover:shadow-[0_10px_24px_-10px_rgba(15,23,42,0.1)] active:translate-y-0 active:scale-[0.99]'),
         className
       )}
     >
@@ -69,12 +71,13 @@ export function KpiCard({
         {icon && (
           <div
             className={cn(
-              'h-8 w-8 rounded-lg flex items-center justify-center shrink-0',
+              'h-8 w-8 rounded-lg flex items-center justify-center shrink-0 transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]',
+              isInteractive && 'group-hover:scale-[1.06]',
               emphasis === 'slate'
-                ? 'bg-white/10 text-slate-200'
+                ? 'bg-white/10 text-slate-200 group-hover:bg-[#E03616]/25 group-hover:text-[#FFD6CE]'
                 : emphasis === 'accent'
-                ? 'bg-[#E03616]/[0.08] text-[#E03616]'
-                : 'bg-[#F1F5F9] text-[#334155]'
+                ? 'bg-[#E03616]/[0.08] text-[#E03616] group-hover:bg-[#E03616]/[0.14]'
+                : 'bg-[#F1F5F9] text-[#334155] group-hover:bg-[#1B2436] group-hover:text-white'
             )}
           >
             {icon}

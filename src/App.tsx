@@ -1464,7 +1464,10 @@ export default function App() {
         />
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 bg-[#F3F6FA] min-w-0">
-          <div className="mx-auto w-full max-w-[1600px] min-w-0">
+          <div
+            key={`${productTier}:${currentPath}`}
+            className="mx-auto w-full max-w-[1600px] min-w-0 animate-view-in"
+          >
             {renderActiveView()}
           </div>
         </main>

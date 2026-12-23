@@ -28,6 +28,16 @@ export function Modal({
   maxWidth = 'lg',
 }: ModalProps) {
   const titleId = React.useId();
+  const prevFocusRef = React.useRef<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      prevFocusRef.current = document.activeElement as HTMLElement | null;
+    } else if (prevFocusRef.current) {
+      prevFocusRef.current.focus?.();
+      prevFocusRef.current = null;
+    }
+  }, [isOpen]);
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -43,7 +53,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#0F172A]/45 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#0F172A]/45 backdrop-blur-[2.5px] animate-backdrop-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -53,11 +63,11 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         className={cn(
-          'w-full rounded-2xl border border-[#D8E2EC] bg-white shadow-[0_24px_60px_-12px_rgba(15,23,42,0.28)] flex flex-col max-h-[92dvh] overflow-hidden',
+          'w-full rounded-2xl border border-[#D8E2EC] bg-white shadow-[0_24px_60px_-12px_rgba(15,23,42,0.28)] flex flex-col max-h-[92dvh] overflow-hidden animate-modal-in',
           maxWidthMap[maxWidth]
         )}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#E6ECF2] px-5 py-4 sm:px-6 bg-white shrink-0">
+        <div className="flex items-start justify-between gap-3 border-b border-[#EEF2F6] px-5 py-4 sm:px-6 bg-white shrink-0">
           <div className="min-w-0">
             <h2 id={titleId} className="text-[15px] font-semibold text-[#0F172A] tracking-[-0.015em]">
               {title}
@@ -70,7 +80,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center shrink-0 text-[#64748B] hover:bg-[#EDF2F7] hover:text-[#0F172A] transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center shrink-0 text-[#64748B] hover:bg-[#EDF2F7] hover:text-[#0F172A] active:scale-[0.94] transition-[background-color,color,transform] duration-150 cursor-pointer"
             title="Close (ESC)"
           >
             <X size={18} />

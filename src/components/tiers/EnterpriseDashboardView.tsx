@@ -185,6 +185,7 @@ export function EnterpriseDashboardView({
             <Button
               variant="outline"
               size="sm"
+              isSelected={showFilters}
               onClick={() => setShowFilters((v) => !v)}
               aria-expanded={showFilters}
             >
@@ -204,37 +205,43 @@ export function EnterpriseDashboardView({
       />
 
       {exportNotice && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-[12.5px] font-medium text-emerald-800">
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[12.5px] font-medium text-emerald-800 shadow-[0_2px_8px_-4px_rgba(16,185,129,0.2)] animate-surface-in"
+        >
           {exportNotice}.
         </div>
       )}
 
-      {showFilters && (
-        <Surface padded className="flex flex-wrap items-center justify-between gap-3 py-3.5 sm:py-3.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[12px] font-medium text-[#64748B] mr-1">Reporting Horizon:</span>
-            {([
-              { id: 'THIS_QUARTER', label: 'This Quarter' },
-              { id: 'LAST_6M', label: 'Last 6 Months' },
-              { id: 'YTD', label: 'Year to Date' },
-            ] as Array<{ id: HorizonFilter; label: string }>).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setHorizon(opt.id)}
-                className={`h-8 rounded-lg px-3 text-[12px] font-medium transition-colors cursor-pointer ${
-                  horizon === opt.id
-                    ? 'bg-[#1B2436] text-white'
-                    : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0F172A]'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-          <span className="text-[11.5px] text-[#64748B]">Currency: KES</span>
-        </Surface>
-      )}
+      <div className="accordion-panel" data-open={showFilters ? 'true' : 'false'}>
+        <div className="accordion-panel-inner">
+          <Surface padded className="flex flex-wrap items-center justify-between gap-3 py-3.5 sm:py-3.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[12px] font-medium text-[#64748B] mr-1">Reporting Horizon:</span>
+              {([
+                { id: 'THIS_QUARTER', label: 'This Quarter' },
+                { id: 'LAST_6M', label: 'Last 6 Months' },
+                { id: 'YTD', label: 'Year to Date' },
+              ] as Array<{ id: HorizonFilter; label: string }>).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={horizon === opt.id}
+                  onClick={() => setHorizon(opt.id)}
+                  className={`h-8 rounded-lg px-3 text-[12px] font-medium transition-[background-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] cursor-pointer ${
+                    horizon === opt.id
+                      ? 'bg-[#1B2436] text-white shadow-[0_1px_3px_rgba(15,23,42,0.18)]'
+                      : 'bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0F172A]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <span className="text-[11.5px] text-[#64748B]">Currency: KES</span>
+          </Surface>
+        </div>
+      </div>
 
       {/* 4 Executive KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
