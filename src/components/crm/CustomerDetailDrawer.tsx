@@ -20,6 +20,11 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { KPICard, KPICardGrid } from '@/components/ui/KPICard';
+import { Progress } from '@/components/ui/Progress';
+import { Tabs, TabPanel } from '@/components/ui/Tabs';
 import {
   CustomerRecord,
   CustomerContact,
@@ -28,6 +33,7 @@ import {
   ActivityLogRecord,
 } from '@/types';
 import { formatKES } from '@/lib/utils';
+import { apiClient } from '@/services/api/apiClient';
 
 interface CustomerDetailDrawerProps {
   customer: CustomerRecord | null;
@@ -43,6 +49,14 @@ interface CustomerDetailDrawerProps {
 }
 
 type CustomerTab = 'overview' | 'deals' | 'invoices' | 'tasks' | 'activity';
+
+const tabConfig = [
+  { id: 'overview', label: 'Overview & Contacts', icon: Building2 },
+  { id: 'deals', label: 'Deals', icon: Briefcase },
+  { id: 'invoices', label: 'Receivables & Ledger', icon: DollarSign },
+  { id: 'tasks', label: 'Tasks', icon: CheckSquare },
+  { id: 'activity', label: 'Timeline Log', icon: Clock },
+] as const;
 
 export function CustomerDetailDrawer({
   customer,
@@ -77,20 +91,47 @@ export function CustomerDetailDrawer({
 
   const totalDealsPipelineKes = customerDeals.reduce((sum, d) => sum + d.value, 0);
 
-  const handleSaveContact = (e: React.FormEvent) => {
+  const handleSaveContact = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!cFirstName.trim() || !cLastName.trim()) return;
 
-    const newContact: CustomerContact = {
-      id: `cont_${Date.now()}`,
-      customerId: customer.id,
+    const payload = {
       firstName: cFirstName.trim(),
       lastName: cLastName.trim(),
       email: cEmail.trim() || customer.email,
       phone: cPhone.trim() || customer.phone,
-      jobTitle: cJobTitle.trim() || 'Commercial Contact',
+      title: cJobTitle.trim() || 'Commercial Contact',
       isPrimary: customerContacts.length === 0,
     };
+
+    let newContact: CustomerContact = {
+      id: `cont_${Date.now()}`,
+      customerId: customer.id,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      email: payload.email,
+      phone: payload.phone,
+      jobTitle: payload.title,
+      isPrimary: payload.isPrimary,
+    };
+
+    try {
+      const res = await apiClient.createContact(customer.id, payload);
+      if (res?.data) {
+        newContact = {
+          id: res.data.id,
+          customerId: customer.id,
+          firstName: res.data.firstName,
+          lastName: res.data.lastName,
+          email: res.data.email,
+          phone: res.data.phone,
+          jobTitle: res.data.title || res.data.jobTitle || payload.title,
+          isPrimary: res.data.isPrimary,
+        };
+      }
+    } catch (err) {
+      console.warn('Could not persist contact to server, using local ID:', err);
+    }
 
     onAddContact(newContact);
     setShowAddContact(false);
@@ -102,21 +143,40 @@ export function CustomerDetailDrawer({
   };
 
   const getStageBadge = (stage: string) => {
-    switch (stage) {
-      case 'CLOSED_WON':
-        return <Badge variant="success">Closed Won</Badge>;
-      case 'CLOSED_LOST':
-        return <Badge variant="neutral">Closed Lost</Badge>;
-      case 'NEGOTIATION':
-        return <Badge variant="bloodOrange">Negotiation (90%)</Badge>;
-      case 'PROPOSAL':
-        return <Badge variant="slateBlue">Proposal (75%)</Badge>;
-      case 'QUALIFIED':
-        return <Badge variant="frost">Qualified (60%)</Badge>;
-      default:
-        return <Badge variant="neutral">{stage}</Badge>;
-    }
+    const variants = {
+      CLOSED_WON: 'success',
+      CLOSED_LOST: 'neutral',
+      NEGOTIATION: 'primary',
+      PROPOSAL: 'secondary',
+      QUALIFIED: 'default',
+    } as const;
+    return (
+      <Badge variant={variants[stage as keyof typeof variants] || 'neutral'} className="text-[10px] py-0">
+        {stage.replace('_', ' ')}
+      </Badge>
+    );
   };
+
+  const overviewKPIs = [
+    {
+      label: 'Total Revenue',
+      value: formatKES(customer.totalRevenueKes),
+      icon: <DollarSign size={14} />,
+      iconColor: '#E03616',
+    },
+    {
+      label: 'Debtor Balance',
+      value: formatKES(customer.outstandingBalanceKes),
+      icon: <CreditCard size={14} />,
+      iconColor: customer.outstandingBalanceKes > 0 ? '#E03616' : '#047857',
+    },
+    {
+      label: 'Pipeline Value',
+      value: formatKES(totalDealsPipelineKes),
+      icon: <Briefcase size={14} />,
+      iconColor: '#1B2436',
+    },
+  ];
 
   return (
     <div className="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-white border-l border-[#D8E2EC] shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 text-[#0F172A]">
@@ -159,105 +219,29 @@ export function CustomerDetailDrawer({
         </div>
 
         {/* Financial KPI Banner */}
-        <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-[#D8E2EC]">
-          <div className="rounded-lg bg-white p-2.5 border border-[#D8E2EC]">
-            <span className="text-[10px] uppercase font-bold text-[#54657E] block">
-              Total Revenue
-            </span>
-            <span className="text-sm font-bold font-mono text-[#0F172A] tabular-nums">
-              {formatKES(customer.totalRevenueKes)}
-            </span>
-          </div>
-
-          <div className="rounded-lg bg-white p-2.5 border border-[#D8E2EC]">
-            <span className="text-[10px] uppercase font-bold text-[#54657E] block">
-              Debtor Balance
-            </span>
-            <span className={`text-sm font-bold font-mono tabular-nums ${
-              customer.outstandingBalanceKes > 0 ? 'text-[#E03616]' : 'text-emerald-700'
-            }`}>
-              {formatKES(customer.outstandingBalanceKes)}
-            </span>
-          </div>
-
-          <div className="rounded-lg bg-white p-2.5 border border-[#D8E2EC]">
-            <span className="text-[10px] uppercase font-bold text-[#54657E] block">
-              Pipeline Value
-            </span>
-            <span className="text-sm font-bold font-mono text-[#1B2436] tabular-nums">
-              {formatKES(totalDealsPipelineKes)}
-            </span>
-          </div>
-        </div>
+        <KPICardGrid cards={overviewKPIs} columns={3} gap={3} />
 
         {/* Sub-Tab Navigation Bar */}
-        <div className="flex items-center gap-1 mt-4 border-b border-[#D8E2EC] -mb-5 pb-0 overflow-x-auto text-xs">
-          <button
-            type="button"
-            onClick={() => setActiveTab('overview')}
-            className={`pb-2 px-3 font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'overview'
-                ? 'border-[#E03616] text-[#E03616]'
-                : 'border-transparent text-[#54657E] hover:text-[#0F172A]'
-            }`}
-          >
-            Overview & Contacts ({customerContacts.length})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('deals')}
-            className={`pb-2 px-3 font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'deals'
-                ? 'border-[#E03616] text-[#E03616]'
-                : 'border-transparent text-[#54657E] hover:text-[#0F172A]'
-            }`}
-          >
-            Deals ({customerDeals.length})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('invoices')}
-            className={`pb-2 px-3 font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'invoices'
-                ? 'border-[#E03616] text-[#E03616]'
-                : 'border-transparent text-[#54657E] hover:text-[#0F172A]'
-            }`}
-          >
-            Receivables & Ledger
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('tasks')}
-            className={`pb-2 px-3 font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'tasks'
-                ? 'border-[#E03616] text-[#E03616]'
-                : 'border-transparent text-[#54657E] hover:text-[#0F172A]'
-            }`}
-          >
-            Tasks ({customerTasks.length})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('activity')}
-            className={`pb-2 px-3 font-semibold border-b-2 transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'activity'
-                ? 'border-[#E03616] text-[#E03616]'
-                : 'border-transparent text-[#54657E] hover:text-[#0F172A]'
-            }`}
-          >
-            Timeline Log
-          </button>
-        </div>
+        <Tabs
+          tabs={tabConfig.map((tab, index) => ({
+            id: tab.id,
+            label: tab.label,
+            icon: <tab.icon size={14} />,
+            badge: tab.id === 'overview' ? customerContacts.length :
+                   tab.id === 'deals' ? customerDeals.length :
+                   tab.id === 'tasks' ? customerTasks.length :
+                   customerActivities.length,
+          }))}
+          activeTab={activeTab}
+          onChange={(tabId: string) => setActiveTab(tabId as CustomerTab)}
+          variant="underline"
+          fullWidth
+        />
       </div>
 
       {/* Tab Content Body */}
       <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-white">
-        {/* Tab 1: Overview & Contacts */}
-        {activeTab === 'overview' && (
+        <TabPanel id="overview" activeTab={activeTab}>
           <div className="space-y-5">
             {/* Account Details Card */}
             <div className="rounded-xl border border-[#D8E2EC] p-4 space-y-3 bg-[#F8FAFC]">
@@ -318,45 +302,45 @@ export function CustomerDetailDrawer({
                 >
                   <div className="text-xs font-bold text-[#E03616]">Add Direct Contact Person</div>
                   <div className="grid grid-cols-2 gap-3">
-                    <input
+                    <Input
                       required
                       type="text"
                       placeholder="First Name"
                       value={cFirstName}
                       onChange={(e) => setCFirstName(e.target.value)}
-                      className="rounded-lg border border-[#D8E2EC] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#E03616]"
+                      leftIcon={<User size={14} />}
                     />
-                    <input
+                    <Input
                       required
                       type="text"
                       placeholder="Last Name"
                       value={cLastName}
                       onChange={(e) => setCLastName(e.target.value)}
-                      className="rounded-lg border border-[#D8E2EC] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#E03616]"
+                      leftIcon={<User size={14} />}
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <input
+                    <Input
                       type="email"
                       placeholder="Direct Email"
                       value={cEmail}
                       onChange={(e) => setCEmail(e.target.value)}
-                      className="rounded-lg border border-[#D8E2EC] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#E03616]"
+                      leftIcon={<Mail size={14} />}
                     />
-                    <input
+                    <Input
                       type="text"
                       placeholder="Mobile (+254...)"
                       value={cPhone}
                       onChange={(e) => setCPhone(e.target.value)}
-                      className="rounded-lg border border-[#D8E2EC] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#E03616]"
+                      leftIcon={<Phone size={14} />}
                     />
                   </div>
-                  <input
+                  <Input
                     type="text"
                     placeholder="Job Title / Role (e.g. Procurement Lead, Head of IT)"
                     value={cJobTitle}
                     onChange={(e) => setCJobTitle(e.target.value)}
-                    className="w-full rounded-lg border border-[#D8E2EC] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#E03616]"
+                    leftIcon={<Briefcase size={14} />}
                   />
                   <div className="flex items-center justify-end gap-2 pt-1">
                     <Button
@@ -392,7 +376,7 @@ export function CustomerDetailDrawer({
                             {ct.firstName} {ct.lastName}
                           </span>
                           {ct.isPrimary && (
-                            <Badge variant="bloodOrange" className="text-[9px] py-0">
+                            <Badge variant="primary" className="text-[9px] py-0">
                               Primary
                             </Badge>
                           )}
@@ -413,10 +397,9 @@ export function CustomerDetailDrawer({
               </div>
             </div>
           </div>
-        )}
+        </TabPanel>
 
-        {/* Tab 2: Deals Pipeline */}
-        {activeTab === 'deals' && (
+        <TabPanel id="deals" activeTab={activeTab}>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -455,7 +438,18 @@ export function CustomerDetailDrawer({
                           Rep: <strong className="text-[#1B2436]">{deal.assignedToName}</strong> · Expected: {deal.expectedCloseDate}
                         </span>
                       </div>
-                      {getStageBadge(deal.stage)}
+                      <Badge
+                        variant={
+                          deal.stage === 'CLOSED_WON' ? 'success' :
+                          deal.stage === 'CLOSED_LOST' ? 'neutral' :
+                          deal.stage === 'NEGOTIATION' ? 'primary' :
+                          deal.stage === 'PROPOSAL' ? 'secondary' :
+                          'default'
+                        }
+                        className="text-[10px] py-0"
+                      >
+                        {deal.stage.replace('_', ' ')}
+                      </Badge>
                     </div>
 
                     <div className="flex items-center justify-between pt-2 border-t border-[#D8E2EC] text-xs">
@@ -477,10 +471,9 @@ export function CustomerDetailDrawer({
               </div>
             )}
           </div>
-        )}
+        </TabPanel>
 
-        {/* Tab 3: Invoices & Receivables */}
-        {activeTab === 'invoices' && (
+        <TabPanel id="invoices" activeTab={activeTab}>
           <div className="space-y-4">
             <div className="rounded-xl border border-[#D8E2EC] bg-[#F8FAFC] p-4 space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#54657E]">
@@ -495,9 +488,7 @@ export function CustomerDetailDrawer({
                 </div>
                 <div>
                   <span className="text-[#64748B] block text-[10px] uppercase">Current Outstanding Debtor</span>
-                  <span className={`text-base font-bold ${
-                    customer.outstandingBalanceKes > 0 ? 'text-[#E03616]' : 'text-emerald-700'
-                  }`}>
+                  <span className={`text-base font-bold ${customer.outstandingBalanceKes > 0 ? 'text-[#E03616]' : 'text-emerald-700'}`}>
                     {formatKES(customer.outstandingBalanceKes)}
                   </span>
                 </div>
@@ -514,12 +505,7 @@ export function CustomerDetailDrawer({
                 <div className="w-full h-2 rounded-full bg-[#D8E2EC] overflow-hidden">
                   <div
                     className="h-full bg-[#E03616] rounded-full"
-                    style={{
-                      width: `${Math.min(
-                        100,
-                        (customer.outstandingBalanceKes / (customer.creditLimitKes || 10000000)) * 100
-                      )}%`,
-                    }}
+                    style={{ width: `${Math.min(100, (customer.outstandingBalanceKes / (customer.creditLimitKes || 10000000)) * 100)}%` }}
                   />
                 </div>
               </div>
@@ -535,10 +521,9 @@ export function CustomerDetailDrawer({
               </p>
             </div>
           </div>
-        )}
+        </TabPanel>
 
-        {/* Tab 4: Tasks & Activities */}
-        {activeTab === 'tasks' && (
+        <TabPanel id="tasks" activeTab={activeTab}>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#54657E]">
@@ -570,11 +555,9 @@ export function CustomerDetailDrawer({
                         <span className="font-bold text-xs text-[#0F172A]">{t.title}</span>
                         <Badge
                           variant={
-                            t.priority === 'URGENT'
-                              ? 'bloodOrange'
-                              : t.priority === 'HIGH'
-                              ? 'slateBlue'
-                              : 'frost'
+                            t.priority === 'URGENT' ? 'danger' :
+                            t.priority === 'HIGH' ? 'primary' :
+                            'default'
                           }
                           className="text-[10px] py-0"
                         >
@@ -597,10 +580,9 @@ export function CustomerDetailDrawer({
               </div>
             )}
           </div>
-        )}
+        </TabPanel>
 
-        {/* Tab 5: Timeline Log */}
-        {activeTab === 'activity' && (
+        <TabPanel id="activity" activeTab={activeTab}>
           <div className="space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#54657E]">
               Executive Touchpoint & Audit Log
@@ -631,17 +613,17 @@ export function CustomerDetailDrawer({
               </div>
             )}
           </div>
-        )}
-      </div>
+        </TabPanel>
 
-      {/* Drawer Footer Actions */}
-      <div className="p-4 border-t border-[#D8E2EC] bg-[#F8FAFC] flex items-center justify-between text-xs">
-        <span className="text-[#64748B] font-mono text-[11px]">
-          Customer Record ID: {customer.id}
-        </span>
-        <Button variant="outline" size="sm" onClick={onClose}>
-          Close Profile
-        </Button>
+        {/* Drawer Footer Actions */}
+        <div className="p-4 border-t border-[#D8E2EC] bg-[#F8FAFC] flex items-center justify-between text-xs">
+          <span className="text-[#64748B] font-mono text-[11px]">
+            Customer Record ID: {customer.id}
+          </span>
+          <Button variant="outline" size="sm" onClick={onClose}>
+            Close Profile
+          </Button>
+        </div>
       </div>
     </div>
   );

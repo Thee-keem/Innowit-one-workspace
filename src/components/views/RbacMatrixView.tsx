@@ -78,28 +78,18 @@ export function RbacMatrixView({
         </div>
       </div>
 
-      {/* Role filter segmented control in 30% Slate Blue */}
+      {/* Role filter segmented control */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-2 bg-white p-2 rounded-xl border border-[#D8E2EC] shadow-xs">
         <button
           onClick={() => setSelectedRoleFilter('ALL')}
-          className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-            selectedRoleFilter === 'ALL'
-              ? 'bg-[#1B2436] text-white'
-              : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5]'
-          }`}
-        >
+          className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${selectedRoleFilter === 'ALL' ? 'bg-[#1B2436] text-white' : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5]'}`}>
           All 12 Roles Matrix
         </button>
         {ALL_ROLES.map((role) => (
           <button
             key={role}
             onClick={() => setSelectedRoleFilter(role)}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-              selectedRoleFilter === role
-                ? 'bg-[#1B2436] text-white'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5]'
-            }`}
-          >
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${selectedRoleFilter === role ? 'bg-[#1B2436] text-white' : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5]'}`}>
             {ROLE_METADATA[role].label}
           </button>
         ))}
@@ -129,11 +119,7 @@ export function RbacMatrixView({
                 return (
                   <tr
                     key={role}
-                    className={`transition-colors ${
-                      isCurrent
-                        ? 'bg-[#F0F4F8] border-l-3 border-[#E03616]'
-                        : 'hover:bg-[#F8FAFC]'
-                    }`}
+                    className={`transition-colors ${isCurrent ? 'bg-[#F0F4F8] border-l-3 border-[#E03616]' : 'hover:bg-[#F8FAFC]'}`}
                   >
                     <td className="py-3 px-4 font-medium border-r border-[#D8E2EC] bg-white">
                       <div className="flex items-center justify-between">
@@ -197,6 +183,7 @@ export function RbacMatrixView({
           </table>
         </div>
 
+        {/* Summary footer */}
         <div className="p-3 bg-[#F8FAFC] border-t border-[#D8E2EC] text-xs text-[#54657E] flex flex-wrap items-center justify-between gap-3 font-mono">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1 text-[#1B2436] font-semibold">
@@ -206,9 +193,7 @@ export function RbacMatrixView({
               <X size={12} /> Air-Gapped Forbidden Access
             </span>
           </div>
-          <div>
-            12 Roles × 10 Subsystems × 7 Granular Action Scopes
-          </div>
+          <div>12 Roles × {ALL_MODULES.length} Subsystems × 7 Granular Action Scopes</div>
         </div>
       </div>
     </div>

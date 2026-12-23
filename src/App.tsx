@@ -5,7 +5,8 @@
  * @license Apache-2.0
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { Sidebar } from '@/components/shell/Sidebar';
 import { TopBar } from '@/components/shell/TopBar';
 import { CommandPalette } from '@/components/shell/CommandPalette';
@@ -21,16 +22,36 @@ import { RbacMatrixView } from '@/components/views/RbacMatrixView';
 import { ForbiddenNotice } from '@/components/views/ForbiddenNotice';
 import { InvoicesView } from '@/components/accounting/InvoicesView';
 import { FinancialReportsView } from '@/components/accounting/FinancialReportsView';
+import { SupplierBillsView } from '@/components/accounting/SupplierBillsView';
+import { FiscalPeriodsView } from '@/components/accounting/FiscalPeriodsView';
+import { TaxCodesView } from '@/components/accounting/TaxCodesView';
+import { FxRatesView } from '@/components/accounting/FxRatesView';
+import { AccountingReportsView } from '@/components/accounting/AccountingReportsView';
+import { ChartOfAccountsApiView } from '@/components/accounting/ChartOfAccountsApiView';
+import { JournalEntriesApiView } from '@/components/accounting/JournalEntriesApiView';
+import { InvoicesApiView } from '@/components/accounting/InvoicesApiView';
 import { ProcurementView } from '@/components/views/ProcurementView';
+import { SalesFulfillmentView } from '@/components/views/SalesFulfillmentView';
+import { SalesReturnsView } from '@/components/views/SalesReturnsView';
+import { BudgetsView } from '@/components/accounting/BudgetsView';
+import { BankReconciliationView } from '@/components/accounting/BankReconciliationView';
 import { HrPayrollView } from '@/components/views/HrPayrollView';
+import { AttendanceView } from '@/components/views/AttendanceView';
+import { LeaveView } from '@/components/views/LeaveView';
 import { ExecutiveBiView } from '@/components/views/ExecutiveBiView';
 import { WorkflowAutomationsView } from '@/components/views/WorkflowAutomationsView';
 import { AuditLogsView } from '@/components/views/AuditLogsView';
 import { Phase8HardeningView } from '@/components/views/Phase8HardeningView';
 import { ProductionSwitchModal } from '@/components/etims/ProductionSwitchModal';
-import { loadErpState, saveErpState, ErpState } from '@/modules/erp/store';
-import { loadCrmState } from '@/modules/crm/store';
 import { loadAuditLogs, logAuditEntry } from '@/modules/audit/store';
+import {
+  SEED_CUSTOMERS,
+  SEED_CONTACTS,
+  SEED_DEALS,
+  SEED_TASKS,
+  SEED_SALES_REPS,
+  SEED_ACTIVITY_LOGS,
+} from '@/data/crmSeed';
 import {
   loadAirGapStatus,
   lockSandboxAirGap,
@@ -94,15 +115,109 @@ import {
   AutomationRule,
   AutomationExecutionLog,
   SystemNotification,
+  DealRecord,
+  DepartmentRecord,
+  AttendanceRecord,
+  PayslipRecord,
+  QuotationRecord,
 } from '@/types';
 import { canViewModule } from '@/modules/auth/rbac';
+import { SignInView } from '@/components/auth/SignInView';
+import { apiClient, setUnauthorizedHandler, setApiBaseUrl } from '@/services/api/apiClient';
+import { useFullscreenShortcut } from '@/hooks/useFullscreenShortcut';
+import {
+  AuthSession,
+  activateSession,
+  deactivateSession,
+  defaultLandingRoute,
+  isAccessTokenExpired,
+  loadStoredSession,
+  toUserSessionPayload,
+} from '@/services/auth/session';
+
+// ERP API hooks
+import {
+  useInventoryCatalog,
+  useWarehouses,
+  useStockLevels,
+  useStockMovements,
+  useCreateStockMovement,
+  useTransferStock,
+  useCreateProduct,
+  useCreateWarehouse,
+  usePurchaseOrders,
+  useSuppliers,
+  useGRNs,
+  useCreatePurchaseOrder,
+  useApprovePurchaseOrder,
+  useCreateSupplier,
+  useCreateGRN,
+  useApproveGRN,
+  useSalesOrders,
+  useCreateSalesOrder,
+  useDepartments,
+  useEmployees,
+  usePayrollRuns,
+  useCreateEmployee,
+  useCreatePayrollRun,
+  useCreatePayslips,
+  useApprovePayrollRun,
+} from '@/modules/erp/useErpApi';
+
+/**
+ * Payroll UI records store the month as a display name ("November") while the
+ * authoritative backend contract requires a 1-12 integer. Map explicitly rather
+ * than relying on implicit coercion.
+ */
+const PAYROLL_MONTH_NUMBER: Record<string, number> = {
+  january: 1,
+  february: 2,
+  march: 3,
+  april: 4,
+  may: 5,
+  june: 6,
+  july: 7,
+  august: 8,
+  september: 9,
+  october: 10,
+  november: 11,
+  december: 12,
+};
+
+function toPayrollMonthNumber(month: string): number {
+  const normalized = month.trim().toLowerCase();
+  if (PAYROLL_MONTH_NUMBER[normalized]) return PAYROLL_MONTH_NUMBER[normalized];
+  const parsed = Number(month);
+  return Number.isInteger(parsed) && parsed >= 1 && parsed <= 12 ? parsed : 1;
+}
+
+type AuthPhase = 'restoring' | 'signed-out' | 'signed-in';
+type BackendPhase = 'starting' | 'ready' | 'failed';
 
 export default function App() {
-  // Navigation State
-  const [currentPath, setCurrentPath] = useState('/accounting/chart-of-accounts');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // DEF-017: F11 toggles native fullscreen; Escape leaves it (never stealing
+  // Escape from inputs or open dialogs).
+  useFullscreenShortcut();
+
+  // Navigation State — never a protected accounting module by default (DEF-005)
+  const [currentPath, setCurrentPath] = useState('/crm/dashboard');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 1024 : false
+  );
+
+  // AGY-010: collapse the sidebar by default on tablet/mobile (<1024px) so the
+  // 256px expanded sidebar never squeezes main content on narrow screens. Desktop
+  // (>=1024px) keeps the expanded w-64 shell contract (DEF-013). Re-evaluate on
+  // resize so a window dragged across breakpoints stays usable.
+  useEffect(() => {
+    const update = () => setSidebarCollapsed(window.innerWidth < 1024);
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
 
   // Shell Modals
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isRoleSwitcherOpen, setIsRoleSwitcherOpen] = useState(false);
   const [isTopBarProdModalOpen, setIsTopBarProdModalOpen] = useState(false);
@@ -110,34 +225,173 @@ export default function App() {
   // Operational Context
   const [branches] = useState<Branch[]>(DEFAULT_BRANCHES);
   const [activeBranch, setActiveBranch] = useState<Branch>(DEFAULT_BRANCHES[0]);
-  const [currentUser, setCurrentUser] = useState<UserSessionPayload>(SEED_USERS[0]); // default Super Admin
+  const [currentUser, setCurrentUser] = useState<UserSessionPayload>(SEED_USERS[0]); // populated by the authenticated session
   const [isSandbox, setIsSandbox] = useState<boolean>(() => loadAirGapStatus().environment === 'SANDBOX');
 
-  const crmState = useMemo(() => loadCrmState(), []);
+  // Authentication + startup readiness (DEF-005 / DEF-006)
+  const [authPhase, setAuthPhase] = useState<AuthPhase>('restoring');
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [backendPhase, setBackendPhase] = useState<BackendPhase>('starting');
+  const [backendError, setBackendError] = useState<string | null>(null);
+  const [startupAttempt, setStartupAttempt] = useState(0);
+
+  const completeSignIn = useCallback((session: AuthSession) => {
+    activateSession(session);
+    setCurrentUser(toUserSessionPayload(session.user));
+    setCurrentPath(defaultLandingRoute(session.user.role));
+    setAuthNotice(null);
+    setAuthPhase('signed-in');
+  }, []);
+
+  const signOut = useCallback((notice?: string) => {
+    deactivateSession();
+    setAuthNotice(notice ?? null);
+    setAuthPhase('signed-out');
+  }, []);
+
+  // A 401 from any non-auth endpoint means the session is no longer valid:
+  // return to the sign-in flow instead of staying on a dead protected page.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      signOut('Your session expired. Please sign in again.');
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [signOut]);
+
+  // Restore a persisted session on launch. Expired or rejected sessions fall
+  // back to sign-in rather than silently rendering a protected module.
+  useEffect(() => {
+    let cancelled = false;
+    const stored = loadStoredSession();
+
+    if (!stored) {
+      setAuthPhase('signed-out');
+      return;
+    }
+
+    if (isAccessTokenExpired(stored.accessToken)) {
+      deactivateSession();
+      setAuthNotice('Your previous session expired. Please sign in again.');
+      setAuthPhase('signed-out');
+      return;
+    }
+
+    activateSession(stored);
+    setCurrentUser(toUserSessionPayload(stored.user));
+    setCurrentPath(defaultLandingRoute(stored.user.role));
+    setAuthPhase('signed-in');
+
+    // Validate the token against the local backend; drop to sign-in on 401.
+    apiClient
+      .getCurrentUser()
+      .then((res) => {
+        if (cancelled || !res?.user) return;
+        const refreshed: AuthSession = {
+          ...stored,
+          user: { ...stored.user, ...res.user } as AuthSession['user'],
+        };
+        activateSession(refreshed);
+        setCurrentUser(toUserSessionPayload(refreshed.user));
+      })
+      .catch((err: any) => {
+        if (cancelled) return;
+        if (err?.status === 401) {
+          signOut('Your session expired. Please sign in again.');
+        }
+        // Any other failure keeps the existing session; API calls surface the
+        // real error rather than masking it.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [signOut]);
+
+  // Backend readiness gate: never fire module requests before the sidecar has
+  // initialized PostgreSQL, migrations and the HTTP API (DEF-006).
+  useEffect(() => {
+    let mounted = true;
+    let unlistenReady: (() => void) | undefined;
+    let unlistenError: (() => void) | undefined;
+
+    const init = async () => {
+      try {
+        const { listen } = await import('@tauri-apps/api/event');
+        const { invoke } = await import('@tauri-apps/api/core');
+
+        unlistenReady = await listen('backend-ready', () => {
+          if (!mounted) return;
+          setBackendPhase('ready');
+          setBackendError(null);
+        });
+        unlistenError = await listen<{ message?: string }>('backend-error', (event) => {
+          if (!mounted) return;
+          setBackendPhase('failed');
+          setBackendError(event.payload?.message || 'Local services failed to start.');
+        });
+
+        try {
+          const status = await invoke<{
+            phase?: string;
+            ready?: boolean;
+            error?: string | null;
+            backend?: { public_api_url?: string };
+          }>('get_startup_status');
+          if (!mounted) return;
+          if (status?.ready) {
+            if (status.backend?.public_api_url) {
+              setApiBaseUrl(status.backend.public_api_url);
+            }
+            setBackendPhase('ready');
+          } else if (status?.phase === 'failed') {
+            setBackendPhase('failed');
+            setBackendError(status.error || 'Local services failed to start.');
+          }
+        } catch {
+          // Command unavailable on older binaries: assume ready once IPC works.
+          if (mounted) setBackendPhase('ready');
+        }
+      } catch {
+        // Not running under Tauri (browser/dev server): API base comes from env.
+        if (mounted) setBackendPhase('ready');
+      }
+    };
+
+    init();
+
+    return () => {
+      mounted = false;
+      unlistenReady?.();
+      unlistenError?.();
+    };
+  }, [startupAttempt]);
+
+  const retryStartup = useCallback(async () => {
+    setBackendError(null);
+    setBackendPhase('starting');
+    setStartupAttempt((n) => n + 1);
+    try {
+      const { invoke } = await import('@tauri-apps/api/core');
+      await invoke('trigger_startup_sequence');
+    } catch (err: any) {
+      setBackendPhase('failed');
+      setBackendError(err?.message || 'Retry failed. Restart the application.');
+    }
+  }, []);
 
   // Kernel State Stores
   const [accounts, setAccounts] = useState<Account[]>(DEFAULT_ACCOUNTS);
   const [journalEntries, setJournalEntries] = useState<JournalEntry[]>(DEFAULT_JOURNAL_ENTRIES);
   const [invoices, setInvoices] = useState<InvoiceRecord[]>(SEED_INVOICES);
   const [etimsRecords, setEtimsRecords] = useState<EtimsRecord[]>(DEFAULT_ETIMS_RECORDS);
-  const [customers, setCustomers] = useState<CustomerRecord[]>(() => crmState.customers || DEFAULT_CUSTOMERS);
+  const [customers, setCustomers] = useState<CustomerRecord[]>(SEED_CUSTOMERS);
+  const [deals, setDeals] = useState<DealRecord[]>(SEED_DEALS);
   const [products, setProducts] = useState<ProductRecord[]>(DEFAULT_PRODUCTS);
 
   // eTIMS Compliance Engine State (Phase 6)
   const [etimsConfig, setEtimsConfig] = useState<EtimsConfigurationRecord>(DEFAULT_ETIMS_CONFIG);
   const [etimsQueue, setEtimsQueue] = useState<EtimsQueueItem[]>(SEED_ETIMS_QUEUE);
   const [creditNotes, setCreditNotes] = useState<CreditNoteRecord[]>(SEED_CREDIT_NOTES);
-
-  // ERP Operations State (Phase 5)
-  const [erpState, setErpState] = useState<ErpState>(() => loadErpState());
-
-  const updateErpState = (updater: (prev: ErpState) => ErpState) => {
-    setErpState((prev) => {
-      const updated = updater(prev);
-      saveErpState(updated);
-      return updated;
-    });
-  };
 
   // Phase 7: Business Intelligence, Automation & System Services
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>(() => loadAuditLogs());
@@ -150,10 +404,10 @@ export default function App() {
     const result = executeAutomationsEngine({
       products,
       invoices,
-      deals: crmState.deals,
-      purchaseOrders: erpState.purchaseOrders,
+      deals,
+      purchaseOrders: purchaseOrders.data,
       etimsQueue,
-      payrollRuns: erpState.payrollRuns,
+      payrollRuns: payrollRuns.data,
       currentUser,
     });
     setAutomationLogs(result.logs);
@@ -184,8 +438,31 @@ export default function App() {
     });
   };
 
-  const handleCreateRule = (newRule: AutomationRule) => {
+  const handleDeleteRule = (rule: AutomationRule) => {
+    // System-managed rules are owned by the automation backend and the API
+    // refuses their deletion (403 SYSTEM_RULE_CANNOT_DELETE); mirror that here.
+    if (rule.systemKey) return;
+
     setAutomationRules((prev) => {
+      const updated = prev.filter((r) => r.id !== rule.id);
+      saveAutomationRules(updated);
+
+      logAuditEntry({
+        userId: currentUser.userId,
+        userFullName: currentUser.fullName,
+        userRole: currentUser.role,
+        action: 'DELETE',
+        entityType: 'AutomationRule',
+        entityId: rule.id,
+        entityName: rule.name,
+        changes: { deleted: { name: rule.name, trigger: rule.trigger } },
+      });
+      setAuditLogs(loadAuditLogs());
+      return updated;
+    });
+  };
+
+  const handleCreateRule = (newRule: AutomationRule) => {    setAutomationRules((prev) => {
       const updated = [newRule, ...prev];
       saveAutomationRules(updated);
 
@@ -210,6 +487,58 @@ export default function App() {
     saveNotifications(updated);
   };
 
+  // ============================================================
+  // ERP API-Backed Data Layer (Phase 5) — Replaces localStorage erpState
+  // ============================================================
+
+  // Inventory data
+  const productsCatalog = useInventoryCatalog();
+  const warehouses = useWarehouses();
+  const stockLevels = useStockLevels();
+  const stockMovements = useStockMovements();
+  const createStockMovement = useCreateStockMovement();
+  const transferStockMutation = useTransferStock();
+  const createProductMutation = useCreateProduct();
+  const createWarehouseMutation = useCreateWarehouse();
+
+  // Procurement data
+  const purchaseOrders = usePurchaseOrders();
+  const suppliers = useSuppliers();
+  const grns = useGRNs();
+  const createPurchaseOrderMutation = useCreatePurchaseOrder();
+  const approvePurchaseOrderMutation = useApprovePurchaseOrder();
+  const createSupplierMutation = useCreateSupplier();
+  const createGRNMutation = useCreateGRN();
+  const approveGRNMutation = useApproveGRN();
+  const salesOrders = useSalesOrders();
+  const createSalesOrderMutation = useCreateSalesOrder();
+
+  // HR/Payroll data
+  const departments = useDepartments();
+  const employees = useEmployees();
+  const payrollRuns = usePayrollRuns();
+  const createEmployeeMutation = useCreateEmployee();
+  const createPayrollRunMutation = useCreatePayrollRun();
+  const createPayslipsMutation = useCreatePayslips();
+  const approvePayrollRunMutation = useApprovePayrollRun();
+
+  // DEF-014: Refetch ERP/HR hooks once the backend sidecar is ready and the user is authenticated.
+  useEffect(() => {
+    if (backendPhase !== 'ready' || authPhase !== 'signed-in') return;
+    void productsCatalog.refetch();
+    void warehouses.refetch();
+    void stockLevels.refetch();
+    void stockMovements.refetch();
+    void purchaseOrders.refetch();
+    void suppliers.refetch();
+    void grns.refetch();
+    void salesOrders.refetch();
+    void departments.refetch();
+    void employees.refetch();
+    void payrollRuns.refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [backendPhase, authPhase]);
+
   // Handlers for state updates
   const handleAddAccount = (newAcc: Account) => {
     setAccounts((prev) => [newAcc, ...prev]);
@@ -226,153 +555,244 @@ export default function App() {
     setAuditLogs(loadAuditLogs());
   };
 
-  const handlePostStockAdjustment = (
+  // Inventory mutations — API-backed
+  const handlePostStockAdjustment = async (
     movement: StockMovementRecord,
     journalEntry: JournalEntry,
     updatedProduct: ProductRecord
   ) => {
-    // 1. Append immutable stock movement
-    updateErpState((prev) => ({
-      ...prev,
-      stockMovements: [movement, ...prev.stockMovements],
-    }));
-
-    // 2. Post balancing GL journal entry
-    handleAddJournalEntry(journalEntry);
-
-    // 3. Update product catalog stock
-    setProducts((prev) =>
-      prev.map((p) => (p.id === updatedProduct.id ? updatedProduct : p))
-    );
+    try {
+      // 1. Create stock movement via API
+      await createStockMovement.execute({
+        productId: movement.productId,
+        warehouseId: movement.warehouseId,
+        movementType: movement.movementType as 'RECEIPT' | 'ISSUE' | 'ADJUSTMENT' | 'RETURN',
+        quantity: Math.abs(movement.quantity),
+        unitCost: movement.unitCostKes,
+        referenceDocument: movement.referenceDocument,
+        notes: movement.reason,
+      });
+      // 2. Post balancing GL journal entry
+      handleAddJournalEntry(journalEntry);
+      // 3. Update product catalog stock (optimistic)
+      setProducts((prev) =>
+        prev.map((p) => (p.id === updatedProduct.id ? updatedProduct : p))
+      );
+      // 4. Refetch inventory data to reconcile with server
+      stockMovements.refetch();
+      stockLevels.refetch();
+      productsCatalog.refetch();
+    } catch (err) {
+      console.error('Failed to post stock adjustment:', err);
+      throw err;
+    }
   };
 
-  const handleTransferStock = (movements: StockMovementRecord[]) => {
-    updateErpState((prev) => ({
-      ...prev,
-      stockMovements: [...movements, ...prev.stockMovements],
-    }));
+  const handleTransferStock = async (movements: StockMovementRecord[]) => {
+    try {
+      if (movements.length !== 2) throw new Error('Transfer requires exactly 2 movements (out + in)');
+      const out = movements[0];
+      const inn = movements[1];
+      await transferStockMutation.execute({
+        productId: out.productId,
+        fromWarehouseId: out.warehouseId,
+        toWarehouseId: inn.warehouseId,
+        quantity: Math.abs(out.quantity),
+        unitCost: out.unitCostKes,
+        referenceDocument: out.referenceDocument,
+        notes: out.reason,
+      });
+      // Refetch to reconcile
+      stockMovements.refetch();
+      stockLevels.refetch();
+      productsCatalog.refetch();
+    } catch (err) {
+      console.error('Failed to transfer stock:', err);
+      throw err;
+    }
   };
 
   const handleAddAsset = (asset: FixedAssetRecord) => {
-    updateErpState((prev) => ({
-      ...prev,
-      fixedAssets: [asset, ...prev.fixedAssets],
-    }));
+    // FIXED ASSETS: No backend endpoint exists — classified as OUT OF SCOPE
+    // Keep local-only behavior for now; do not claim API backing
+    console.warn('[ERP] Fixed asset creation is local-only (no backend endpoint)');
+    // No state update since we don't have a fixed assets API hook yet
   };
 
-  const handleApprovePO = (poId: string) => {
-    const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
-    updateErpState((prev) => ({
-      ...prev,
-      purchaseOrders: prev.purchaseOrders.map((po) =>
-        po.id === poId
-          ? {
-              ...po,
-              status: 'APPROVED',
-              approvedBy: `${currentUser.fullName} (${currentUser.role})`,
-              approvedAt: timestamp,
-            }
-          : po
-      ),
-    }));
+  // Procurement mutations — API-backed
+  const handleApprovePO = async (poId: string) => {
+    try {
+      await approvePurchaseOrderMutation.execute(poId);
+      purchaseOrders.refetch();
+    } catch (err) {
+      console.error('Failed to approve PO:', err);
+      throw err;
+    }
   };
 
-  const handleCreatePO = (po: PurchaseOrderRecord) => {
-    updateErpState((prev) => ({
-      ...prev,
-      purchaseOrders: [po, ...prev.purchaseOrders],
-    }));
+  const handleCreatePO = async (po: PurchaseOrderRecord) => {
+    try {
+      await createPurchaseOrderMutation.execute({
+        branchId: po.branchId,
+        supplierId: po.supplierId,
+        poNumber: po.poNumber,
+        orderDate: po.orderDate,
+        totalAmount: po.totalAmountKes,
+        isApproved: false,
+      });
+      purchaseOrders.refetch();
+    } catch (err) {
+      console.error('Failed to create PO:', err);
+      throw err;
+    }
   };
 
-  const handleConfirmReceipt = (
+  const handleConfirmReceipt = async (
     grn: GoodsReceiptNoteRecord,
     movements: StockMovementRecord[],
     updatedProducts: ProductRecord[],
     bill?: SupplierBillRecord,
     journalEntry?: JournalEntry
   ) => {
-    // 1. Save GRN & Stock Movements
-    updateErpState((prev) => ({
-      ...prev,
-      goodsReceiptNotes: [grn, ...prev.goodsReceiptNotes],
-      stockMovements: [...movements, ...prev.stockMovements],
-      supplierBills: bill ? [bill, ...prev.supplierBills] : prev.supplierBills,
-      purchaseOrders: prev.purchaseOrders.map((po) =>
-        po.id === grn.poId ? { ...po, status: 'RECEIVED' } : po
-      ),
-    }));
-
-    // 2. Update product stock on hand
-    setProducts(updatedProducts);
-
-    // 3. Post atomic balanced AP journal entry if bill generated
-    if (journalEntry) {
-      handleAddJournalEntry(journalEntry);
+    try {
+      const selectedWarehouse = (warehouses.data || []).find((w: any) => w.id === grn.warehouseId);
+      const selectedPo = (purchaseOrders.data || []).find((p: any) => p.id === grn.poId);
+      const resolvedBranchId = selectedWarehouse?.branchId ?? selectedPo?.branchId;
+      // 1. Create GRN via API
+      await createGRNMutation.execute({
+        ...(resolvedBranchId ? { branchId: resolvedBranchId } : {}),
+        purchaseOrderId: grn.poId,
+        supplierId: grn.supplierId,
+        receivedDate: grn.receivedDate,
+        warehouseId: grn.warehouseId,
+        notes: grn.notes,
+        items: grn.items.map((item) => {
+          const matchedPoItem = selectedPo?.items?.find((pi: any) => pi.productId === item.productId);
+          return {
+            ...(matchedPoItem?.id ? { purchaseOrderItemId: matchedPoItem.id } : {}),
+            productId: item.productId,
+            orderedQty: item.quantityReceived,
+            receivedQty: item.quantityReceived,
+            acceptedQty: item.quantityReceived,
+            rejectedQty: 0,
+            unitCost: item.unitCostKes,
+            landedCost: item.unitCostKes,
+          };
+        }),
+      });
+      // 2. Update product stock on hand (optimistic)
+      setProducts(updatedProducts);
+      // 3. Post atomic balanced AP journal entry if bill generated
+      if (journalEntry) {
+        handleAddJournalEntry(journalEntry);
+      }
+      // 4. Refetch procurement data
+      grns.refetch();
+      purchaseOrders.refetch();
+      stockLevels.refetch();
+      productsCatalog.refetch();
+    } catch (err) {
+      console.error('Failed to confirm receipt:', err);
+      throw err;
     }
   };
 
-  const handleCreateSalesOrder = (so: SalesOrderRecord) => {
-    updateErpState((prev) => ({
-      ...prev,
-      salesOrders: [so, ...prev.salesOrders],
-    }));
+  const handleCreateSalesOrder = async (so: SalesOrderRecord) => {
+    try {
+      await createSalesOrderMutation.execute({
+        quotationId: so.quotationId,
+        customerId: so.customerId,
+        orderNumber: so.orderNumber,
+        totalAmount: so.totalAmountKes,
+        items: so.items.map((item) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          unitPrice: item.unitPriceKes,
+          taxRate: item.taxRate,
+        })),
+      });
+      salesOrders.refetch();
+      stockLevels.refetch();
+      productsCatalog.refetch();
+    } catch (err) {
+      console.error('Failed to create sales order:', err);
+      throw err;
+    }
   };
 
-  const handleAddSupplier = (supplier: SupplierRecord) => {
-    updateErpState((prev) => ({
-      ...prev,
-      suppliers: [supplier, ...prev.suppliers],
-    }));
+  const handleAddSupplier = async (supplier: SupplierRecord) => {
+    try {
+      await createSupplierMutation.execute({
+        name: supplier.name,
+        kraPin: supplier.kraPin,
+        email: supplier.email,
+        phone: supplier.phone,
+        paymentTermsDays: supplier.paymentTermsDays,
+      });
+      suppliers.refetch();
+    } catch (err) {
+      console.error('Failed to create supplier:', err);
+      throw err;
+    }
   };
 
-  const handleCreatePayrollRun = (run: PayrollRunRecord) => {
-    updateErpState((prev) => ({
-      ...prev,
-      payrollRuns: [run, ...prev.payrollRuns],
-    }));
+  // HR/Payroll mutations — API-backed
+  const handleCreatePayrollRun = async (run: PayrollRunRecord) => {
+    try {
+      await createPayrollRunMutation.execute({ month: toPayrollMonthNumber(run.month), year: run.year });
+      payrollRuns.refetch();
+    } catch (err) {
+      console.error('Failed to create payroll run:', err);
+      throw err;
+    }
   };
 
-  const handlePostPayrollToGl = (runId: string, journalEntry: JournalEntry) => {
-    // 1. Post balanced GL journal entry
-    handleAddJournalEntry(journalEntry);
-
-    // 2. Mark payroll run as POSTED_TO_GL
-    updateErpState((prev) => ({
-      ...prev,
-      payrollRuns: prev.payrollRuns.map((r) =>
-        r.id === runId
-          ? { ...r, status: 'POSTED_TO_GL', journalEntryId: journalEntry.id }
-          : r
-      ),
-    }));
+  const handlePostPayrollToGl = async (runId: string, journalEntry: JournalEntry) => {
+    try {
+      // 1. Post balanced GL journal entry
+      handleAddJournalEntry(journalEntry);
+      // 2. Approve payroll run via API (posts to GL on backend)
+      await approvePayrollRunMutation.execute(runId);
+      payrollRuns.refetch();
+    } catch (err) {
+      console.error('Failed to post payroll to GL:', err);
+      throw err;
+    }
   };
 
-  const handleAddEmployee = (emp: EmployeeRecord) => {
-    updateErpState((prev) => ({
-      ...prev,
-      employees: [emp, ...prev.employees],
-    }));
+  const handleAddEmployee = async (emp: EmployeeRecord) => {
+    try {
+      await createEmployeeMutation.execute({
+        userId: emp.userId || '',
+        departmentId: emp.departmentId,
+        employeeCode: emp.employeeCode,
+        nationalId: emp.nationalId,
+        kraPin: emp.kraPin,
+        nssfNumber: emp.nssfNumber,
+        nhifNumber: emp.nhifNumber,
+        basicSalary: emp.basicSalaryKes,
+        hireDate: emp.hireDate,
+        isActive: emp.isActive,
+      });
+      employees.refetch();
+      departments.refetch();
+    } catch (err) {
+      console.error('Failed to create employee:', err);
+      throw err;
+    }
   };
 
+  // ATTENDANCE & LEAVE: No backend endpoints exist — classified as OUT OF SCOPE
+  // Keep local-only behavior for now; do not claim API backing
   const handleSubmitLeave = (req: LeaveRequestRecord) => {
-    updateErpState((prev) => ({
-      ...prev,
-      leaveRequests: [req, ...prev.leaveRequests],
-    }));
+    console.warn('[ERP] Leave request submission is local-only (no backend endpoint)');
   };
 
   const handleUpdateLeaveStatus = (
     leaveId: string,
     status: 'APPROVED' | 'REJECTED'
   ) => {
-    updateErpState((prev) => ({
-      ...prev,
-      leaveRequests: prev.leaveRequests.map((l) =>
-        l.id === leaveId
-          ? { ...l, status, approvedBy: currentUser.fullName }
-          : l
-      ),
-    }));
+    console.warn('[ERP] Leave status update is local-only (no backend endpoint)');
   };
 
   const handleAddJournalEntry = (newEntry: JournalEntry) => {
@@ -708,7 +1128,18 @@ export default function App() {
     setEtimsQueue(baseline.etimsQueue);
     setCreditNotes(baseline.creditNotes);
     setIsSandbox(true);
-    setErpState(loadErpState());
+    // ERP is API-backed: reconcile by refetching server state (no localStorage reset)
+    productsCatalog.refetch();
+    warehouses.refetch();
+    stockLevels.refetch();
+    stockMovements.refetch();
+    purchaseOrders.refetch();
+    suppliers.refetch();
+    grns.refetch();
+    salesOrders.refetch();
+    departments.refetch();
+    employees.refetch();
+    payrollRuns.refetch();
     setAutomationRules(loadAutomationRules());
     setAutomationLogs(loadAutomationLogs());
     setNotifications(loadNotifications());
@@ -900,11 +1331,8 @@ export default function App() {
 
     // 4. Restore physical inventory if returned
     if (restoredStockMovements && restoredStockMovements.length > 0) {
-      updateErpState((prev) => ({
-        ...prev,
-        stockMovements: [...restoredStockMovements, ...prev.stockMovements],
-      }));
-
+      // Stock movements are API-backed; reconcile server state after the local
+      // product catalog optimism below instead of mutating a localStorage store.
       // Adjust product catalog stock quantities
       for (const m of restoredStockMovements) {
         setProducts((prev) =>
@@ -918,6 +1346,9 @@ export default function App() {
           )
         );
       }
+      stockMovements.refetch();
+      stockLevels.refetch();
+      productsCatalog.refetch();
     }
 
     // 5. Enqueue Credit Note to eTIMS queue & compliance outbox
@@ -1006,6 +1437,8 @@ export default function App() {
     if (path.startsWith('/accounting')) return 'ACCOUNTING';
     if (path.startsWith('/inventory')) return 'INVENTORY';
     if (path.startsWith('/procurement')) return 'PROCUREMENT';
+    if (path.startsWith('/sales-fulfillment')) return 'SALES';
+    if (path.startsWith('/sales-returns')) return 'SALES';
     if (path.startsWith('/hr')) return 'HR_PAYROLL';
     if (path.startsWith('/etims')) return 'ETIMS_COMPLIANCE';
     if (path.startsWith('/system')) return 'SYSTEM_ADMIN';
@@ -1029,55 +1462,56 @@ export default function App() {
       );
     }
 
-    // Chart of Accounts
+    // Chart of Accounts — Phase 4 API-wired
     if (currentPath === '/accounting/chart-of-accounts') {
-      return (
-        <ChartOfAccountsView
-          accounts={accounts}
-          onAddAccount={handleAddAccount}
-          userRole={currentUser.role}
-          journalEntries={journalEntries}
-        />
-      );
+      return <ChartOfAccountsApiView userRole={currentUser.role} />;
     }
 
-    // Accounts Receivable & Sales Invoices
+    // Accounts Receivable & Sales Invoices — Phase 4 API-wired
     if (currentPath === '/accounting/invoices') {
-      return (
-        <InvoicesView
-          invoices={invoices}
-          customers={customers}
-          products={products}
-          onCreateInvoice={handleCreateInvoice}
-          onRecordPayment={handleRecordPayment}
-          userRole={currentUser.role}
-          userFullName={currentUser.fullName}
-        />
-      );
+      return <InvoicesApiView userRole={currentUser.role} userFullName={currentUser.fullName} />;
     }
 
-    // Real-Time GAAP Financial Reports (P&L, Balance Sheet, Trial Balance)
+    // Real-Time GAAP Financial Reports (P&L, Balance Sheet, Trial Balance) - Live API
     if (currentPath === '/accounting/reports') {
       return (
-        <FinancialReportsView
-          accounts={accounts}
-          journalEntries={journalEntries}
-        />
+        <AccountingReportsView userRole={currentUser.role} />
       );
     }
 
-    // Journal Entries & Double-Entry General Ledger
+    // Phase 4: Supplier Bills (AP)
+    if (currentPath === '/accounting/supplier-bills') {
+      return <SupplierBillsView userRole={currentUser.role} />;
+    }
+
+    // Phase 4: Fiscal Periods
+    if (currentPath === '/accounting/fiscal-periods') {
+      return <FiscalPeriodsView userRole={currentUser.role} />;
+    }
+
+    // Phase 4: Tax Codes & VAT
+    if (currentPath === '/accounting/tax-codes') {
+      return <TaxCodesView userRole={currentUser.role} />;
+    }
+
+    // Phase 4: FX Rates
+    if (currentPath === '/accounting/fx-rates') {
+      return <FxRatesView userRole={currentUser.role} />;
+    }
+
+    // Phase 5: Budgets CRUD + variance (Phase 4 carry-forward)
+    if (currentPath === '/accounting/budgets') {
+      return <BudgetsView userRole={currentUser.role} />;
+    }
+
+    // Phase 5: Bank Reconciliation & M-Pesa (Phase 4 carry-forward)
+    if (currentPath === '/accounting/bank-reconciliation') {
+      return <BankReconciliationView userRole={currentUser.role} />;
+    }
+
+    // Journal Entries & Double-Entry General Ledger — Phase 4 API-wired
     if (currentPath === '/accounting/journal-entries') {
-      return (
-        <JournalEntriesView
-          entries={journalEntries}
-          accounts={accounts}
-          onAddEntry={handleAddJournalEntry}
-          onReverseEntry={handleReverseJournalEntry}
-          userRole={currentUser.role}
-          userFullName={currentUser.fullName}
-        />
-      );
+      return <JournalEntriesApiView userRole={currentUser.role} userFullName={currentUser.fullName} />;
     }
 
     // eTIMS Compliance (Phase 6)
@@ -1120,6 +1554,7 @@ export default function App() {
           currentPath={currentPath}
           onNavigate={(path: string) => setCurrentPath(path)}
           onSyncCustomers={(updated) => setCustomers(updated)}
+          onSyncDeals={(updated) => setDeals(updated)}
         />
       );
     }
@@ -1128,14 +1563,39 @@ export default function App() {
     if (currentPath.startsWith('/inventory')) {
       return (
         <InventoryView
-          products={products}
-          warehouses={erpState.warehouses}
-          warehouseStocks={erpState.warehouseStocks}
-          stockMovements={erpState.stockMovements}
-          fixedAssets={erpState.fixedAssets}
+          products={productsCatalog.data || []}
+          warehouses={warehouses.data || []}
+          warehouseStocks={stockLevels.data || []}
+          stockMovements={stockMovements.data || []}
+          fixedAssets={[]} // FIXED ASSETS: No backend endpoint — out of scope
+          loading={productsCatalog.loading || warehouses.loading || stockLevels.loading || stockMovements.loading}
+          error={(productsCatalog.error || warehouses.error || stockLevels.error || stockMovements.error)?.message ?? null}
+          onRetry={() => {
+            productsCatalog.refetch();
+            warehouses.refetch();
+            stockLevels.refetch();
+            stockMovements.refetch();
+          }}
           userRole={currentUser.role}
           userFullName={currentUser.fullName}
-          onAddProduct={handleAddProduct}
+          onAddProduct={async (product: ProductRecord) => {
+            try {
+              await createProductMutation.execute({
+                sku: product.sku,
+                name: product.name,
+                description: product.category,
+                costPrice: 0, // not in ProductRecord
+                sellingPrice: product.unitPriceKes,
+                taxClassification: product.taxCode === 'A' ? 'STANDARD_16' : product.taxCode === 'B' ? 'ZERO_RATED' : 'EXEMPT',
+                reorderLevel: product.reorderLevel,
+              });
+              productsCatalog.refetch();
+              stockLevels.refetch();
+            } catch (err) {
+              console.error('Failed to create product:', err);
+              throw err;
+            }
+          }}
           onPostAdjustment={handlePostStockAdjustment}
           onTransferStock={handleTransferStock}
           onAddAsset={handleAddAsset}
@@ -1147,16 +1607,24 @@ export default function App() {
     if (currentPath.startsWith('/procurement')) {
       return (
         <ProcurementView
-          purchaseOrders={erpState.purchaseOrders}
-          goodsReceiptNotes={erpState.goodsReceiptNotes}
-          suppliers={erpState.suppliers}
-          supplierBills={erpState.supplierBills}
-          salesOrders={erpState.salesOrders}
-          quotations={erpState.quotations}
+          purchaseOrders={purchaseOrders.data || []}
+          goodsReceiptNotes={grns.data || []}
+          suppliers={suppliers.data || []}
+          supplierBills={[]} // SUPPLIER BILLS: AP routes exist but not wired — out of scope
+          salesOrders={salesOrders.data || []}
+          quotations={[]} // QUOTATIONS: Router exists but not wired — out of scope
           products={products}
-          warehouses={erpState.warehouses}
+          warehouses={warehouses.data || []}
           branches={branches}
           customers={customers}
+          loading={purchaseOrders.loading || grns.loading || suppliers.loading || salesOrders.loading}
+          error={(purchaseOrders.error || grns.error || suppliers.error || salesOrders.error)?.message ?? null}
+          onRetry={() => {
+            purchaseOrders.refetch();
+            grns.refetch();
+            suppliers.refetch();
+            salesOrders.refetch();
+          }}
           userRole={currentUser.role}
           userFullName={currentUser.fullName}
           onApprovePO={handleApprovePO}
@@ -1168,24 +1636,14 @@ export default function App() {
       );
     }
 
-    // Operations: Human Resources & Statutory Payroll
-    if (currentPath.startsWith('/hr')) {
-      return (
-        <HrPayrollView
-          departments={erpState.departments}
-          employees={erpState.employees}
-          payrollRuns={erpState.payrollRuns}
-          attendance={erpState.attendance}
-          leaveRequests={erpState.leaveRequests}
-          userRole={currentUser.role}
-          userFullName={currentUser.fullName}
-          onAddEmployee={handleAddEmployee}
-          onCreatePayrollRun={handleCreatePayrollRun}
-          onPostPayrollToGl={handlePostPayrollToGl}
-          onSubmitLeave={handleSubmitLeave}
-          onUpdateLeaveStatus={handleUpdateLeaveStatus}
-        />
-      );
+    // Phase 5: Sales Fulfillment — allocate → ship → post invoice
+    if (currentPath.startsWith('/sales-fulfillment')) {
+      return <SalesFulfillmentView userRole={currentUser.role} />;
+    }
+
+    // Phase 5.4: Sales Returns & RMA
+    if (currentPath.startsWith('/sales-returns')) {
+      return <SalesReturnsView userRole={currentUser.role} />;
     }
 
     // Collaboration
@@ -1210,10 +1668,10 @@ export default function App() {
           invoices={invoices}
           products={products}
           customers={customers}
-          deals={crmState.deals}
-          suppliers={erpState.suppliers}
-          supplierBills={erpState.supplierBills}
-          employees={erpState.employees}
+          deals={deals}
+          suppliers={suppliers.data || []}
+          supplierBills={[]} // SUPPLIER BILLS: AP routes exist but not wired — out of scope
+          employees={employees.data || []}
           userRole={currentUser.role}
           userFullName={currentUser.fullName}
         />
@@ -1229,6 +1687,7 @@ export default function App() {
           onToggleRule={handleToggleRule}
           onRunEngine={handleRunAutomations}
           onCreateRule={handleCreateRule}
+          onDeleteRule={handleDeleteRule}
           userRole={currentUser.role}
           userFullName={currentUser.fullName}
         />
@@ -1265,9 +1724,9 @@ export default function App() {
           products={products}
           invoices={invoices}
           customers={customers}
-          purchaseOrders={erpState.purchaseOrders}
-          stockMovements={erpState.stockMovements}
-          warehouseStocks={erpState.warehouseStocks}
+          purchaseOrders={purchaseOrders.data || []}
+          stockMovements={stockMovements.data || []}
+          warehouseStocks={stockLevels.data || []}
           queueItems={etimsQueue}
           creditNotes={creditNotes}
           allUsers={SEED_USERS}
@@ -1282,33 +1741,73 @@ export default function App() {
       );
     }
 
+    // Phase 5.7: HR Payroll, Attendance & Leave
+    if (currentPath.startsWith('/hr/payroll')) {
+      return (
+        <HrPayrollView
+          departments={departments.data || []}
+          employees={employees.data || []}
+          payrollRuns={payrollRuns.data || []}
+          attendance={[]}
+          leaveRequests={[]}
+          userRole={currentUser.role}
+          userFullName={currentUser.fullName}
+          onAddEmployee={handleAddEmployee}
+          onCreatePayrollRun={handleCreatePayrollRun}
+          onPostPayrollToGl={handlePostPayrollToGl}
+          onSubmitLeave={handleSubmitLeave}
+          onUpdateLeaveStatus={handleUpdateLeaveStatus}
+        />
+      );
+    }
+
+    if (currentPath.startsWith('/hr/attendance')) {
+      return <AttendanceView userRole={currentUser.role} />;
+    }
+
+    if (currentPath.startsWith('/hr/leave')) {
+      return <LeaveView userRole={currentUser.role} />;
+    }
+
     // Fallback default
-    return (
-      <ChartOfAccountsView
-        accounts={accounts}
-        onAddAccount={handleAddAccount}
-        userRole={currentUser.role}
-        journalEntries={journalEntries}
-      />
-    );
+    return <ChartOfAccountsApiView userRole={currentUser.role} />;
   };
 
+  // -------------------------------------------------------------------------
+  // Startup + authentication gates (DEF-005 / DEF-006).
+  // A fresh or signed-out install never renders a protected business module.
+  // -------------------------------------------------------------------------
+  if (backendPhase === 'failed') {
+    return <StartupFailureScreen message={backendError} onRetry={retryStartup} />;
+  }
+
+  if (backendPhase === 'starting' || authPhase === 'restoring') {
+    return <StartupLoadingScreen />;
+  }
+
+  if (authPhase !== 'signed-in') {
+    return <SignInView initialError={authNotice} backendReady onAuthenticated={completeSignIn} />;
+  }
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F0F4F8] text-[#0F172A]">
-      {/* Persistent Left Sidebar */}
+    <div className="flex h-dvh w-full overflow-hidden bg-[#F0F4F8] text-[#0F172A]">
+      {/* Persistent Left Sidebar (drawer on mobile) */}
       <Sidebar
         currentPath={currentPath}
         onNavigate={(path: string) => setCurrentPath(path)}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
         userRole={currentUser.role}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
       {/* Main Execution Viewport */}
-      <div className="flex flex-1 flex-col overflow-hidden min-w-0">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden min-w-0">
         <TopBar
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
           onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
           branches={branches}
           activeBranch={activeBranch}
           onSelectBranch={(branch: Branch) => setActiveBranch(branch)}
@@ -1324,9 +1823,10 @@ export default function App() {
           notifications={notifications}
           onNotificationClick={(href) => href && setCurrentPath(href)}
           onClearNotifications={handleClearNotifications}
+          onSignOut={() => signOut()}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F0F4F8]">
+        <main className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F0F4F8]">
           {renderActiveView()}
         </main>
       </div>
@@ -1340,8 +1840,8 @@ export default function App() {
         customers={customers}
         invoices={invoices}
         products={products}
-        employees={erpState.employees}
-        deals={crmState.deals}
+        employees={employees.data || []}
+        deals={deals}
         onTriggerAutomations={handleRunAutomations}
       />
 
@@ -1364,6 +1864,89 @@ export default function App() {
         userRole={currentUser.role}
         taxpayerPin={etimsConfig.kraPin}
       />
+    </div>
+  );
+}
+
+/**
+ * Shown while PostgreSQL, migrations and the local HTTP API are still starting.
+ * Blocks module requests so views never render a premature "Failed to fetch".
+ */
+function StartupLoadingScreen() {
+  return (
+    <div className="flex h-dvh w-full items-center justify-center bg-[#F0F4F8] text-[#0F172A]">
+      <div className="flex max-w-md flex-col items-center gap-4 text-center">
+        <div className="flex h-11 w-11 items-center justify-center rounded bg-[#E03616] text-sm font-bold text-white">
+          IN
+        </div>
+        <div>
+          <h1 className="text-base font-semibold tracking-tight">Starting Innowit One</h1>
+          <p className="mt-1 text-xs text-[#54657E]">
+            Initializing the local database and business services. This usually takes a few seconds.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 text-xs font-medium text-[#334155]">
+          <Loader2 size={14} className="animate-spin text-[#E03616]" />
+          Preparing local services…
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Shown when the local stack cannot start (for example a missing runtime or a
+ * failed database initialization). Surfaces the real error with recovery
+ * options instead of letting pages fail later with "Failed to fetch".
+ */
+function StartupFailureScreen({
+  message,
+  onRetry,
+}: {
+  message: string | null;
+  onRetry: () => void;
+}) {
+  return (
+    <div className="flex h-dvh w-full items-center justify-center bg-[#F0F4F8] p-6 text-[#0F172A]">
+      <div className="w-full max-w-xl rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-sm">
+        <div className="flex items-start gap-3">
+          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+            <AlertTriangle size={16} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-base font-semibold tracking-tight">Local services failed to start</h1>
+            <p className="mt-1 text-xs leading-relaxed text-[#54657E]">
+              Innowit One could not start its local database or backend. The application cannot load
+              business data until this is resolved.
+            </p>
+          </div>
+        </div>
+
+        <pre className="mt-4 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-red-200 bg-red-50 p-3 text-[11px] leading-relaxed text-red-800">
+          {message || 'Unknown startup error.'}
+        </pre>
+
+        <div className="mt-4 rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] p-3 text-[11px] leading-relaxed text-[#334155]">
+          <p className="font-semibold">Common causes and fixes</p>
+          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#54657E]">
+            <li>Missing Microsoft Visual C++ 2015-2022 Redistributable (x64): install it and retry.</li>
+            <li>Port already in use: close other Innowit One instances and retry.</li>
+            <li>Antivirus blocking the bundled PostgreSQL binaries: allow the install folder.</li>
+          </ul>
+        </div>
+
+        <div className="mt-5 flex items-center justify-between">
+          <span className="text-[10px] font-mono text-[#94A3B8]">
+            Logs: %LOCALAPPDATA%\com.innowit.one\logs
+          </span>
+          <button
+            onClick={onRetry}
+            className="flex items-center gap-2 rounded-lg bg-[#1B2436] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#243048]"
+          >
+            <RefreshCw size={13} /> Retry startup
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

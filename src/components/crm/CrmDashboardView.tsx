@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { KPICard, KPICardGrid } from '@/components/ui/KPICard';
+import { Progress } from '@/components/ui/Progress';
 import {
   CustomerRecord,
   DealRecord,
@@ -89,6 +91,61 @@ export function CrmDashboardView({
     1
   );
 
+  const kpiCards = [
+    {
+      label: 'Active Pipeline',
+      value: formatKES(totalPipelineKes),
+      subtitle: `${activeDeals.length} open opportunities`,
+      icon: <Briefcase size={14} />,
+      iconColor: '#1B2436',
+      trend: { value: 12, label: 'vs last month', isPositive: true },
+      onClick: () => onNavigateTab('deals'),
+    },
+    {
+      label: 'Weighted Forecast',
+      value: formatKES(weightedForecastKes),
+      subtitle: 'Factored by stage win probability',
+      icon: <TrendingUp size={14} />,
+      iconColor: '#047857',
+      trend: { value: 8, label: 'vs last month', isPositive: true },
+    },
+    {
+      label: 'Won Revenue',
+      value: formatKES(totalWonRevenueKes),
+      subtitle: `${wonDeals.length} executed contracts`,
+      icon: <Trophy size={14} />,
+      iconColor: '#E03616',
+      trend: { value: 15, label: 'vs last month', isPositive: true },
+      onClick: () => onNavigateTab('deals'),
+    },
+    {
+      label: 'Win Rate',
+      value: `${winRate}%`,
+      subtitle: `${wonDeals.length} won vs ${lostDeals.length} lost`,
+      icon: <CheckCircle2 size={14} />,
+      iconColor: '#1B2436',
+      trend: { value: 3, label: 'pp vs last month', isPositive: true },
+    },
+    {
+      label: 'Active Accounts',
+      value: activeAccountsCount,
+      subtitle: 'Kenya enterprise clients',
+      icon: <Users size={14} />,
+      iconColor: '#1B2436',
+      trend: { value: 5, label: 'new this quarter', isPositive: true },
+      onClick: () => onNavigateTab('customers'),
+    },
+    {
+      label: 'Overdue Tasks',
+      value: overdueCount,
+      subtitle: overdueCount > 0 ? 'Requires prompt attention' : 'All tasks current',
+      icon: <AlertCircle size={14} />,
+      iconColor: overdueCount > 0 ? '#E03616' : '#94A3B8',
+      trend: { value: overdueCount > 0 ? -2 : 0, label: overdueCount > 0 ? 'urgent' : 'clear', isPositive: overdueCount === 0 },
+      onClick: () => onNavigateTab('tasks'),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       {/* Date Filter & Executive Header Bar */}
@@ -99,7 +156,7 @@ export function CrmDashboardView({
               <BarChart3 className="text-[#E03616]" size={18} />
               CRM Pipeline Intelligence & Performance Dashboard
             </h2>
-            <Badge variant="slateBlue">Real-Time</Badge>
+            <Badge variant="secondary">Real-Time</Badge>
           </div>
           <p className="mt-0.5 text-xs text-[#54657E]">
             Executive sales velocity, weighted opportunity forecasting, and sales representative quota attainment.
@@ -108,15 +165,13 @@ export function CrmDashboardView({
 
         {/* Date Filter Pills */}
         <div className="flex items-center gap-1 bg-[#F8FAFC] p-1 rounded-lg border border-[#D8E2EC]">
-          {(
-            [
-              { id: 'TODAY', label: 'Today' },
-              { id: 'WEEK', label: 'This Week' },
-              { id: 'MONTH', label: 'This Month' },
-              { id: 'QUARTER', label: 'This Quarter' },
-              { id: 'YTD', label: 'YTD' },
-            ] as const
-          ).map((item) => (
+          {([
+            { id: 'TODAY', label: 'Today' },
+            { id: 'WEEK', label: 'This Week' },
+            { id: 'MONTH', label: 'This Month' },
+            { id: 'QUARTER', label: 'This Quarter' },
+            { id: 'YTD', label: 'YTD' },
+          ] as const).map((item) => (
             <button
               key={item.id}
               onClick={() => setDateRange(item.id)}
@@ -133,104 +188,7 @@ export function CrmDashboardView({
       </div>
 
       {/* KPI Cards Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-        {/* Total Pipeline */}
-        <div
-          onClick={() => onNavigateTab('deals')}
-          className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs hover:border-[#CAD6E2] transition-colors cursor-pointer group"
-        >
-          <div className="flex items-center justify-between text-xs text-[#54657E]">
-            <span className="font-bold uppercase text-[10px] tracking-wider">Active Pipeline</span>
-            <Briefcase size={14} className="text-[#1B2436] group-hover:text-[#E03616] transition-colors" />
-          </div>
-          <div className="mt-2 text-base font-bold font-mono text-[#0F172A] tabular-nums truncate">
-            {formatKES(totalPipelineKes)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#64748B]">
-            {activeDeals.length} open opportunities
-          </div>
-        </div>
-
-        {/* Weighted Forecast */}
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#54657E]">
-            <span className="font-bold uppercase text-[10px] tracking-wider">Weighted Forecast</span>
-            <TrendingUp size={14} className="text-emerald-700" />
-          </div>
-          <div className="mt-2 text-base font-bold font-mono text-emerald-800 tabular-nums truncate">
-            {formatKES(weightedForecastKes)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#64748B]">
-            Factored by stage win probability
-          </div>
-        </div>
-
-        {/* Realized Won Revenue */}
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#54657E]">
-            <span className="font-bold uppercase text-[10px] tracking-wider">Won Revenue</span>
-            <Trophy size={14} className="text-[#E03616]" />
-          </div>
-          <div className="mt-2 text-base font-bold font-mono text-[#E03616] tabular-nums truncate">
-            {formatKES(totalWonRevenueKes)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#64748B]">
-            {wonDeals.length} executed contracts
-          </div>
-        </div>
-
-        {/* Win Rate */}
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#54657E]">
-            <span className="font-bold uppercase text-[10px] tracking-wider">Win Rate</span>
-            <CheckCircle2 size={14} className="text-[#1B2436]" />
-          </div>
-          <div className="mt-2 text-base font-bold font-mono text-[#0F172A] tabular-nums">
-            {winRate}%
-          </div>
-          <div className="mt-1 text-[11px] text-[#64748B]">
-            {wonDeals.length} won vs {lostDeals.length} lost
-          </div>
-        </div>
-
-        {/* Active Accounts */}
-        <div
-          onClick={() => onNavigateTab('customers')}
-          className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs hover:border-[#CAD6E2] transition-colors cursor-pointer group"
-        >
-          <div className="flex items-center justify-between text-xs text-[#54657E]">
-            <span className="font-bold uppercase text-[10px] tracking-wider">Active Accounts</span>
-            <Users size={14} className="text-[#1B2436] group-hover:text-[#E03616] transition-colors" />
-          </div>
-          <div className="mt-2 text-base font-bold font-mono text-[#0F172A] tabular-nums">
-            {activeAccountsCount}
-          </div>
-          <div className="mt-1 text-[11px] text-[#64748B]">
-            Kenya enterprise clients
-          </div>
-        </div>
-
-        {/* Overdue Tasks */}
-        <div
-          onClick={() => onNavigateTab('tasks')}
-          className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs hover:border-[#CAD6E2] transition-colors cursor-pointer group"
-        >
-          <div className="flex items-center justify-between text-xs text-[#54657E]">
-            <span className="font-bold uppercase text-[10px] tracking-wider">Overdue Tasks</span>
-            <AlertCircle size={14} className={overdueCount > 0 ? 'text-[#E03616]' : 'text-slate-400'} />
-          </div>
-          <div
-            className={`mt-2 text-base font-bold font-mono tabular-nums ${
-              overdueCount > 0 ? 'text-[#E03616]' : 'text-slate-700'
-            }`}
-          >
-            {overdueCount}
-          </div>
-          <div className="mt-1 text-[11px] text-[#64748B]">
-            Requires prompt attention
-          </div>
-        </div>
-      </div>
+      <KPICardGrid cards={kpiCards} columns={5} gap={3} />
 
       {/* Main Grid: Funnel Stages & Sales Rep Leaderboard */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -241,12 +199,14 @@ export function CrmDashboardView({
               <h3 className="font-bold text-sm text-[#0F172A]">Sales Opportunity Funnel</h3>
               <p className="text-xs text-[#54657E]">Volume and total value by commercial stage</p>
             </div>
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => onNavigateTab('deals')}
-              className="text-xs font-semibold text-[#E03616] hover:underline flex items-center gap-1 cursor-pointer"
+              className="flex items-center gap-1"
             >
               Kanban View <ArrowRight size={12} />
-            </button>
+            </Button>
           </div>
 
           <div className="space-y-3 pt-1">
@@ -322,18 +282,15 @@ export function CrmDashboardView({
                   </div>
 
                   {/* Quota Progress Bar */}
-                  <div className="w-full h-2 rounded-full bg-[#D8E2EC] overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${
-                        attainment >= 80
-                          ? 'bg-emerald-600'
-                          : attainment >= 60
-                          ? 'bg-[#E03616]'
-                          : 'bg-[#1B2436]'
-                      }`}
-                      style={{ width: `${Math.min(100, attainment)}%` }}
-                    />
-                  </div>
+                  <Progress
+                    value={Math.min(100, attainment)}
+                    max={100}
+                    size="sm"
+                    variant={attainment >= 80 ? 'success' : attainment >= 60 ? 'warning' : 'default'}
+                    showLabel
+                    label={`Target: ${formatKES(rep.monthlyQuotaKes)}`}
+                    className="w-full"
+                  />
 
                   <div className="flex items-center justify-between text-[11px] text-[#54657E] font-mono">
                     <span>Target: {formatKES(rep.monthlyQuotaKes)}</span>

@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Tabs, TabPanel } from '@/components/ui/Tabs';
 import {
   UserRole,
   ChannelRecord,
@@ -51,6 +53,12 @@ interface CollaborationViewProps {
 }
 
 type CollaborationTab = 'chat' | 'notes' | 'files';
+
+const tabConfig: { id: CollaborationTab; label: string; icon: React.ElementType }[] = [
+  { id: 'chat', label: 'Channels & Messages', icon: MessageSquare },
+  { id: 'notes', label: 'Living Notes & Docs', icon: BookOpen },
+  { id: 'files', label: 'Workspace Files & Vault', icon: FolderKanban },
+];
 
 export function CollaborationView({
   userFullName,
@@ -334,7 +342,7 @@ export function CollaborationView({
 
   return (
     <div className="space-y-5">
-      {/* Top Workspace Collaboration Header */}
+      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-4">
         <div>
           <div className="flex items-center gap-2.5">
@@ -342,125 +350,76 @@ export function CollaborationView({
               <MessageSquare className="text-[#E03616]" size={22} />
               Team Collaboration Engine
             </h1>
-            <Badge variant="slateBlue">Phase 2 Core</Badge>
+            <Badge variant="secondary">Phase 2 Core</Badge>
           </div>
           <p className="mt-0.5 text-xs text-[#54657E]">
-            Channels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and demonstration huddles.
+            Channels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and offline huddle notes (media unavailable).
           </p>
         </div>
 
-        {/* Global Action Pill: Demonstration Huddle Launcher */}
+        {/* Global Action: Huddle launcher (media unavailable) */}
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => setIsHuddleOpen(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#E03616] text-white hover:bg-[#C72E14] text-xs font-bold transition-all shadow-xs cursor-pointer group"
+            className="flex items-center gap-2 text-xs"
+            title="Huddles are unavailable in this build: no real-time media service is provisioned"
+            disabled
           >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-            </span>
-            <Video size={14} />
-            <span>Join Huddle (#{activeChannel?.name || 'general'})</span>
-          </button>
+            <Video size={14} className="text-slate-400" />
+            <span className="text-slate-400">Huddle (unavailable)</span>
+          </Button>
         </div>
       </div>
 
-      {/* Primary Sub-Tabs Navigation (Channels & Chat, Living Notes, Workspace Files Vault) */}
-      <div className="flex items-center justify-between border-b border-[#D8E2EC] bg-white px-2 py-1.5 rounded-xl shadow-xs">
-        <div className="flex items-center space-x-1">
-          <button
-            type="button"
-            onClick={() => handleTabChange('chat')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === 'chat'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <MessageSquare size={14} className={activeTab === 'chat' ? 'text-[#E03616]' : ''} />
-            <span>Channels & Messages</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-              activeTab === 'chat' ? 'bg-[#27334D] text-white' : 'bg-[#E8EEF5] text-[#1B2436]'
-            }`}>
-              {collabState.channels.length}
-            </span>
-          </button>
+      {/* Primary Sub-Tabs Navigation */}
+      <Tabs
+        tabs={tabConfig.map((tab, index) => ({
+          id: tab.id,
+          label: tab.label,
+          icon: <tab.icon size={14} />,
+          badge: tab.id === 'chat' ? collabState.channels.length :
+                 tab.id === 'notes' ? collabState.notes.length :
+                 collabState.files.length,
+        }))}
+        activeTab={activeTab}
+        onChange={(tabId: string) => handleTabChange(tabId as CollaborationTab)}
+        variant="pills"
+        fullWidth
+      />
 
-          <button
-            type="button"
-            onClick={() => handleTabChange('notes')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === 'notes'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <BookOpen size={14} className={activeTab === 'notes' ? 'text-[#E03616]' : ''} />
-            <span>Living Notes & Docs</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-              activeTab === 'notes' ? 'bg-[#27334D] text-white' : 'bg-[#E8EEF5] text-[#1B2436]'
-            }`}>
-              {collabState.notes.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('files')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === 'files'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <FolderKanban size={14} className={activeTab === 'files' ? 'text-[#E03616]' : ''} />
-            <span>Workspace Files & Vault</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-              activeTab === 'files' ? 'bg-[#27334D] text-white' : 'bg-[#E8EEF5] text-[#1B2436]'
-            }`}>
-              {collabState.files.length}
-            </span>
-          </button>
-        </div>
-
-        {/* Status indicator */}
-        <div className="hidden md:flex items-center gap-2 text-[11px] text-[#54657E] font-mono pr-2">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          <span>Real-time State: Synced (Local V2)</span>
-        </div>
-      </div>
-
-      {/* Tab 1: Channels & Messages Core */}
-      {activeTab === 'chat' && (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-0 rounded-2xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs min-h-[620px]">
-          {/* Left Column (30% Slate Blue Channel Sidebar) */}
-          <div className="md:col-span-4 lg:col-span-3 border-r border-[#243048] bg-[#1B2436] p-3 flex flex-col justify-between text-slate-200">
+      {/* Tab Panels */}
+      <TabPanel id="chat" activeTab={activeTab}>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-0 rounded-2xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs min-h-[480px] md:min-h-[620px]">
+          {/* Left Column - Channel Sidebar */}
+          <div className="md:col-span-4 lg:col-span-3 border-b md:border-b-0 md:border-r border-[#243048] bg-[#1B2436] p-3 flex flex-col justify-between text-slate-200 max-h-[280px] md:max-h-none md:min-h-[620px]">
             <div className="space-y-3">
               {/* Channel Header + Create Button */}
               <div className="flex items-center justify-between px-2 pt-1">
                 <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
                   Workspace Channels
                 </span>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setIsCreateChannelOpen(true)}
-                  className="p-1 rounded text-slate-300 hover:text-white hover:bg-[#27334D] transition-colors cursor-pointer"
                   title="Create Channel"
+                  aria-label="Create Channel"
                 >
                   <Plus size={15} />
-                </button>
+                </Button>
               </div>
 
               {/* Quick Channel Search */}
               <div className="relative px-1">
                 <Search size={12} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
+                <Input
                   type="text"
                   placeholder="Jump to channel..."
                   value={channelSearch}
                   onChange={(e) => setChannelSearch(e.target.value)}
-                  className="w-full rounded-lg border border-[#2D3A52] bg-[#141B29] pl-7 pr-2.5 py-1 text-[11px] text-white placeholder-slate-400 focus:border-[#E03616] focus:outline-none"
+                  className="rounded-lg border border-[#2D3A52] bg-[#141B29] pl-7 pr-2.5 py-1 text-[11px] text-white placeholder-slate-400 focus:border-[#E03616] focus:outline-none"
                 />
               </div>
 
@@ -515,27 +474,28 @@ export function CollaborationView({
             <div className="pt-3 border-t border-[#2D3A52] text-[11px] text-slate-300 px-2 space-y-2 bg-[#161E2E] -mx-3 -mb-3 p-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#E03616] animate-ping" />
-                  <span className="text-white font-semibold text-xs">Live Audio Huddle</span>
+                  <span className="h-2 w-2 rounded-full bg-slate-500" />
+                  <span className="text-white font-semibold text-xs">Huddle (unavailable)</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsHuddleOpen(true)}
                   className="text-[10px] text-[#E03616] hover:underline font-bold cursor-pointer"
+                  title="Huddles are unavailable: no real-time media service is provisioned"
                 >
-                  Join (4 Active)
+                  Details
                 </button>
               </div>
               <div className="text-[10px] text-slate-400">
-                Encrypted in-browser WebRTC signaling simulation.
+                No real-time media service is provisioned in this build.
               </div>
             </div>
           </div>
 
-          {/* Right Column (60% Alpine Frost / Main Chat Room) */}
-          <div className="md:col-span-8 lg:col-span-9 flex flex-col justify-between p-4 bg-white relative">
+          {/* Right Column - Main Chat Room */}
+          <div className="md:col-span-8 lg:col-span-9 flex flex-col justify-between p-3 sm:p-4 bg-white relative min-h-[420px] md:min-h-[620px]">
             {/* Channel Header Bar */}
-            <div className="border-b border-[#D8E2EC] pb-3 mb-2 flex items-center justify-between">
+            <div className="border-b border-[#D8E2EC] pb-3 mb-2 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-base font-bold text-[#0F172A] flex items-center gap-1 font-mono">
@@ -546,7 +506,7 @@ export function CollaborationView({
                     )}
                     {activeChannel.name}
                   </span>
-                  <Badge variant="frost" className="text-[10px] text-[#1B2436] font-mono">
+                  <Badge variant="default" className="text-[10px] text-[#1B2436] font-mono">
                     <Users size={11} className="mr-1 inline text-[#54657E]" />
                     {activeChannel.memberCount} members
                   </Badge>
@@ -563,29 +523,28 @@ export function CollaborationView({
 
               {/* Action Bar */}
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
+                <Button
+                  variant={filterPinnedOnly ? 'primary' : 'outline'}
+                  size="sm"
                   onClick={() => setFilterPinnedOnly(!filterPinnedOnly)}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                    filterPinnedOnly
-                      ? 'bg-[#E03616]/10 text-[#E03616] border-[#E03616]/30 font-semibold'
-                      : 'border-[#D8E2EC] text-[#54657E] hover:bg-[#F0F4F8]'
-                  }`}
                   title="Filter Pinned Messages"
+                  className="flex items-center gap-1"
                 >
                   <Pin size={12} className={filterPinnedOnly ? 'rotate-45' : ''} />
                   <span>Pinned</span>
-                </button>
+                </Button>
 
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setIsHuddleOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#1B2436] text-white hover:bg-[#27334D] text-xs font-semibold transition-colors cursor-pointer shadow-xs"
-                  title="Start Huddle in this Channel"
+                  title="Huddles unavailable: no real-time media service provisioned"
+                  disabled
+                  className="flex items-center gap-1.5"
                 >
                   <Video size={13} className="text-[#E03616]" />
-                  <span>Huddle</span>
-                </button>
+                  <span className="text-slate-400">Huddle (off)</span>
+                </Button>
               </div>
             </div>
 
@@ -631,10 +590,9 @@ export function CollaborationView({
             </div>
           </div>
         </div>
-      )}
+      </TabPanel>
 
-      {/* Tab 2: Living Notes & Knowledge Docs */}
-      {activeTab === 'notes' && (
+      <TabPanel id="notes" activeTab={activeTab}>
         <SharedNotesView
           notes={collabState.notes}
           onCreateNote={handleCreateNote}
@@ -643,17 +601,16 @@ export function CollaborationView({
           currentUserName={userFullName}
           currentUserRole={userRole}
         />
-      )}
+      </TabPanel>
 
-      {/* Tab 3: Workspace Files Vault */}
-      {activeTab === 'files' && (
+      <TabPanel id="files" activeTab={activeTab}>
         <WorkspaceFilesView
           files={collabState.files}
           onUploadFile={handleUploadFile}
           onDeleteFile={handleDeleteFile}
           currentUserName={userFullName}
         />
-      )}
+      </TabPanel>
 
       {/* Slide-Out Thread Drawer */}
       <ThreadDrawer
@@ -672,7 +629,7 @@ export function CollaborationView({
         currentUserId={userId}
       />
 
-      {/* Huddle Demonstration Modal */}
+      {/* Huddle notes panel (media unavailable) */}
       <HuddleModal
         isOpen={isHuddleOpen}
         onClose={() => setIsHuddleOpen(false)}

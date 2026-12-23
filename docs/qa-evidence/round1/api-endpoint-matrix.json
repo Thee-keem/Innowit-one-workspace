@@ -1,0 +1,2033 @@
+{
+  "probedAt": "2026-12-04T10:34:47.305Z",
+  "apiBase": "http://localhost:3001/api",
+  "gitHead": "403998205f37e8ce0ea27e07004b73d03c9bf114",
+  "user": {
+    "email": "finance@innowit.ke",
+    "role": "FINANCE_MANAGER"
+  },
+  "totals": {
+    "endpoints": 210,
+    "ok": 50,
+    "routeMissing": 37,
+    "notFoundResource": 55,
+    "validation": 64,
+    "auth": 4,
+    "serverError": 0
+  },
+  "routeMissing": [
+    {
+      "method": "POST",
+      "clientPath": "/customers/${id}/archive",
+      "resolved": "/customers/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/customers/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/customers/check-duplicates",
+      "resolved": "/customers/check-duplicates",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/customers/check-duplicates not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/contacts/${id}",
+      "resolved": "/contacts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route PUT /api/contacts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2 not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/contacts/${id}/archive",
+      "resolved": "/contacts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/contacts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/customers/${customerId}/contacts/${contactId}/primary",
+      "resolved": "/customers/x/contacts/x/primary",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/customers/x/contacts/x/primary not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/customers/${customerId}/activities",
+      "resolved": "/customers/x/activities",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/customers/x/activities not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/customers/${customerId}/activities",
+      "resolved": "/customers/x/activities",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/customers/x/activities not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/tasks/${id}/complete",
+      "resolved": "/tasks/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/complete",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/tasks/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/complete not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/tasks/${id}/snooze",
+      "resolved": "/tasks/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/snooze",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/tasks/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/snooze not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/sales-reps/${userId}/quotas",
+      "resolved": "/sales-reps/dbd305b2-2df4-4acc-b9bc-c1db339dd4b9/quotas",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/sales-reps/dbd305b2-2df4-4acc-b9bc-c1db339dd4b9/quotas not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/sales-reps/${userId}/commissions",
+      "resolved": "/sales-reps/dbd305b2-2df4-4acc-b9bc-c1db339dd4b9/commissions",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/sales-reps/dbd305b2-2df4-4acc-b9bc-c1db339dd4b9/commissions not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/sales-reps/commissions/calculate",
+      "resolved": "/sales-reps/commissions/calculate",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/sales-reps/commissions/calculate not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/crm/premium/custom-fields/${entityType}",
+      "resolved": "/crm/premium/custom-fields/Invoice",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/crm/premium/custom-fields/Invoice not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/crm/premium/custom-fields",
+      "resolved": "/crm/premium/custom-fields",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/crm/premium/custom-fields not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/crm/premium/custom-fields/${entityType}/${entityId}/values",
+      "resolved": "/crm/premium/custom-fields/Invoice/x/values",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/crm/premium/custom-fields/Invoice/x/values not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/crm/premium/custom-fields/${entityType}/${entityId}/values",
+      "resolved": "/crm/premium/custom-fields/Invoice/x/values",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/crm/premium/custom-fields/Invoice/x/values not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/crm/premium/workflows",
+      "resolved": "/crm/premium/workflows",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/crm/premium/workflows not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/crm/premium/workflows",
+      "resolved": "/crm/premium/workflows",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/crm/premium/workflows not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/crm/premium/workflows/${id}/toggle",
+      "resolved": "/crm/premium/workflows/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/toggle",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/crm/premium/workflows/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/toggle not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/accounts/${id}/ledger",
+      "resolved": "/accounting/accounts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/ledger",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/accounts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/ledger not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/journals",
+      "resolved": "/accounting/journals",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/journals not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/journals/${id}",
+      "resolved": "/accounting/journals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/journals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2 not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/journals",
+      "resolved": "/accounting/journals",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/journals not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/journals/${id}/reverse",
+      "resolved": "/accounting/journals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/reverse",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/journals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/reverse not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/invoices/${id}/void",
+      "resolved": "/invoices/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/void",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/invoices/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/void not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/bank-statements/${statementLineId}/match",
+      "resolved": "/accounting/bank-statements/x/match",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/bank-statements/x/match not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/bank-statements/${statementLineId}/unmatch",
+      "resolved": "/accounting/bank-statements/x/unmatch",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/bank-statements/x/unmatch not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/mpesa/stk-push",
+      "resolved": "/accounting/mpesa/stk-push",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/mpesa/stk-push not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/fiscal-years",
+      "resolved": "/accounting/fiscal-years",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/fiscal-years not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/fx-rates",
+      "resolved": "/accounting/fx-rates",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/fx-rates not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/fx-rates",
+      "resolved": "/accounting/fx-rates",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/fx-rates not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/reports/fx-revaluation",
+      "resolved": "/accounting/reports/fx-revaluation",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/reports/fx-revaluation not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/reports/profit-loss",
+      "resolved": "/accounting/reports/profit-loss",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/reports/profit-loss not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/suppliers/${id}/archive",
+      "resolved": "/suppliers/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/suppliers/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/employees/${id}/archive",
+      "resolved": "/employees/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/employees/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/etims/status",
+      "resolved": "/etims/status",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/etims/status not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/etims/invoices",
+      "resolved": "/etims/invoices",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/etims/invoices not found\",\"code\":\"NOT_FOUND\"}"
+    }
+  ],
+  "serverError": [],
+  "authError": [
+    {
+      "method": "DELETE",
+      "clientPath": "/channels/${id}",
+      "resolved": "/channels/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 403,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Insufficient permissions\",\"code\":\"FORBIDDEN\",\"required\":[\"SUPER_ADMIN\",\"ADMIN\"],\"current\":\"FINANCE_MANAGER\"}"
+    },
+    {
+      "method": "DELETE",
+      "clientPath": "/purchase-orders/${id}",
+      "resolved": "/purchase-orders/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 403,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Insufficient permissions\",\"code\":\"FORBIDDEN\",\"required\":[\"SUPER_ADMIN\",\"ADMIN\"],\"current\":\"FINANCE_MANAGER\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/organizations",
+      "resolved": "/organizations",
+      "status": 403,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Insufficient permissions\",\"code\":\"FORBIDDEN\",\"required\":[\"SUPER_ADMIN\"],\"current\":\"FINANCE_MANAGER\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/organizations/${id}",
+      "resolved": "/organizations/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 403,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Insufficient permissions\",\"code\":\"FORBIDDEN\",\"required\":[\"SUPER_ADMIN\"],\"current\":\"FINANCE_MANAGER\"}"
+    }
+  ],
+  "all": [
+    {
+      "method": "GET",
+      "clientPath": "/channels",
+      "resolved": "/channels",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/channels/${id}",
+      "resolved": "/channels/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Channel not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/channels",
+      "resolved": "/channels",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"name\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/channels/${id}",
+      "resolved": "/channels/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Channel not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/channels/${id}/archive",
+      "resolved": "/channels/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Channel not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/channels/${id}/unarchive",
+      "resolved": "/channels/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/unarchive",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Channel not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "DELETE",
+      "clientPath": "/channels/${id}",
+      "resolved": "/channels/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 403,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Insufficient permissions\",\"code\":\"FORBIDDEN\",\"required\":[\"SUPER_ADMIN\",\"ADMIN\"],\"current\":\"FINANCE_MANAGER\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/channels/${channelId}/members",
+      "resolved": "/channels/x/members",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid channel ID\"}]}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/channels/${channelId}/members",
+      "resolved": "/channels/x/members",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid channel ID\"}]}"
+    },
+    {
+      "method": "DELETE",
+      "clientPath": "/channels/${channelId}/members/${userId}",
+      "resolved": "/channels/x/members/dbd305b2-2df4-4acc-b9bc-c1db339dd4b9",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid UUID\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/conversations",
+      "resolved": "/conversations",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/conversations/${id}",
+      "resolved": "/conversations/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Conversation not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/conversations",
+      "resolved": "/conversations",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"recipientId\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/conversations/group",
+      "resolved": "/conversations/group",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"name\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"participantIds\",\"message\":\"Invalid input: ex"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/conversations/${conversationId}/read",
+      "resolved": "/conversations/x/read",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid conversation ID\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/messages",
+      "resolved": "/messages",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"cursor\":null,\"limit\":50,\"hasMore\":false}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/messages/search",
+      "resolved": "/messages/search",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Query validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"q\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/messages/${id}",
+      "resolved": "/messages/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Message not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/messages",
+      "resolved": "/messages",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"content\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"idempotencyKey\",\"message\":\"Invalid input:"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/messages/${id}",
+      "resolved": "/messages/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"content\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "DELETE",
+      "clientPath": "/messages/${id}",
+      "resolved": "/messages/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Message not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/messages/${id}/pin",
+      "resolved": "/messages/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/pin",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Message not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "DELETE",
+      "clientPath": "/messages/${id}/pin",
+      "resolved": "/messages/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/pin",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Message not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/messages/${id}/reactions",
+      "resolved": "/messages/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/reactions",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"emoji\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "DELETE",
+      "clientPath": "/messages/${id}/reactions/${emoji}",
+      "resolved": "/messages/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/reactions/x",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Message not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/messages/${id}/reactions",
+      "resolved": "/messages/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/reactions",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Message not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/messages/${parentId}/thread",
+      "resolved": "/messages/x/thread",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid message ID\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/notifications",
+      "resolved": "/notifications",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/notifications/unread-count",
+      "resolved": "/notifications/unread-count",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":{\"count\":0}}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/notifications/${id}/read",
+      "resolved": "/notifications/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/read",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Notification not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/notifications/read-all",
+      "resolved": "/notifications/read-all",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"success\":true}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/notifications/preferences",
+      "resolved": "/notifications/preferences",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":{\"desktopEnabled\":true,\"previewEnabled\":false,\"mutedChannels\":[],\"mutedUsers\":[]}}"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/notifications/preferences",
+      "resolved": "/notifications/preferences",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":{\"id\":\"d5bcfb07-06b5-434e-add8-64bc5d1bec89\",\"organizationId\":\"72aafc99-756a-4124-911e-22d790050d25\",\"userId\":\"22c4c56f-d436-45c9-80bb-27592f459c11\",\"desktopEnabled\":true,\"previewEnabled\":fals"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/attachments/init",
+      "resolved": "/attachments/init",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"fileName\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"mimeType\",\"message\":\"Invalid input: expe"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/attachments/${id}/complete",
+      "resolved": "/attachments/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/complete",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Attachment not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/attachments/${id}",
+      "resolved": "/attachments/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Attachment not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/attachments/${id}/download",
+      "resolved": "/attachments/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/download",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Attachment not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "DELETE",
+      "clientPath": "/attachments/${id}",
+      "resolved": "/attachments/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Attachment not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/meetings",
+      "resolved": "/meetings",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/meetings/${id}",
+      "resolved": "/meetings/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Meeting not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/meetings",
+      "resolved": "/meetings",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"participantIds required for DIRECT/GROUP meetings\",\"code\":\"VALIDATION_ERROR\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/meetings/${id}/join",
+      "resolved": "/meetings/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/join",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Meeting not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/meetings/${id}/leave",
+      "resolved": "/meetings/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/leave",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"success\":true}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/meetings/${id}/end",
+      "resolved": "/meetings/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/end",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Meeting not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/customers",
+      "resolved": "/customers",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/customers/${id}",
+      "resolved": "/customers/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Customer not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/customers",
+      "resolved": "/customers",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"customerCode\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"name\",\"message\":\"Invalid input: expe"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/customers/${id}",
+      "resolved": "/customers/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Customer not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/customers/${id}/archive",
+      "resolved": "/customers/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/customers/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/customers/check-duplicates",
+      "resolved": "/customers/check-duplicates",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/customers/check-duplicates not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/customers/${customerId}/contacts",
+      "resolved": "/customers/x/contacts",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"customerId\",\"message\":\"Invalid UUID\"}]}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/customers/${customerId}/contacts",
+      "resolved": "/customers/x/contacts",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"customerId\",\"message\":\"Invalid UUID\"}]}"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/contacts/${id}",
+      "resolved": "/contacts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route PUT /api/contacts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2 not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/contacts/${id}/archive",
+      "resolved": "/contacts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/contacts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/customers/${customerId}/contacts/${contactId}/primary",
+      "resolved": "/customers/x/contacts/x/primary",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/customers/x/contacts/x/primary not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/customers/${customerId}/activities",
+      "resolved": "/customers/x/activities",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/customers/x/activities not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/customers/${customerId}/activities",
+      "resolved": "/customers/x/activities",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/customers/x/activities not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/deals",
+      "resolved": "/deals",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/deals/${id}",
+      "resolved": "/deals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Deal not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/deals",
+      "resolved": "/deals",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"customerId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"assignedToId\",\"message\":\"Invalid input"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/deals/${id}",
+      "resolved": "/deals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Deal not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/deals/${id}/stage",
+      "resolved": "/deals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/stage",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"stage\",\"message\":\"Invalid option: expected one of \\\"NEW_LEAD\\\"|\\\"CONTACTED\\\"|\\\"QUALIFIED\\\"|\\\"PROPOSAL\\\"|\\\"NEGOTIATION\\\"|\\\"CL"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/deals/${id}/reopen",
+      "resolved": "/deals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/reopen",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"reason\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/deals/${id}/stage-history",
+      "resolved": "/deals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/stage-history",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Deal not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/tasks",
+      "resolved": "/tasks",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/tasks",
+      "resolved": "/tasks",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"title\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"assignedToId\",\"message\":\"Invalid input: exp"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/tasks/${id}",
+      "resolved": "/tasks/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Task not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/tasks/${id}/complete",
+      "resolved": "/tasks/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/complete",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/tasks/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/complete not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/tasks/${id}/snooze",
+      "resolved": "/tasks/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/snooze",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/tasks/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/snooze not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/tasks/upcoming",
+      "resolved": "/tasks/upcoming",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid task ID\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/sales-reps/performance",
+      "resolved": "/sales-reps/performance",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/sales-reps/${userId}/quotas",
+      "resolved": "/sales-reps/dbd305b2-2df4-4acc-b9bc-c1db339dd4b9/quotas",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/sales-reps/dbd305b2-2df4-4acc-b9bc-c1db339dd4b9/quotas not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/sales-reps/quotas",
+      "resolved": "/sales-reps/quotas",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"userId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"periodStart\",\"message\":\"Invalid input: exp"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/sales-reps/${userId}/commissions",
+      "resolved": "/sales-reps/dbd305b2-2df4-4acc-b9bc-c1db339dd4b9/commissions",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/sales-reps/dbd305b2-2df4-4acc-b9bc-c1db339dd4b9/commissions not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/sales-reps/commissions/calculate",
+      "resolved": "/sales-reps/commissions/calculate",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/sales-reps/commissions/calculate not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/crm/analytics/dashboard",
+      "resolved": "/crm/analytics/dashboard",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":{\"period\":{\"start\":\"2026-11-03T21:00:00.000Z\",\"end\":\"2026-12-04T20:59:59.999Z\"},\"currency\":\"KES\",\"metrics\":{\"totalPipelineValue\":0,\"weightedPipelineValue\":0,\"wonRevenue\":0,\"lostValue\":0,\"total"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/crm/analytics/pipeline",
+      "resolved": "/crm/analytics/pipeline",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":{\"pipelineByStage\":[{\"stage\":\"NEW_LEAD\",\"label\":\"New Lead\",\"count\":0,\"value\":0,\"weightedValue\":0,\"probability\":20,\"wonCount\":0,\"lostCount\":0,\"avgWinProbability\":20,\"avgDealSize\":0},{\"stage\":\"C"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/crm/analytics/rep-performance",
+      "resolved": "/crm/analytics/rep-performance",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/crm/analytics/customers",
+      "resolved": "/crm/analytics/customers",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":{\"period\":{\"start\":\"2026-11-03T21:00:00.000Z\",\"end\":\"2026-12-04T20:59:59.999Z\"},\"currency\":\"KES\",\"summary\":{\"totalCustomers\":0,\"activeCustomers\":0,\"leadCustomers\":0,\"inactiveCustomers\":0,\"newC"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/crm/premium/saved-views",
+      "resolved": "/crm/premium/saved-views",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/crm/premium/saved-views",
+      "resolved": "/crm/premium/saved-views",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"entityType\",\"message\":\"Invalid option: expected one of \\\"CUSTOMER\\\"|\\\"DEAL\\\"|\\\"TASK\\\"\"},{\"field\":\"name\",\"message\":\"Invalid i"
+    },
+    {
+      "method": "DELETE",
+      "clientPath": "/crm/premium/saved-views/${id}",
+      "resolved": "/crm/premium/saved-views/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Saved view not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/crm/premium/custom-fields/${entityType}",
+      "resolved": "/crm/premium/custom-fields/Invoice",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/crm/premium/custom-fields/Invoice not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/crm/premium/custom-fields",
+      "resolved": "/crm/premium/custom-fields",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/crm/premium/custom-fields not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/crm/premium/custom-fields/${entityType}/${entityId}/values",
+      "resolved": "/crm/premium/custom-fields/Invoice/x/values",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/crm/premium/custom-fields/Invoice/x/values not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/crm/premium/custom-fields/${entityType}/${entityId}/values",
+      "resolved": "/crm/premium/custom-fields/Invoice/x/values",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/crm/premium/custom-fields/Invoice/x/values not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/crm/premium/import",
+      "resolved": "/crm/premium/import",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"entityType\",\"message\":\"Invalid option: expected one of \\\"CUSTOMER\\\"|\\\"CONTACT\\\"|\\\"DEAL\\\"|\\\"TASK\\\"\"},{\"field\":\"fileUrl\",\"mess"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/crm/premium/import/${id}",
+      "resolved": "/crm/premium/import/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Import job not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/crm/premium/export",
+      "resolved": "/crm/premium/export",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"entityType\",\"message\":\"Invalid option: expected one of \\\"CUSTOMER\\\"|\\\"CONTACT\\\"|\\\"DEAL\\\"|\\\"TASK\\\"|\\\"ACTIVITY\\\"\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/crm/premium/workflows",
+      "resolved": "/crm/premium/workflows",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/crm/premium/workflows not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/crm/premium/workflows",
+      "resolved": "/crm/premium/workflows",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/crm/premium/workflows not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/crm/premium/workflows/${id}/toggle",
+      "resolved": "/crm/premium/workflows/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/toggle",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/crm/premium/workflows/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/toggle not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounts",
+      "resolved": "/accounts",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[{\"id\":\"c4e191af-c49c-4ac3-be42-b00c2ab34ba2\",\"organizationId\":\"72aafc99-756a-4124-911e-22d790050d25\",\"accountNumber\":\"1000\",\"name\":\"Cash and Bank\",\"type\":\"ASSET\",\"currency\":\"KES\",\"isActive\":t"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounts/${id}",
+      "resolved": "/accounts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":{\"id\":\"c4e191af-c49c-4ac3-be42-b00c2ab34ba2\",\"organizationId\":\"72aafc99-756a-4124-911e-22d790050d25\",\"accountNumber\":\"1000\",\"name\":\"Cash and Bank\",\"type\":\"ASSET\",\"currency\":\"KES\",\"isActive\":tr"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounts",
+      "resolved": "/accounts",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"accountNumber\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"name\",\"message\":\"Invalid input: exp"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/accounts/${id}",
+      "resolved": "/accounts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":{\"id\":\"c4e191af-c49c-4ac3-be42-b00c2ab34ba2\",\"organizationId\":\"72aafc99-756a-4124-911e-22d790050d25\",\"accountNumber\":\"1000\",\"name\":\"Cash and Bank\",\"type\":\"ASSET\",\"currency\":\"KES\",\"isActive\":tr"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/accounts/${id}/ledger",
+      "resolved": "/accounting/accounts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/ledger",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/accounts/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/ledger not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/journals",
+      "resolved": "/accounting/journals",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/journals not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/journals/${id}",
+      "resolved": "/accounting/journals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/journals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2 not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/journals",
+      "resolved": "/accounting/journals",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/journals not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/journals/${id}/reverse",
+      "resolved": "/accounting/journals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/reverse",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/journals/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/reverse not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/invoices",
+      "resolved": "/invoices",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/invoices/${id}",
+      "resolved": "/invoices/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Invoice not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/invoices",
+      "resolved": "/invoices",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"branchId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"customerId\",\"message\":\"Invalid input: ex"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/invoices/${id}/post",
+      "resolved": "/invoices/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/post",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Sales invoice not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/invoices/${id}/void",
+      "resolved": "/invoices/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/void",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/invoices/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/void not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/payments",
+      "resolved": "/payments",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/payments",
+      "resolved": "/payments",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"paymentNumber\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"paymentDate\",\"message\":\"Invalid inp"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/payments/${id}/reverse",
+      "resolved": "/payments/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/reverse",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"reason\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/credit-notes",
+      "resolved": "/credit-notes",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/credit-notes",
+      "resolved": "/credit-notes",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"salesInvoiceId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"creditNoteNumber\",\"message\":\"Inval"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/suppliers/bills",
+      "resolved": "/suppliers/bills",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid supplier ID\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/suppliers/bills/${id}",
+      "resolved": "/suppliers/bills/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Supplier bill not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/suppliers/bills",
+      "resolved": "/suppliers/bills",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"supplierId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"branchId\",\"message\":\"Invalid input: ex"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/suppliers/bills/${id}/post",
+      "resolved": "/suppliers/bills/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/post",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Supplier bill not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/suppliers/payments",
+      "resolved": "/suppliers/payments",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid supplier ID\"}]}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/suppliers/payments",
+      "resolved": "/suppliers/payments",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"supplierId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"branchId\",\"message\":\"Invalid input: ex"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/suppliers/payments/${id}/reverse",
+      "resolved": "/suppliers/payments/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/reverse",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"reason\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/bank-accounts",
+      "resolved": "/accounting/bank-accounts",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[]}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/bank-accounts",
+      "resolved": "/accounting/bank-accounts",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"name\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"glAccountId\",\"message\":\"Invalid input: expec"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/bank-statements",
+      "resolved": "/accounting/bank-statements",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/bank-statements/import",
+      "resolved": "/accounting/bank-statements/import",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"bankAccountId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"statementFrom\",\"message\":\"Invalid i"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/bank-reconciliation",
+      "resolved": "/accounting/bank-reconciliation",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/bank-reconciliation",
+      "resolved": "/accounting/bank-reconciliation",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"bankAccountId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"periodStart\",\"message\":\"Invalid inp"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/bank-reconciliation/${id}/auto-match",
+      "resolved": "/accounting/bank-reconciliation/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/auto-match",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Reconciliation not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/bank-reconciliation/${id}/finalize",
+      "resolved": "/accounting/bank-reconciliation/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/finalize",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Reconciliation not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/bank-statements/${statementLineId}/match",
+      "resolved": "/accounting/bank-statements/x/match",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/bank-statements/x/match not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/bank-statements/${statementLineId}/unmatch",
+      "resolved": "/accounting/bank-statements/x/unmatch",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/bank-statements/x/unmatch not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/mpesa",
+      "resolved": "/accounting/mpesa",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/mpesa/${id}/link-payment",
+      "resolved": "/accounting/mpesa/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/link-payment",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"paymentId\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/mpesa/stk-push",
+      "resolved": "/accounting/mpesa/stk-push",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/mpesa/stk-push not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/fiscal-years",
+      "resolved": "/accounting/fiscal-years",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[{\"id\":\"cc870f8d-90ab-4fb2-9233-2e62bf863f9f\",\"organizationId\":\"72aafc99-756a-4124-911e-22d790050d25\",\"name\":\"FY2026\",\"startDate\":\"2026-01-01T00:00:00.000Z\",\"endDate\":\"2026-12-31T23:59:59.999Z"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/fiscal-years",
+      "resolved": "/accounting/fiscal-years",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/fiscal-years not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/periods",
+      "resolved": "/accounting/periods",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[{\"id\":\"b256e2fa-3c40-46a4-81da-2da4ac21a162\",\"organizationId\":\"72aafc99-756a-4124-911e-22d790050d25\",\"fiscalYearId\":\"cc870f8d-90ab-4fb2-9233-2e62bf863f9f\",\"name\":\"2026-01\",\"periodNumber\":1,\"s"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/periods/${periodId}/soft-close",
+      "resolved": "/accounting/periods/x/soft-close",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid UUID\"}]}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/periods/${periodId}/close",
+      "resolved": "/accounting/periods/x/close",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid UUID\"}]}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/periods/${periodId}/reopen",
+      "resolved": "/accounting/periods/x/reopen",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid UUID\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/tax-codes",
+      "resolved": "/accounting/tax-codes",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/tax-codes",
+      "resolved": "/accounting/tax-codes",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"code\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"name\",\"message\":\"Invalid input: expected str"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/reports/vat-summary",
+      "resolved": "/accounting/reports/vat-summary",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Query validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"from\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"to\",\"message\":\"Invalid input: expected"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/fx-rates",
+      "resolved": "/accounting/fx-rates",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/fx-rates not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/fx-rates",
+      "resolved": "/accounting/fx-rates",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/fx-rates not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/reports/fx-revaluation",
+      "resolved": "/accounting/reports/fx-revaluation",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/accounting/reports/fx-revaluation not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/budgets",
+      "resolved": "/accounting/budgets",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/budgets",
+      "resolved": "/accounting/budgets",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"fiscalYearId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"name\",\"message\":\"Invalid input: expe"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/accounting/budgets/${id}/approve",
+      "resolved": "/accounting/budgets/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/approve",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Budget not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/reports/trial-balance",
+      "resolved": "/accounting/reports/trial-balance",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Query validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"from\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"to\",\"message\":\"Invalid input: expected"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/reports/profit-loss",
+      "resolved": "/accounting/reports/profit-loss",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/accounting/reports/profit-loss not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/reports/balance-sheet",
+      "resolved": "/accounting/reports/balance-sheet",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Query validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"asOf\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/reports/cash-flow",
+      "resolved": "/accounting/reports/cash-flow",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Query validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"from\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"to\",\"message\":\"Invalid input: expected"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/reports/ar-ageing",
+      "resolved": "/accounting/reports/ar-ageing",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":{\"asOf\":\"2026-12-04T10:34:46.605Z\",\"buckets\":{\"current\":\"0.00\",\"days30\":\"0.00\",\"days60\":\"0.00\",\"days90\":\"0.00\",\"over90\":\"0.00\"},\"total\":\"0.00\",\"rows\":[]}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/reports/ap-ageing",
+      "resolved": "/accounting/reports/ap-ageing",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":{\"asOf\":\"2026-12-04T10:34:46.612Z\",\"currency\":\"KES\",\"buckets\":{\"current\":\"0.00\",\"days30\":\"0.00\",\"days60\":\"0.00\",\"days90\":\"0.00\",\"over90\":\"0.00\"},\"total\":\"0.00\",\"rows\":[]}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/accounting/reports/budget-variance",
+      "resolved": "/accounting/reports/budget-variance",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":{\"budget\":null,\"rows\":[]}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/products",
+      "resolved": "/products",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/products/${id}",
+      "resolved": "/products/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Product not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/products",
+      "resolved": "/products",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"sku\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"name\",\"message\":\"Invalid input: expected stri"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/products/${id}",
+      "resolved": "/products/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Product not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "DELETE",
+      "clientPath": "/products/${id}",
+      "resolved": "/products/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Product not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/warehouses",
+      "resolved": "/warehouses",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/warehouses/${id}",
+      "resolved": "/warehouses/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Warehouse not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/warehouses",
+      "resolved": "/warehouses",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"branchId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"name\",\"message\":\"Invalid input: expected"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/warehouses/${id}",
+      "resolved": "/warehouses/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Warehouse not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "DELETE",
+      "clientPath": "/warehouses/${id}",
+      "resolved": "/warehouses/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Warehouse not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/inventory/stock-levels",
+      "resolved": "/inventory/stock-levels",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/inventory/movements",
+      "resolved": "/inventory/movements",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/inventory/movements/${id}",
+      "resolved": "/inventory/movements/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Stock movement not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/inventory/movements",
+      "resolved": "/inventory/movements",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"productId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"warehouseId\",\"message\":\"Invalid input: "
+    },
+    {
+      "method": "POST",
+      "clientPath": "/inventory/transfer",
+      "resolved": "/inventory/transfer",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"productId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"fromWarehouseId\",\"message\":\"Invalid inp"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/inventory/reserve",
+      "resolved": "/inventory/reserve",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"sourceType\",\"message\":\"Invalid option: expected one of \\\"SALES_ORDER\\\"|\\\"PRODUCTION_ORDER\\\"|\\\"PROJECT_TASK\\\"|\\\"TRANSFER_ORDE"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/inventory/reservations/${reservationId}/release",
+      "resolved": "/inventory/reservations/x/release",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Params validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"id\",\"message\":\"Invalid UUID\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/inventory/valuation",
+      "resolved": "/inventory/valuation",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Query validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"productId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"warehouseId\",\"message\":\"Invalid i"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/inventory/reorder-suggestions/generate",
+      "resolved": "/inventory/reorder-suggestions/generate",
+      "status": 201,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/sales-orders",
+      "resolved": "/sales-orders",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/sales-orders/${id}",
+      "resolved": "/sales-orders/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Sales order not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/sales-orders",
+      "resolved": "/sales-orders",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"customerId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"orderNumber\",\"message\":\"Invalid input:"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/sales-orders/${id}",
+      "resolved": "/sales-orders/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Sales order not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "DELETE",
+      "clientPath": "/sales-orders/${id}",
+      "resolved": "/sales-orders/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Sales order not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/sales-orders/${id}/dispatch",
+      "resolved": "/sales-orders/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/dispatch",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Sales order not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/purchase-orders",
+      "resolved": "/purchase-orders",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/purchase-orders/${id}",
+      "resolved": "/purchase-orders/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Purchase order not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/purchase-orders",
+      "resolved": "/purchase-orders",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"branchId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"supplierId\",\"message\":\"Invalid input: ex"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/purchase-orders/${id}",
+      "resolved": "/purchase-orders/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Purchase order not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/purchase-orders/${id}/approve",
+      "resolved": "/purchase-orders/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/approve",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Purchase order not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "DELETE",
+      "clientPath": "/purchase-orders/${id}",
+      "resolved": "/purchase-orders/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 403,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Insufficient permissions\",\"code\":\"FORBIDDEN\",\"required\":[\"SUPER_ADMIN\",\"ADMIN\"],\"current\":\"FINANCE_MANAGER\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/suppliers",
+      "resolved": "/suppliers",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/suppliers/${id}",
+      "resolved": "/suppliers/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Supplier not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/suppliers",
+      "resolved": "/suppliers",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"name\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/suppliers/${id}",
+      "resolved": "/suppliers/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Record not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/suppliers/${id}/archive",
+      "resolved": "/suppliers/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/suppliers/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/employees",
+      "resolved": "/employees",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/employees/${id}",
+      "resolved": "/employees/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Employee not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/employees",
+      "resolved": "/employees",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"userId\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"departmentId\",\"message\":\"Invalid input: ex"
+    },
+    {
+      "method": "PUT",
+      "clientPath": "/employees/${id}",
+      "resolved": "/employees/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Employee not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/employees/${id}/archive",
+      "resolved": "/employees/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/employees/c4e191af-c49c-4ac3-be42-b00c2ab34ba2/archive not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/departments",
+      "resolved": "/departments",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":50,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/departments/${id}",
+      "resolved": "/departments/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Department not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/departments",
+      "resolved": "/departments",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"name\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/payroll",
+      "resolved": "/payroll",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[],\"pagination\":{\"page\":1,\"limit\":20,\"total\":0,\"totalPages\":0}}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/payroll/${id}",
+      "resolved": "/payroll/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Payroll run not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/payroll",
+      "resolved": "/payroll",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"month\",\"message\":\"Invalid input: expected number, received undefined\"},{\"field\":\"year\",\"message\":\"Invalid input: expected nu"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/etims/status",
+      "resolved": "/etims/status",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route GET /api/etims/status not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/etims/invoices",
+      "resolved": "/etims/invoices",
+      "status": 404,
+      "routeMissing": true,
+      "bodyHead": "{\"error\":\"Route POST /api/etims/invoices not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/organizations",
+      "resolved": "/organizations",
+      "status": 403,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Insufficient permissions\",\"code\":\"FORBIDDEN\",\"required\":[\"SUPER_ADMIN\"],\"current\":\"FINANCE_MANAGER\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/organizations/${id}",
+      "resolved": "/organizations/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 403,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Insufficient permissions\",\"code\":\"FORBIDDEN\",\"required\":[\"SUPER_ADMIN\"],\"current\":\"FINANCE_MANAGER\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/branches",
+      "resolved": "/branches",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"data\":[{\"id\":\"fa329813-0cd9-4a23-8594-fc6035c6d97e\",\"organizationId\":\"72aafc99-756a-4124-911e-22d790050d25\",\"branchCode\":\"01\",\"name\":\"Mombasa Branch\",\"address\":\"Nyali Road, Mombasa\",\"phone\":null,\"em"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/branches/${id}",
+      "resolved": "/branches/c4e191af-c49c-4ac3-be42-b00c2ab34ba2",
+      "status": 404,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Branch not found\",\"code\":\"NOT_FOUND\"}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/auth/login",
+      "resolved": "/auth/login",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"email\",\"message\":\"Invalid input: expected string, received undefined\"},{\"field\":\"password\",\"message\":\"Invalid input: expecte"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/auth/refresh",
+      "resolved": "/auth/refresh",
+      "status": 400,
+      "routeMissing": false,
+      "bodyHead": "{\"error\":\"Validation failed\",\"code\":\"VALIDATION_ERROR\",\"details\":[{\"field\":\"refreshToken\",\"message\":\"Invalid input: expected string, received undefined\"}]}"
+    },
+    {
+      "method": "POST",
+      "clientPath": "/auth/logout",
+      "resolved": "/auth/logout",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"message\":\"Logged out successfully\"}"
+    },
+    {
+      "method": "GET",
+      "clientPath": "/auth/me",
+      "resolved": "/auth/me",
+      "status": 200,
+      "routeMissing": false,
+      "bodyHead": "{\"user\":{\"id\":\"22c4c56f-d436-45c9-80bb-27592f459c11\",\"email\":\"finance@innowit.ke\",\"fullName\":\"Mary Wambui\",\"role\":\"FINANCE_MANAGER\",\"organizationId\":\"72aafc99-756a-4124-911e-22d790050d25\",\"organizatio"
+    }
+  ]
+}

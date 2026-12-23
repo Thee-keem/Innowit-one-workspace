@@ -8,7 +8,7 @@ export type ButtonVariant =
   | 'destructive'
   | 'outline'
   | 'ghost'
-  | 'brandOrange';
+  | 'link';
 
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
@@ -16,44 +16,67 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   variant?: ButtonVariant;
   size?: ButtonSize;
   isLoading?: boolean;
+  leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
+  fullWidth?: boolean;
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  // 10% Loud Blood Orange for Primary Action
-  primary: 'bg-[#E03616] text-white font-semibold hover:bg-[#C72E14] shadow-sm',
-  // 30% Slate Blue for Secondary Action
-  secondary: 'bg-[#1B2436] text-white border border-[#2D3A52] hover:bg-[#27334D]',
-  // Loud Blood Orange for destructive/critical
-  destructive: 'bg-[#E03616] text-white font-semibold hover:bg-[#C72E14] shadow-sm',
-  // Alpine Frost Outline
-  outline: 'border border-[#D8E2EC] bg-white text-[#334155] hover:bg-[#E8EEF5] hover:text-[#0F172A]',
-  ghost: 'bg-transparent text-[#475569] hover:bg-[#E8EEF5] hover:text-[#0F172A]',
-  brandOrange: 'bg-[#E03616] text-white font-semibold hover:bg-[#C72E14] shadow-sm',
+  primary: 'bg-[#E03616] text-white hover:bg-[#C72E14] active:bg-[#A52512] border border-transparent shadow-sm',
+  secondary: 'bg-[#1B2436] text-white border border-[#2D3A52] hover:bg-[#27334D] active:bg-[#2E3E5C]',
+  destructive: 'bg-[#EF4444] text-white hover:bg-[#DC2626] active:bg-[#B91C1C] border border-transparent shadow-sm',
+  outline: 'bg-transparent border border-[#D8E2EC] text-[#334155] hover:bg-[#F0F4F8] hover:border-[#C4D2E0] active:bg-[#E8EEF5]',
+  ghost: 'bg-transparent text-[#475569] hover:bg-[#F0F4F8] hover:text-[#0F172A] active:bg-[#E8EEF5] border border-transparent',
+  link: 'bg-transparent text-[#E03616] hover:text-[#C72E14] hover:underline underline-offset-2 border border-transparent p-0',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs',
-  md: 'h-9 px-4 text-[13px]',
-  lg: 'h-11 px-6 text-sm',
-  icon: 'h-9 w-9 p-0 flex items-center justify-center',
+  sm: 'h-8 px-3 text-xs gap-1.5',
+  md: 'h-9 px-4 text-[13px] gap-2',
+  lg: 'h-11 px-6 text-sm gap-2',
+  icon: 'h-9 w-9 p-0',
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', isLoading = false, children, disabled, ...props }, ref) => {
+  ({
+    className,
+    variant = 'primary',
+    size = 'md',
+    isLoading = false,
+    leftIcon,
+    rightIcon,
+    fullWidth = false,
+    children,
+    disabled,
+    ...props
+  }, ref) => {
+    const isDisabled = disabled || isLoading;
+
     return (
       <button
         ref={ref}
-        disabled={disabled || isLoading}
+        disabled={isDisabled}
+        aria-busy={isLoading}
         className={cn(
-          'inline-flex items-center justify-center rounded-md font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E03616] disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98] cursor-pointer whitespace-nowrap',
+          'inline-flex items-center justify-center rounded-md font-semibold transition-all duration-150',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E03616] focus-visible:ring-offset-2',
+          'disabled:pointer-events-none disabled:opacity-40',
+          'active:scale-[0.98]',
+          'cursor-pointer',
+          'whitespace-nowrap',
           variantStyles[variant],
           sizeStyles[size],
+          fullWidth && 'w-full',
           className
         )}
         {...props}
       >
-        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin shrink-0" />}
-        {children}
+        {isLoading && (
+          <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
+        )}
+        {!isLoading && leftIcon && <span className="shrink-0">{leftIcon}</span>}
+        <span className="truncate">{children}</span>
+        {!isLoading && rightIcon && <span className="shrink-0">{rightIcon}</span>}
       </button>
     );
   }

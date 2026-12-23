@@ -1,19 +1,7 @@
 import React, { useState } from 'react';
-import {
-  Mic,
-  MicOff,
-  Video,
-  VideoOff,
-  Monitor,
-  PhoneOff,
-  Users,
-  Radio,
-  FileText,
-  Volume2,
-} from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { AlertTriangle, Mic, Video, Monitor, X, Users, FileText } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
-import { HuddleSessionRecord, HuddleParticipant } from '@/types';
+import { HuddleSessionRecord } from '@/types';
 
 interface HuddleModalProps {
   isOpen: boolean;
@@ -23,16 +11,23 @@ interface HuddleModalProps {
   currentUserId: string;
 }
 
+const UNAVAILABLE_REASON =
+  'No real-time media service (SFU/TURN + signaling) is provisioned in this build.';
+
+/**
+ * Huddle panel — honestly scoped for IOU-STARTUP-002 DEF-011.
+ *
+ * Innowit One does not ship an SFU, TURN relay or signaling service, so this
+ * panel cannot carry audio, video or screen share. It is intentionally a local
+ * notes scratchpad: the media controls are visible but disabled so the missing
+ * capability is explicit rather than simulated. See the DEF-011 backlog item.
+ */
 export function HuddleModal({
   isOpen,
   onClose,
   huddle,
   onUpdateNotes,
-  currentUserId,
 }: HuddleModalProps) {
-  const [isMuted, setIsMuted] = useState(false);
-  const [isVideoOn, setIsVideoOn] = useState(true);
-  const [isSharingScreen, setIsSharingScreen] = useState(false);
   const [meetingNotes, setMeetingNotes] = useState(huddle.meetingNotes);
 
   if (!isOpen) return null;
@@ -42,194 +37,135 @@ export function HuddleModal({
     onUpdateNotes(val);
   };
 
+  const disabledControlClass =
+    'p-2.5 rounded-full bg-[#27334D] text-slate-500 opacity-50 cursor-not-allowed';
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/75 backdrop-blur-xs animate-in fade-in duration-150">
       <div className="w-full max-w-4xl rounded-2xl border border-[#2D3A52] bg-[#141B29] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-slate-100">
-        {/* Header in 30% Slate Blue */}
+        {/* Header */}
         <div className="flex items-center justify-between border-b border-[#243048] px-6 py-3.5 bg-[#1B2436]">
           <div className="flex items-center gap-2.5">
-            <div className="h-3 w-3 rounded-full bg-[#E03616] animate-pulse" />
-            <h3 className="font-bold text-sm text-white flex items-center gap-2">
-              <span>Huddle in #{huddle.channelName}</span>
-            </h3>
-            <Badge variant="bloodOrange" className="text-[10px] font-bold font-mono">
-              LIVE SIGNAL
+            <h3 className="font-bold text-sm text-white">Huddle Notes — #{huddle.channelName}</h3>
+            <Badge variant="neutral" className="text-[10px] font-bold font-mono">
+              OFFLINE
             </Badge>
           </div>
 
           <div className="flex items-center gap-3">
             <span className="text-[11px] font-mono text-[#D8E2EC] bg-[#141B29] px-2.5 py-1 rounded border border-[#2D3A52] flex items-center gap-1.5">
-              <Users size={12} className="text-[#E03616]" /> {huddle.participants.length} Active
+              <Users size={12} className="text-slate-400" /> {huddle.participants.length} listed
             </span>
             <button
               onClick={onClose}
               className="text-xs text-slate-400 hover:text-white px-2 py-1 rounded hover:bg-[#243048] cursor-pointer"
+              aria-label="Close huddle notes"
             >
-              Minimize
+              Close
             </button>
           </div>
         </div>
 
-        {/* Demo Mode Notice Banner */}
-        <div className="bg-[#1B2436] px-6 py-2 border-b border-[#243048] flex items-center justify-between text-[11px] text-slate-300 font-mono">
-          <span className="flex items-center gap-2">
-            <Radio size={13} className="text-[#E03616]" />
-            [HUDDLE DEMONSTRATION MODE - WebRTC Signaling Abstraction]
+        {/* Honest unavailability notice */}
+        <div
+          role="status"
+          className="bg-amber-500/10 px-6 py-3 border-b border-amber-500/30 flex items-start gap-2.5 text-[11px] leading-relaxed text-amber-200"
+        >
+          <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-400" />
+          <span>
+            <strong className="font-semibold">Huddles are unavailable in this build.</strong>{' '}
+            {UNAVAILABLE_REASON} This panel is a local notes scratchpad only; no call is joined
+            and no media is transmitted.
           </span>
-          <span className="text-slate-400">Audio/Video presence verified</span>
         </div>
 
-        {/* Center Grid: Video Tiles & Participants */}
+        {/* Participants (information only) */}
         <div className="flex-1 overflow-y-auto p-6 bg-[#0F172A]">
-          {/* Simulated Screen Share Frame if Active */}
-          {isSharingScreen && (
-            <div className="mb-4 rounded-xl border border-[#E03616]/40 bg-[#161E2E] p-4 text-center space-y-2">
-              <div className="text-xs font-bold text-[#E03616] flex items-center justify-center gap-1.5">
-                <Monitor size={14} /> Screen Share: Safari — Innowit General Ledger Dashboard
-              </div>
-              <div className="h-44 bg-[#0F172A] rounded-lg border border-[#243048] flex items-center justify-center text-xs text-slate-400 font-mono">
-                [Simulated 1080p Screen Stream active · 60 FPS · Hardware H.264]
-              </div>
-            </div>
-          )}
-
-          {/* Participant Cards Grid */}
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Participants (not connected)
+          </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {huddle.participants.map((p) => {
-              const isCurrentUser = p.userId === currentUserId;
-              const muted = isCurrentUser ? isMuted : p.isMuted;
-              const videoOn = isCurrentUser ? isVideoOn : p.isVideoOn;
-
-              return (
-                <div
-                  key={p.userId}
-                  className={`relative rounded-xl border p-4 flex flex-col items-center justify-between min-h-[160px] transition-all ${
-                    p.isSpeaking && !muted
-                      ? 'border-[#E03616] bg-[#1E2638] ring-2 ring-[#E03616]/30 shadow-md'
-                      : 'border-[#243048] bg-[#161D2C]'
-                  }`}
-                >
-                  {/* Speaking indicator wave */}
-                  {p.isSpeaking && !muted && (
-                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1 text-[10px] font-mono text-[#E03616] font-bold">
-                      <Volume2 size={12} className="animate-pulse" /> Speaking
-                    </div>
-                  )}
-
-                  <div className="absolute top-2.5 right-2.5">
-                    {muted ? (
-                      <span className="p-1 rounded bg-red-500/20 text-red-400 inline-block">
-                        <MicOff size={11} />
-                      </span>
-                    ) : (
-                      <span className="p-1 rounded bg-emerald-500/20 text-emerald-400 inline-block">
-                        <Mic size={11} />
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Avatar / Camera frame */}
-                  <div className="my-auto text-center">
-                    {videoOn ? (
-                      <div className="h-16 w-16 rounded-full bg-[#27334D] border-2 border-[#E03616]/50 flex items-center justify-center text-lg font-bold text-white shadow-sm mx-auto">
-                        {p.avatar}
-                      </div>
-                    ) : (
-                      <div className="h-16 w-16 rounded-full bg-[#1B2436] border border-[#2D3A52] flex items-center justify-center text-xs text-slate-400 mx-auto">
-                        <VideoOff size={18} />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="w-full text-center mt-2">
-                    <div className="text-xs font-bold text-white truncate">{p.fullName}</div>
-                    <div className="text-[10px] text-[#D8E2EC] font-mono uppercase">{p.role}</div>
-                  </div>
+            {huddle.participants.map((p) => (
+              <div
+                key={p.userId}
+                className="rounded-xl border border-[#243048] bg-[#161D2C] p-4 flex flex-col items-center justify-between min-h-[140px]"
+              >
+                <div className="my-auto h-14 w-14 rounded-full bg-[#27334D] border border-[#2D3A52] flex items-center justify-center text-base font-bold text-white">
+                  {p.avatar}
                 </div>
-              );
-            })}
+                <div className="w-full text-center mt-2">
+                  <div className="text-xs font-bold text-white truncate">{p.fullName}</div>
+                  <div className="text-[10px] text-[#D8E2EC] font-mono uppercase">{p.role}</div>
+                </div>
+              </div>
+            ))}
           </div>
 
-          {/* Meeting Notes / Scratchpad */}
+          {/* Working local notes */}
           <div className="mt-6 rounded-xl border border-[#243048] bg-[#161D2C] p-4">
             <div className="flex items-center gap-2 mb-2 text-xs font-bold text-white">
               <FileText size={14} className="text-[#E03616]" />
-              <span>Live Huddle Meeting Notes</span>
+              <span>Huddle Notes (offline)</span>
             </div>
             <textarea
-              rows={3}
+              rows={4}
               placeholder="Record decisions, task assignments, or follow-up items..."
               value={meetingNotes}
               onChange={(e) => handleNotesChange(e.target.value)}
               className="w-full rounded-lg border border-[#243048] bg-[#0F172A] p-2.5 text-xs text-slate-200 placeholder-slate-500 focus:border-[#E03616] focus:outline-none"
             />
+            <p className="mt-1.5 text-[10px] text-slate-500">
+              Notes are stored in this workspace only. They are not shared with other users.
+            </p>
           </div>
         </div>
 
-        {/* Bottom Control Bar in Slate Blue */}
+        {/* Bottom control bar — media controls disabled, not simulated */}
         <div className="flex items-center justify-between border-t border-[#243048] px-6 py-3.5 bg-[#1B2436]">
           <div className="text-xs text-slate-400 font-mono">
             Started: {huddle.startedAt}
           </div>
 
-          {/* Central Controls */}
           <div className="flex items-center gap-2.5">
-            {/* Mic Toggle */}
             <button
               type="button"
-              onClick={() => setIsMuted(!isMuted)}
-              className={`p-2.5 rounded-full transition-colors cursor-pointer ${
-                isMuted
-                  ? 'bg-red-500 text-white'
-                  : 'bg-[#27334D] text-white hover:bg-[#334261]'
-              }`}
-              title={isMuted ? 'Unmute Microphone' : 'Mute Microphone'}
+              disabled
+              aria-disabled="true"
+              className={disabledControlClass}
+              title="Unavailable: no real-time media service provisioned"
             >
-              {isMuted ? <MicOff size={16} /> : <Mic size={16} />}
+              <Mic size={16} />
             </button>
-
-            {/* Video Camera Toggle */}
             <button
               type="button"
-              onClick={() => setIsVideoOn(!isVideoOn)}
-              className={`p-2.5 rounded-full transition-colors cursor-pointer ${
-                !isVideoOn
-                  ? 'bg-red-500 text-white'
-                  : 'bg-[#27334D] text-white hover:bg-[#334261]'
-              }`}
-              title={isVideoOn ? 'Turn Video Off' : 'Turn Video On'}
+              disabled
+              aria-disabled="true"
+              className={disabledControlClass}
+              title="Unavailable: no real-time media service provisioned"
             >
-              {!isVideoOn ? <VideoOff size={16} /> : <Video size={16} />}
+              <Video size={16} />
             </button>
-
-            {/* Screen Share Toggle */}
             <button
               type="button"
-              onClick={() => setIsSharingScreen(!isSharingScreen)}
-              className={`p-2.5 rounded-full transition-colors cursor-pointer ${
-                isSharingScreen
-                  ? 'bg-[#E03616] text-white'
-                  : 'bg-[#27334D] text-white hover:bg-[#334261]'
-              }`}
-              title="Toggle Screen Sharing"
+              disabled
+              aria-disabled="true"
+              className={disabledControlClass}
+              title="Unavailable: no real-time media service provisioned"
             >
               <Monitor size={16} />
             </button>
 
-            {/* End / Leave Huddle Button */}
             <button
               type="button"
               onClick={onClose}
-              className="ml-3 px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
-              title="Leave Huddle"
+              className="ml-3 px-4 py-2 rounded-full bg-[#27334D] hover:bg-[#334261] text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
+              title="Close huddle notes"
             >
-              <PhoneOff size={14} /> Leave Huddle
+              <X size={14} /> Close
             </button>
           </div>
 
-          <div className="text-xs text-emerald-400 font-mono flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" /> 24ms PTT
-          </div>
+          <div className="text-[10px] text-slate-500 font-mono">media disabled</div>
         </div>
       </div>
     </div>

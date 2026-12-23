@@ -1,11 +1,22 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { readFileSync } from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+
+// Single authoritative version source (DEF-018): package.json.
+// Kept in lockstep with src-tauri/Cargo.toml and tauri.conf.json by
+// scripts/verify-app-version.mjs.
+const pkg = JSON.parse(
+  readFileSync(path.resolve(import.meta.dirname, './package.json'), 'utf-8')
+) as { version: string };
 
 export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
+    define: {
+      __APP_VERSION__: JSON.stringify(pkg.version),
+    },
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, './src'),

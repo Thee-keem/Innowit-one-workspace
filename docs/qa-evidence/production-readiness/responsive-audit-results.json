@@ -1,0 +1,674 @@
+[
+  {
+    "module": "m1-collaboration",
+    "viewport": "large-desktop (1920x1080)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m2-crm-dashboard",
+    "viewport": "large-desktop (1920x1080)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m2-crm-deals",
+    "viewport": "large-desktop (1920x1080)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m3-erp-payroll",
+    "viewport": "large-desktop (1920x1080)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m3-erp-inventory",
+    "viewport": "large-desktop (1920x1080)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m4-bi-executive",
+    "viewport": "large-desktop (1920x1080)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m4-automations",
+    "viewport": "large-desktop (1920x1080)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m5-accounting-coa",
+    "viewport": "large-desktop (1920x1080)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m5-accounting-reports",
+    "viewport": "large-desktop (1920x1080)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m6-tax-codes",
+    "viewport": "large-desktop (1920x1080)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m7-etims-config",
+    "viewport": "large-desktop (1920x1080)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m8-audit-logs",
+    "viewport": "large-desktop (1920x1080)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m1-collaboration",
+    "viewport": "desktop (1440x900)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m2-crm-dashboard",
+    "viewport": "desktop (1440x900)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m2-crm-deals",
+    "viewport": "desktop (1440x900)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m3-erp-payroll",
+    "viewport": "desktop (1440x900)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m3-erp-inventory",
+    "viewport": "desktop (1440x900)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m4-bi-executive",
+    "viewport": "desktop (1440x900)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m4-automations",
+    "viewport": "desktop (1440x900)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m5-accounting-coa",
+    "viewport": "desktop (1440x900)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m5-accounting-reports",
+    "viewport": "desktop (1440x900)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m6-tax-codes",
+    "viewport": "desktop (1440x900)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m7-etims-config",
+    "viewport": "desktop (1440x900)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m8-audit-logs",
+    "viewport": "desktop (1440x900)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m1-collaboration",
+    "viewport": "laptop (1366x768)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m2-crm-dashboard",
+    "viewport": "laptop (1366x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m2-crm-deals",
+    "viewport": "laptop (1366x768)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m3-erp-payroll",
+    "viewport": "laptop (1366x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m3-erp-inventory",
+    "viewport": "laptop (1366x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m4-bi-executive",
+    "viewport": "laptop (1366x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m4-automations",
+    "viewport": "laptop (1366x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m5-accounting-coa",
+    "viewport": "laptop (1366x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m5-accounting-reports",
+    "viewport": "laptop (1366x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m6-tax-codes",
+    "viewport": "laptop (1366x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m7-etims-config",
+    "viewport": "laptop (1366x768)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m8-audit-logs",
+    "viewport": "laptop (1366x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m1-collaboration",
+    "viewport": "tablet-landscape (1024x768)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m2-crm-dashboard",
+    "viewport": "tablet-landscape (1024x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m2-crm-deals",
+    "viewport": "tablet-landscape (1024x768)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m3-erp-payroll",
+    "viewport": "tablet-landscape (1024x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m3-erp-inventory",
+    "viewport": "tablet-landscape (1024x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m4-bi-executive",
+    "viewport": "tablet-landscape (1024x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m4-automations",
+    "viewport": "tablet-landscape (1024x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m5-accounting-coa",
+    "viewport": "tablet-landscape (1024x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m5-accounting-reports",
+    "viewport": "tablet-landscape (1024x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m6-tax-codes",
+    "viewport": "tablet-landscape (1024x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m7-etims-config",
+    "viewport": "tablet-landscape (1024x768)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m8-audit-logs",
+    "viewport": "tablet-landscape (1024x768)",
+    "overflowPx": 0,
+    "headerClipped": false,
+    "status": "PASS"
+  },
+  {
+    "module": "m1-collaboration",
+    "viewport": "tablet-portrait (768x1024)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m2-crm-dashboard",
+    "viewport": "tablet-portrait (768x1024)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m2-crm-deals",
+    "viewport": "tablet-portrait (768x1024)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m3-erp-payroll",
+    "viewport": "tablet-portrait (768x1024)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m3-erp-inventory",
+    "viewport": "tablet-portrait (768x1024)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m4-bi-executive",
+    "viewport": "tablet-portrait (768x1024)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m4-automations",
+    "viewport": "tablet-portrait (768x1024)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m5-accounting-coa",
+    "viewport": "tablet-portrait (768x1024)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m5-accounting-reports",
+    "viewport": "tablet-portrait (768x1024)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m6-tax-codes",
+    "viewport": "tablet-portrait (768x1024)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m7-etims-config",
+    "viewport": "tablet-portrait (768x1024)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m8-audit-logs",
+    "viewport": "tablet-portrait (768x1024)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m1-collaboration",
+    "viewport": "mobile-large (430x932)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m2-crm-dashboard",
+    "viewport": "mobile-large (430x932)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m2-crm-deals",
+    "viewport": "mobile-large (430x932)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m3-erp-payroll",
+    "viewport": "mobile-large (430x932)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m3-erp-inventory",
+    "viewport": "mobile-large (430x932)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m4-bi-executive",
+    "viewport": "mobile-large (430x932)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m4-automations",
+    "viewport": "mobile-large (430x932)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m5-accounting-coa",
+    "viewport": "mobile-large (430x932)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m5-accounting-reports",
+    "viewport": "mobile-large (430x932)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m6-tax-codes",
+    "viewport": "mobile-large (430x932)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m7-etims-config",
+    "viewport": "mobile-large (430x932)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m8-audit-logs",
+    "viewport": "mobile-large (430x932)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m1-collaboration",
+    "viewport": "mobile-standard (390x844)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m2-crm-dashboard",
+    "viewport": "mobile-standard (390x844)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m2-crm-deals",
+    "viewport": "mobile-standard (390x844)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m3-erp-payroll",
+    "viewport": "mobile-standard (390x844)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m3-erp-inventory",
+    "viewport": "mobile-standard (390x844)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m4-bi-executive",
+    "viewport": "mobile-standard (390x844)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m4-automations",
+    "viewport": "mobile-standard (390x844)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m5-accounting-coa",
+    "viewport": "mobile-standard (390x844)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m5-accounting-reports",
+    "viewport": "mobile-standard (390x844)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m6-tax-codes",
+    "viewport": "mobile-standard (390x844)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m7-etims-config",
+    "viewport": "mobile-standard (390x844)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m8-audit-logs",
+    "viewport": "mobile-standard (390x844)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m1-collaboration",
+    "viewport": "mobile-small (360x800)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m2-crm-dashboard",
+    "viewport": "mobile-small (360x800)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m2-crm-deals",
+    "viewport": "mobile-small (360x800)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m3-erp-payroll",
+    "viewport": "mobile-small (360x800)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m3-erp-inventory",
+    "viewport": "mobile-small (360x800)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m4-bi-executive",
+    "viewport": "mobile-small (360x800)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m4-automations",
+    "viewport": "mobile-small (360x800)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m5-accounting-coa",
+    "viewport": "mobile-small (360x800)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m5-accounting-reports",
+    "viewport": "mobile-small (360x800)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m6-tax-codes",
+    "viewport": "mobile-small (360x800)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m7-etims-config",
+    "viewport": "mobile-small (360x800)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+    "module": "m8-audit-logs",
+    "viewport": "mobile-small (360x800)",
+    "overflowPx": -1,
+    "headerClipped": false,
+    "status": "ERROR: locator.click: Timeout 30000ms exceeded."
+  }
+]

@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { MessageRecord, WorkspaceFile } from '@/types';
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Tooltip } from '@/components/ui/Tooltip';
 
 interface MessageListProps {
   messages: MessageRecord[];
@@ -62,6 +64,8 @@ export function MessageList({
     }
   };
 
+  const QUICK_REACTIONS = ['👍', '❤️', '🚀'];
+
   return (
     <div className="space-y-4 py-2">
       {messages.map((msg) => {
@@ -94,9 +98,9 @@ export function MessageList({
                     <span className="font-bold text-xs text-[#0F172A]">
                       {msg.senderName}
                     </span>
-                    <span className="text-[10px] text-[#E03616] font-mono uppercase font-semibold">
+                    <Badge variant="secondary" className="text-[10px]">
                       {msg.senderRole}
-                    </span>
+                    </Badge>
                   </div>
                   <span className="text-[10px] text-[#64748B]">{msg.timestamp}</span>
                 </div>
@@ -104,48 +108,37 @@ export function MessageList({
 
               {/* Floating Hover Action Toolbar */}
               <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 bg-white border border-[#D8E2EC] p-1 rounded-lg shadow-sm">
-                <button
-                  type="button"
-                  onClick={() => onToggleReaction(msg.id, '👍')}
-                  className="p-1 rounded text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5] text-xs cursor-pointer"
-                  title="React with 👍"
-                >
-                  👍
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onToggleReaction(msg.id, '❤️')}
-                  className="p-1 rounded text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5] text-xs cursor-pointer"
-                  title="React with ❤️"
-                >
-                  ❤️
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onToggleReaction(msg.id, '🚀')}
-                  className="p-1 rounded text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5] text-xs cursor-pointer"
-                  title="React with 🚀"
-                >
-                  🚀
-                </button>
+                {QUICK_REACTIONS.map((emoji) => (
+                  <Tooltip key={emoji} content={`React with ${emoji}`}>
+                    <button
+                      type="button"
+                      onClick={() => onToggleReaction(msg.id, emoji)}
+                      className="p-1 rounded text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5] text-xs cursor-pointer"
+                    >
+                      {emoji}
+                    </button>
+                  </Tooltip>
+                ))}
                 <span className="w-[1px] h-3.5 bg-[#D8E2EC]" />
-                <button
-                  type="button"
-                  onClick={() => onOpenThread(msg)}
-                  className="p-1 rounded text-[#54657E] hover:text-[#E03616] hover:bg-[#E8EEF5] text-xs cursor-pointer flex items-center gap-1"
-                  title="Reply in Thread"
-                >
-                  <MessageSquare size={13} />
-                </button>
-                {onTogglePin && (
+                <Tooltip content="Reply in Thread">
                   <button
                     type="button"
-                    onClick={() => onTogglePin(msg.id)}
-                    className="p-1 rounded text-[#54657E] hover:text-[#E03616] hover:bg-[#E8EEF5] text-xs cursor-pointer"
-                    title={isPinned ? 'Unpin message' : 'Pin message'}
+                    onClick={() => onOpenThread(msg)}
+                    className="p-1 rounded text-[#54657E] hover:text-[#E03616] hover:bg-[#E8EEF5] text-xs cursor-pointer flex items-center gap-1"
                   >
-                    <Pin size={13} className={isPinned ? 'text-[#E03616]' : ''} />
+                    <MessageSquare size={13} />
                   </button>
+                </Tooltip>
+                {onTogglePin && (
+                  <Tooltip content={isPinned ? 'Unpin message' : 'Pin message'}>
+                    <button
+                      type="button"
+                      onClick={() => onTogglePin(msg.id)}
+                      className="p-1 rounded text-[#54657E] hover:text-[#E03616] hover:bg-[#E8EEF5] text-xs cursor-pointer"
+                    >
+                      <Pin size={13} className={isPinned ? 'text-[#E03616]' : ''} />
+                    </button>
+                  </Tooltip>
                 )}
               </div>
             </div>
@@ -175,14 +168,15 @@ export function MessageList({
                       </div>
                     </div>
                     {onDownloadFile && (
-                      <button
-                        type="button"
-                        onClick={() => onDownloadFile(file)}
-                        className="p-1 text-[#54657E] hover:text-[#E03616] cursor-pointer shrink-0"
-                        title="Download Asset"
-                      >
-                        <Download size={13} />
-                      </button>
+                      <Tooltip content="Download Asset">
+                        <button
+                          type="button"
+                          onClick={() => onDownloadFile(file)}
+                          className="p-1 text-[#54657E] hover:text-[#E03616] cursor-pointer shrink-0"
+                        >
+                          <Download size={13} />
+                        </button>
+                      </Tooltip>
                     )}
                   </div>
                 ))}
@@ -194,38 +188,40 @@ export function MessageList({
               {msg.reactions.map((r) => {
                 const hasReacted = r.users.includes(currentUserName);
                 return (
-                  <button
-                    key={r.emoji}
-                    type="button"
-                    onClick={() => onToggleReaction(msg.id, r.emoji)}
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs transition-colors cursor-pointer ${
-                      hasReacted
-                        ? 'bg-[#E03616]/10 border border-[#E03616]/40 text-[#E03616] font-bold'
-                        : 'bg-[#F0F4F8] border border-[#D8E2EC] text-[#334155] hover:bg-[#E8EEF5]'
-                    }`}
-                    title={r.users.join(', ')}
-                  >
-                    <span>{r.emoji}</span>
-                    <span className="font-mono text-[11px]">{r.count}</span>
-                  </button>
+                  <Tooltip key={r.emoji} content={r.users.join(', ')} position="top">
+                    <button
+                      type="button"
+                      onClick={() => onToggleReaction(msg.id, r.emoji)}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs transition-colors cursor-pointer ${
+                        hasReacted
+                          ? 'bg-[#E03616]/10 border border-[#E03616]/40 text-[#E03616] font-bold'
+                          : 'bg-[#F0F4F8] border border-[#D8E2EC] text-[#334155] hover:bg-[#E8EEF5]'
+                      }`}
+                    >
+                      <span>{r.emoji}</span>
+                      <span className="font-mono text-[11px]">{r.count}</span>
+                    </button>
+                  </Tooltip>
                 );
               })}
 
               {/* Thread indicator badge */}
               {msg.replyCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => onOpenThread(msg)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8EEF5] text-[#1B2436] hover:bg-[#D8E2EC] text-xs font-semibold cursor-pointer border border-[#D8E2EC] ml-2"
-                >
-                  <MessageSquare size={12} className="text-[#E03616]" />
-                  <span>
-                    {msg.replyCount} {msg.replyCount === 1 ? 'reply' : 'replies'}
-                  </span>
-                  {msg.lastReplyAt && (
-                    <span className="text-[10px] text-[#64748B]">· {msg.lastReplyAt}</span>
-                  )}
-                </button>
+                <Tooltip content="Open thread">
+                  <button
+                    type="button"
+                    onClick={() => onOpenThread(msg)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E8EEF5] text-[#1B2436] hover:bg-[#D8E2EC] text-xs font-semibold cursor-pointer border border-[#D8E2EC] ml-2"
+                  >
+                    <MessageSquare size={12} className="text-[#E03616]" />
+                    <span>
+                      {msg.replyCount} {msg.replyCount === 1 ? 'reply' : 'replies'}
+                    </span>
+                    {msg.lastReplyAt && (
+                      <span className="text-[10px] text-[#64748B]">· {msg.lastReplyAt}</span>
+                    )}
+                  </button>
+                </Tooltip>
               )}
             </div>
           </div>

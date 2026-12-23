@@ -1,0 +1,4 @@
+innowit	https://github.com/inno-wit/Innowit-one-workspace.git (fetch)
+innowit	https://github.com/inno-wit/Innowit-one-workspace.git (push)
+origin	https://github.com/Thee-keem/Innowit-one-workspace.git (fetch)
+origin	https://github.com/Thee-keem/Innowit-one-workspace.git (push)

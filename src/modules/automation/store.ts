@@ -215,7 +215,7 @@ export const SEED_NOTIFICATIONS: SystemNotification[] = [
   {
     id: 'notif-004',
     title: 'eTIMS Sandbox Active',
-    message: 'Innowit One Workspace is operating in KRA OSCU Sandbox air-gap test mode.',
+    message: 'Innowit One Business Suite is operating in KRA OSCU Sandbox air-gap test mode.',
     type: 'SUCCESS',
     source: 'ETIMS',
     timestamp: '3d ago',

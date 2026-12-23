@@ -1,0 +1,11 @@
+{
+  "main": "C:\\Users\\thee-keem\\Projects\\Innowit-one-workspace\\dist\\sidecars\\innowit-backend-bundled.js",
+  "output": "C:\\Users\\thee-keem\\Projects\\Innowit-one-workspace\\dist\\sidecars\\sea-blob.blob",
+  "disableExperimentalSEAWarning": true,
+  "resources": {
+    "dist/server/**/*": "C:\\Users\\thee-keem\\Projects\\Innowit-one-workspace\\dist\\server"
+  },
+  "assets": {
+    "query_engine-windows.dll.node": "C:\\Users\\thee-keem\\Projects\\Innowit-one-workspace\\dist\\server\\node_modules\\.prisma\\client\\query_engine-windows.dll.node"
+  }
+}

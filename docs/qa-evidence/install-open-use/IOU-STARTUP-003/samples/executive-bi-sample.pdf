@@ -1,0 +1,413 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 3 /Kids [ 6 0 R 8 0 R 10 0 R ] >>
+endobj
+3 0 obj
+<< /Title (Innowit One Business Suite - Executive Report) /Author (Innowit One Demo Ltd) /Subject (Innowit One Business Suite - Executive Report | Period: This Month | Generated 10 Dec 2026 13:00) /Keywords (executive report, Innowit One Demo Ltd, KES, THIS_MONTH) /Creator (Innowit One Workspace) /Producer (Innowit One Report Engine) /CreationDate (D:20261210130000+03'00') >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> /ProcSet [/PDF /Text] >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 8824 >>
+stream
+0 0.7 0.78 rg 40 801.89 515.28 4 re f
+0.91 0.39 0.1 rg 40 799.89 96 2 re f
+0 0.7 0.78 rg BT /F2 8.5 Tf 40 783.09 Td (INNOWIT ONE BUSINESS SUITE) Tj ET
+0.09 0.11 0.16 rg BT /F2 19 Tf 40 762.69 Td (Innowit One Business Suite - Executive Report) Tj ET
+0.39 0.45 0.55 rg BT /F1 9 Tf 40 744.69 Td (Cross-functional financial position, working capital, operating performance and commercial analytics.) Tj ET
+0.8 0.85 0.9 RG 0.7 w 40 734.89 m 555.28 734.89 l S
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 717.29 Td (ORGANIZATION) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 303.64 717.29 Td (GENERATED AT) Tj ET
+0.09 0.11 0.16 rg BT /F2 9 Tf 40 706.69 Td (Innowit One Demo Ltd) Tj ET
+0.09 0.11 0.16 rg BT /F2 9 Tf 303.64 706.69 Td (10 Dec 2026 13:00) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 687.29 Td (KRA PIN) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 303.64 687.29 Td (ACTIVE PERIOD) Tj ET
+0.09 0.11 0.16 rg BT /F2 9 Tf 40 676.69 Td (P051234567X) Tj ET
+0.09 0.11 0.16 rg BT /F2 9 Tf 303.64 676.69 Td (This Month) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 657.29 Td (REPORTING CURRENCY) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 303.64 657.29 Td (PERIOD WINDOW) Tj ET
+0.09 0.11 0.16 rg BT /F2 9 Tf 40 646.69 Td (KES) Tj ET
+0.09 0.11 0.16 rg BT /F2 9 Tf 303.64 646.69 Td (01 Dec 2026 to 10 Dec 2026) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 627.29 Td (PREPARED FOR) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 303.64 627.29 Td (SCOPE) Tj ET
+0.09 0.11 0.16 rg BT /F2 9 Tf 40 616.69 Td (System Super Admin \(SUPER_ADMIN\)) Tj ET
+0.09 0.11 0.16 rg BT /F2 9 Tf 303.64 616.69 Td (Live workspace session) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 597.29 Td (DATA SCOPE) Tj ET
+0.42 0.47 0.55 rg BT /F1 7.5 Tf 40 587.89 Td (12 ledger accounts | 8 journal entries | 14 invoices | 2 catalogue products | 2 customers | 4 CRM deals | 12 employees) Tj ET
+0.91 0.39 0.1 rg BT /F2 7 Tf 40 562.79 Td (TABLE 1) Tj ET
+0.09 0.11 0.16 rg BT /F2 11 Tf 40 551.59 Td (Executive KPI Summary) Tj ET
+0.39 0.45 0.55 rg BT /F1 7.5 Tf 40 540.39 Td (Headline indicators for the active period \(This Month\).) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 535.39 m 555.28 535.39 l S
+0.11 0.14 0.21 rg 40 513.39 515.28 15 re f
+1 1 1 rg BT /F2 7 Tf 40 518.59 Td (INDICATOR) Tj ET
+1 1 1 rg BT /F2 7 Tf 388.86 518.59 Td (VALUE) Tj ET
+1 1 1 rg BT /F2 7 Tf 412.59 518.59 Td (UNIT / BASIS) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 502.99 Td (Period Revenue) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 362.96 502.99 Td (2,800,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 412.59 502.99 Td (KES, active period) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 498.39 m 555.28 498.39 l S
+0.97 0.98 0.98 rg 40 483.39 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 487.99 Td (Gross Margin) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 388.49 487.99 Td (48.2%) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 412.59 487.99 Td (Percent of revenue) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 483.39 m 555.28 483.39 l S
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 472.99 Td (Net Operating Margin) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 388.49 472.99 Td (33.2%) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 412.59 472.99 Td (Percent of revenue) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 468.39 m 555.28 468.39 l S
+0.97 0.98 0.98 rg 40 453.39 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 457.99 Td (Liquid Cash and Bank) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 362.96 457.99 Td (1,250,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 412.59 457.99 Td (KES, balance sheet) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 453.39 m 555.28 453.39 l S
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 442.99 Td (Net Working Capital) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 362.96 442.99 Td (2,040,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 412.59 442.99 Td (KES, assets less liabilities) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 438.39 m 555.28 438.39 l S
+0.97 0.98 0.98 rg 40 423.39 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 427.99 Td (Accounts Receivable) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 370.05 427.99 Td (420,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 412.59 427.99 Td (KES, outstanding) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 423.39 m 555.28 423.39 l S
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 412.99 Td (Accounts Payable) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 370.05 412.99 Td (310,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 412.59 412.99 Td (KES, outstanding) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 408.39 m 555.28 408.39 l S
+0.97 0.98 0.98 rg 40 393.39 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 397.99 Td (Inventory Valuation) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 370.05 397.99 Td (680,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 412.59 397.99 Td (KES, cost basis) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 393.39 m 555.28 393.39 l S
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 382.99 Td (Monthly Operating Burn) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 374.78 382.99 Td (42,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 412.59 382.99 Td (KES per month) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 378.39 m 555.28 378.39 l S
+0.97 0.98 0.98 rg 40 363.39 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 367.99 Td (Cash Runway) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 396.05 367.99 Td (29.7) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 412.59 367.99 Td (Months of cover) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 363.39 m 555.28 363.39 l S
+0.91 0.39 0.1 rg BT /F2 7 Tf 40 343.79 Td (TABLE 2) Tj ET
+0.09 0.11 0.16 rg BT /F2 11 Tf 40 332.59 Td (Profit and Loss Summary) Tj ET
+0.39 0.45 0.55 rg BT /F1 7.5 Tf 40 321.39 Td (Revenue, cost of sales and operating result for This Month.) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 316.39 m 555.28 316.39 l S
+0.11 0.14 0.21 rg 40 294.39 515.28 15 re f
+1 1 1 rg BT /F2 7 Tf 40 299.59 Td (LINE ITEM) Tj ET
+1 1 1 rg BT /F2 7 Tf 394.26 299.59 Td (AMOUNT \(KES\)) Tj ET
+1 1 1 rg BT /F2 7 Tf 501.6 299.59 Td (% OF REVENUE) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 283.99 Td (Period Revenue) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 396.36 283.99 Td (2,800,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 526.46 283.99 Td (100.0%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 279.39 m 555.28 279.39 l S
+0.97 0.98 0.98 rg 40 264.39 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 268.99 Td (Cost of Goods Sold) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 396.36 268.99 Td (1,450,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 531.18 268.99 Td (51.8%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 264.39 m 555.28 264.39 l S
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 253.99 Td (Gross Profit) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 396.36 253.99 Td (1,350,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 531.18 253.99 Td (48.2%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 249.39 m 555.28 249.39 l S
+0.97 0.98 0.98 rg 40 234.39 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 238.99 Td (Operating Expenses) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 403.44 238.99 Td (420,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 531.18 238.99 Td (15.0%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 234.39 m 555.28 234.39 l S
+0.92 0.94 0.96 rg 40 219.39 515.28 15 re f
+0.42 0.47 0.55 RG 0.7 w 40 234.39 m 555.28 234.39 l S
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 40 223.99 Td (Net Operating Result) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 403.44 223.99 Td (930,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 531.18 223.99 Td (33.2%) Tj ET
+0.42 0.47 0.55 RG 0.7 w 40 219.39 m 555.28 219.39 l S
+0.91 0.39 0.1 rg BT /F2 7 Tf 40 199.79 Td (FIGURE 1) Tj ET
+0.09 0.11 0.16 rg BT /F2 11 Tf 40 188.59 Td (Monthly Financial Performance) Tj ET
+0.39 0.45 0.55 rg BT /F1 7.5 Tf 40 177.39 Td (Revenue against total costs, with the resulting net movement.) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 172.39 m 555.28 172.39 l S
+0 0.7 0.78 rg 40 157.39 7 7 re f
+0.39 0.45 0.55 rg BT /F1 7 Tf 50 159.79 Td (Revenue) Tj ET
+0.91 0.39 0.1 rg 96.01 157.39 7 7 re f
+0.39 0.45 0.55 rg BT /F1 7 Tf 106.01 159.79 Td (Total Costs) Tj ET
+0.06 0.73 0.51 rg 159.41 157.39 7 7 re f
+0.39 0.45 0.55 rg BT /F1 7 Tf 169.41 159.79 Td (Net) Tj ET
+0.09 0.11 0.16 rg BT /F2 7.5 Tf 40 145.39 Td (Oct 2026) Tj ET
+0 0.7 0.78 rg 100 144.19 266.46 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 511.49 145.39 Td (2,100,000.00) Tj ET
+0.91 0.39 0.1 rg 100 134.19 152.26 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 511.49 135.39 Td (1,200,000.00) Tj ET
+0.06 0.73 0.51 rg 100 124.19 114.2 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 517.75 125.39 Td (900,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 7.5 Tf 40 107.39 Td (Nov 2026) Tj ET
+0 0.7 0.78 rg 100 106.19 310.87 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 511.49 107.39 Td (2,450,000.00) Tj ET
+0.91 0.39 0.1 rg 100 96.19 171.3 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 511.49 97.39 Td (1,350,000.00) Tj ET
+0.06 0.73 0.51 rg 100 86.19 139.57 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 511.49 87.39 Td (1,100,000.00) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 36 m 555.28 36 l S
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 26.4 Td (Generated 10 Dec 2026 13:00) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 230.97 26.4 Td (Innowit One Demo Ltd | PIN P051234567X) Tj ET
+0.09 0.11 0.16 rg BT /F2 7 Tf 518.32 26.4 Td (Page 1 of 3) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> /ProcSet [/PDF /Text] >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 10614 >>
+stream
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 810.29 Td (Innowit One Business Suite - Executive Report) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 496.54 810.29 Td (Period: This Month) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 805.89 m 555.28 805.89 l S
+0.91 0.39 0.1 rg BT /F2 7 Tf 40 788.29 Td (FIGURE 1) Tj ET
+0.09 0.11 0.16 rg BT /F2 11 Tf 40 777.09 Td (Monthly Financial Performance \(continued\)) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 771.89 m 555.28 771.89 l S
+0.09 0.11 0.16 rg BT /F2 7.5 Tf 40 758.89 Td (Dec 2026) Tj ET
+0 0.7 0.78 rg 100 757.69 355.28 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 511.49 758.89 Td (2,800,000.00) Tj ET
+0.91 0.39 0.1 rg 100 747.69 183.98 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 511.49 748.89 Td (1,450,000.00) Tj ET
+0.06 0.73 0.51 rg 100 737.69 171.3 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 511.49 738.89 Td (1,350,000.00) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 721.29 Td (Bars are scaled to the highest single monthly value in the series.) Tj ET
+0.91 0.39 0.1 rg BT /F2 7 Tf 40 699.29 Td (TABLE 3) Tj ET
+0.09 0.11 0.16 rg BT /F2 11 Tf 40 688.09 Td (Monthly Financial Trend \(Detail\)) Tj ET
+0.39 0.45 0.55 rg BT /F1 7.5 Tf 40 676.89 Td (Period-weighted revenue, expenses and net movement by month.) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 671.89 m 555.28 671.89 l S
+0.11 0.14 0.21 rg 40 649.89 515.28 15 re f
+1 1 1 rg BT /F2 7 Tf 40 655.09 Td (MONTH) Tj ET
+1 1 1 rg BT /F2 7 Tf 179.96 655.09 Td (REVENUE \(KES\)) Tj ET
+1 1 1 rg BT /F2 7 Tf 301.74 655.09 Td (EXPENSES \(KES\)) Tj ET
+1 1 1 rg BT /F2 7 Tf 451.16 655.09 Td (NET \(KES\)) Tj ET
+1 1 1 rg BT /F2 7 Tf 533.11 655.09 Td (NET %) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 639.49 Td (Oct 2026) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 185.18 639.49 Td (2,100,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 310.86 639.49 Td (1,200,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 443.62 639.49 Td (900,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 531.18 639.49 Td (42.9%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 634.89 m 555.28 634.89 l S
+0.97 0.98 0.98 rg 40 619.89 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 624.49 Td (Nov 2026) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 185.18 624.49 Td (2,450,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 310.86 624.49 Td (1,350,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 436.53 624.49 Td (1,100,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 531.18 624.49 Td (44.9%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 619.89 m 555.28 619.89 l S
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 609.49 Td (Dec 2026) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 185.18 609.49 Td (2,800,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 310.86 609.49 Td (1,450,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 436.53 609.49 Td (1,350,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 531.18 609.49 Td (48.2%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 604.89 m 555.28 604.89 l S
+0.92 0.94 0.96 rg 40 589.89 515.28 15 re f
+0.42 0.47 0.55 RG 0.7 w 40 604.89 m 555.28 604.89 l S
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 40 594.49 Td (Total) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 185.18 594.49 Td (7,350,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 310.86 594.49 Td (4,000,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 436.53 594.49 Td (3,350,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 531.18 594.49 Td (45.6%) Tj ET
+0.42 0.47 0.55 RG 0.7 w 40 589.89 m 555.28 589.89 l S
+0.91 0.39 0.1 rg BT /F2 7 Tf 40 570.29 Td (TABLE 4) Tj ET
+0.09 0.11 0.16 rg BT /F2 11 Tf 40 559.09 Td (Top Selling Products) Tj ET
+0.39 0.45 0.55 rg BT /F1 7.5 Tf 40 547.89 Td (Highest contributing SKUs in the current operating cycle.) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 542.89 m 555.28 542.89 l S
+0.11 0.14 0.21 rg 40 520.89 515.28 15 re f
+1 1 1 rg BT /F2 7 Tf 40 526.09 Td (SKU) Tj ET
+1 1 1 rg BT /F2 7 Tf 100.62 526.09 Td (PRODUCT) Tj ET
+1 1 1 rg BT /F2 7 Tf 281.69 526.09 Td (UNITS) Tj ET
+1 1 1 rg BT /F2 7 Tf 328.68 526.09 Td (REVENUE \(KES\)) Tj ET
+1 1 1 rg BT /F2 7 Tf 417.68 526.09 Td (PROFIT \(KES\)) Tj ET
+1 1 1 rg BT /F2 7 Tf 481.43 526.09 Td (MARGIN) Tj ET
+1 1 1 rg BT /F2 7 Tf 522.62 526.09 Td (ON HAND) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 510.49 Td (SKU-001) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 100.62 510.49 Td (Maize Flour 2kg - "Premium" \(Staples,...) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 288.51 510.49 Td (180) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 345.71 510.49 Td (41,400.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 431.27 510.49 Td (9,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 485.72 510.49 Td (21.7%) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 545.83 510.49 Td (42) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 505.89 m 555.28 505.89 l S
+0.97 0.98 0.98 rg 40 490.89 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 495.49 Td (SKU-002) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 100.62 495.49 Td (Cooking Oil 5L Refined \(Oils & Fats\)) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 293.24 495.49 Td (95) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 340.99 495.49 Td (142,500.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 426.54 495.49 Td (32,500.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 485.72 495.49 Td (22.8%) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 541.1 495.49 Td (120) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 490.89 m 555.28 490.89 l S
+0.92 0.94 0.96 rg 40 475.89 515.28 15 re f
+0.42 0.47 0.55 RG 0.7 w 40 490.89 m 555.28 490.89 l S
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 40 480.49 Td (Total) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 100.62 480.49 Td (2 SKUs) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 288.51 480.49 Td (275) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 340.99 480.49 Td (183,900.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 426.54 480.49 Td (41,500.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 485.72 480.49 Td (22.6%) Tj ET
+0.42 0.47 0.55 RG 0.7 w 40 475.89 m 555.28 475.89 l S
+0.91 0.39 0.1 rg BT /F2 7 Tf 40 456.29 Td (TABLE 5) Tj ET
+0.09 0.11 0.16 rg BT /F2 11 Tf 40 445.09 Td (Commercial Sales Team Leaderboard) Tj ET
+0.39 0.45 0.55 rg BT /F1 7.5 Tf 40 433.89 Td (Quota attainment and closed revenue by sales executive.) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 428.89 m 555.28 428.89 l S
+0.11 0.14 0.21 rg 40 406.89 515.28 15 re f
+1 1 1 rg BT /F2 7 Tf 40 412.09 Td (SALES EXECUTIVE) Tj ET
+1 1 1 rg BT /F2 7 Tf 208.02 412.09 Td (DEALS WON) Tj ET
+1 1 1 rg BT /F2 7 Tf 281.95 412.09 Td (REVENUE CLOSED \(KES\)) Tj ET
+1 1 1 rg BT /F2 7 Tf 408.01 412.09 Td (TARGET QUOTA \(KES\)) Tj ET
+1 1 1 rg BT /F2 7 Tf 509.79 412.09 Td (ATTAINMENT) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 396.49 Td (David Ochieng) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 246.07 396.49 Td (6) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 318.28 396.49 Td (1,850,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 435.39 396.49 Td (2,000,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 531.18 396.49 Td (92.5%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 391.89 m 555.28 391.89 l S
+0.97 0.98 0.98 rg 40 376.89 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 381.49 Td (Kevin Mutiso) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 246.07 381.49 Td (3) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 325.37 381.49 Td (950,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 435.39 381.49 Td (1,200,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 531.18 381.49 Td (79.2%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 376.89 m 555.28 376.89 l S
+0.92 0.94 0.96 rg 40 361.89 515.28 15 re f
+0.42 0.47 0.55 RG 0.7 w 40 376.89 m 555.28 376.89 l S
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 40 366.49 Td (Total) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 246.07 366.49 Td (9) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 318.28 366.49 Td (2,800,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 435.39 366.49 Td (3,200,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 531.18 366.49 Td (87.5%) Tj ET
+0.42 0.47 0.55 RG 0.7 w 40 361.89 m 555.28 361.89 l S
+0.91 0.39 0.1 rg BT /F2 7 Tf 40 342.29 Td (FIGURE 2) Tj ET
+0.09 0.11 0.16 rg BT /F2 11 Tf 40 331.09 Td (Accounts Receivable Aging) Tj ET
+0.39 0.45 0.55 rg BT /F1 7.5 Tf 40 319.89 Td (Outstanding debtor exposure of 420000.00 KES.) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 314.89 m 555.28 314.89 l S
+0.06 0.73 0.51 rg 40 299.89 7 7 re f
+0.39 0.45 0.55 rg BT /F1 7 Tf 50 302.29 Td (Current) Tj ET
+0.09 0.11 0.16 rg BT /F2 7.5 Tf 40 287.89 Td (0-30 days) Tj ET
+0.06 0.73 0.51 rg 100 286.69 355.28 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 517.75 287.89 Td (260,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 7.5 Tf 40 269.89 Td (31-60 days) Tj ET
+0 0.7 0.78 rg 100 268.69 150.31 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 517.75 269.89 Td (110,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 7.5 Tf 40 251.89 Td (61-90 days) Tj ET
+0.96 0.62 0.04 rg 100 250.69 47.83 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 521.92 251.89 Td (35,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 7.5 Tf 40 233.89 Td (90+ days) Tj ET
+0.88 0.21 0.09 rg 100 232.69 20.5 6.4 re f
+0.09 0.11 0.16 rg BT /F1 7.5 Tf 521.92 233.89 Td (15,000.00) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 216.29 Td (Bars are scaled to the largest aging bucket.) Tj ET
+0.91 0.39 0.1 rg BT /F2 7 Tf 40 194.29 Td (TABLE 6) Tj ET
+0.09 0.11 0.16 rg BT /F2 11 Tf 40 183.09 Td (Accounts Receivable Aging \(Detail\)) Tj ET
+0.39 0.45 0.55 rg BT /F1 7.5 Tf 40 171.89 Td (Bucket distribution of outstanding invoices.) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 166.89 m 555.28 166.89 l S
+0.11 0.14 0.21 rg 40 144.89 515.28 15 re f
+1 1 1 rg BT /F2 7 Tf 40 150.09 Td (BUCKET) Tj ET
+1 1 1 rg BT /F2 7 Tf 387.21 150.09 Td (AMOUNT \(KES\)) Tj ET
+1 1 1 rg BT /F2 7 Tf 507.06 150.09 Td (SHARE OF AR) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 134.49 Td (0 - 30 Days \(Current\)) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 396.39 134.49 Td (260,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 531.18 134.49 Td (61.9%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 129.89 m 555.28 129.89 l S
+0.97 0.98 0.98 rg 40 114.89 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 119.49 Td (31 - 60 Days) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 396.39 119.49 Td (110,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 531.18 119.49 Td (26.2%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 114.89 m 555.28 114.89 l S
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 104.49 Td (61 - 90 Days) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 401.12 104.49 Td (35,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 535.91 104.49 Td (8.3%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 99.89 m 555.28 99.89 l S
+0.97 0.98 0.98 rg 40 84.89 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 89.49 Td (90+ Days \(High Risk\)) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 401.12 89.49 Td (15,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 535.91 89.49 Td (3.6%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 84.89 m 555.28 84.89 l S
+0.8 0.85 0.9 RG 0.5 w 40 36 m 555.28 36 l S
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 26.4 Td (Generated 10 Dec 2026 13:00) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 230.97 26.4 Td (Innowit One Demo Ltd | PIN P051234567X) Tj ET
+0.09 0.11 0.16 rg BT /F2 7 Tf 518.32 26.4 Td (Page 2 of 3) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> /ProcSet [/PDF /Text] >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 3134 >>
+stream
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 810.29 Td (Innowit One Business Suite - Executive Report) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 496.54 810.29 Td (Period: This Month) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 805.89 m 555.28 805.89 l S
+0.91 0.39 0.1 rg BT /F2 7 Tf 40 788.29 Td (TABLE 6) Tj ET
+0.09 0.11 0.16 rg BT /F2 11 Tf 40 777.09 Td (Accounts Receivable Aging \(Detail\) \(continued\)) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 771.89 m 555.28 771.89 l S
+0.11 0.14 0.21 rg 40 749.89 515.28 15 re f
+1 1 1 rg BT /F2 7 Tf 40 755.09 Td (BUCKET) Tj ET
+1 1 1 rg BT /F2 7 Tf 387.21 755.09 Td (AMOUNT \(KES\)) Tj ET
+1 1 1 rg BT /F2 7 Tf 507.06 755.09 Td (SHARE OF AR) Tj ET
+0.92 0.94 0.96 rg 40 734.89 515.28 15 re f
+0.42 0.47 0.55 RG 0.7 w 40 749.89 m 555.28 749.89 l S
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 40 739.49 Td (Total Outstanding) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 396.39 739.49 Td (420,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 526.46 739.49 Td (100.0%) Tj ET
+0.42 0.47 0.55 RG 0.7 w 40 734.89 m 555.28 734.89 l S
+0.91 0.39 0.1 rg BT /F2 7 Tf 40 715.29 Td (TABLE 7) Tj ET
+0.09 0.11 0.16 rg BT /F2 11 Tf 40 704.09 Td (Customer Concentration) Tj ET
+0.39 0.45 0.55 rg BT /F1 7.5 Tf 40 692.89 Td (Top accounts by lifetime revenue contribution.) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 687.89 m 555.28 687.89 l S
+0.11 0.14 0.21 rg 40 665.89 515.28 15 re f
+1 1 1 rg BT /F2 7 Tf 40 671.09 Td (CUSTOMER) Tj ET
+1 1 1 rg BT /F2 7 Tf 311.29 671.09 Td (REVENUE \(KES\)) Tj ET
+1 1 1 rg BT /F2 7 Tf 411.2 671.09 Td (OUTSTANDING \(KES\)) Tj ET
+1 1 1 rg BT /F2 7 Tf 530.78 671.09 Td (SHARE) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 655.49 Td (Nairobi Traders, Ltd.) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 316.5 655.49 Td (1,400,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 441 655.49 Td (250,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 531.18 655.49 Td (59.5%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 650.89 m 555.28 650.89 l S
+0.97 0.98 0.98 rg 40 635.89 515.28 15 re f
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 40 640.49 Td (Mombasa Wholesale "Hub") Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 323.59 640.49 Td (950,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 441 640.49 Td (170,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F1 8.5 Tf 531.18 640.49 Td (40.5%) Tj ET
+0.8 0.85 0.9 RG 0.35 w 40 635.89 m 555.28 635.89 l S
+0.92 0.94 0.96 rg 40 620.89 515.28 15 re f
+0.42 0.47 0.55 RG 0.7 w 40 635.89 m 555.28 635.89 l S
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 40 625.49 Td (Total) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 316.5 625.49 Td (2,350,000.00) Tj ET
+0.09 0.11 0.16 rg BT /F2 8.5 Tf 441 625.49 Td (420,000.00) Tj ET
+0.42 0.47 0.55 RG 0.7 w 40 620.89 m 555.28 620.89 l S
+0.8 0.85 0.9 RG 0.5 w 40 606.89 m 555.28 606.89 l S
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 593.29 Td (Prepared from live in-application workspace data. Figures reflect the active period filter and are management information, not audited financial statements.) Tj ET
+0.8 0.85 0.9 RG 0.5 w 40 36 m 555.28 36 l S
+0.39 0.45 0.55 rg BT /F1 7 Tf 40 26.4 Td (Generated 10 Dec 2026 13:00) Tj ET
+0.39 0.45 0.55 rg BT /F1 7 Tf 230.97 26.4 Td (Innowit One Demo Ltd | PIN P051234567X) Tj ET
+0.09 0.11 0.16 rg BT /F2 7 Tf 518.32 26.4 Td (Page 3 of 3) Tj ET
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000130 00000 n 
+0000000524 00000 n 
+0000000621 00000 n 
+0000000723 00000 n 
+0000000887 00000 n 
+0000009763 00000 n 
+0000009927 00000 n 
+0000020594 00000 n 
+0000020760 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R /Info 3 0 R >>
+startxref
+23947
+%%EOF

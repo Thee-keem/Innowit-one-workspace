@@ -1,22 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import {
-  ShieldCheck,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  FileText,
-  Clock,
-  User,
-  CheckCircle2,
-  AlertCircle,
-  ArrowRight,
-  Code,
-  Layers,
-  ChevronRight,
-  Database,
-  Hash,
-} from 'lucide-react';
+import { ShieldCheck, Search, Filter, Download, Eye, FileText, Clock, User, CheckCircle2, AlertCircle, ArrowRight, Code, Layers, ChevronRight, Database, Hash } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
@@ -38,6 +21,7 @@ export function AuditLogsView({
   const [entityFilter, setEntityFilter] = useState<string>('ALL');
   const [actionFilter, setActionFilter] = useState<string>('ALL');
   const [selectedLog, setSelectedLog] = useState<AuditLogRecord | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
 
   const filteredLogs = useMemo(() => {
     return logs.filter((log) => {
@@ -68,18 +52,6 @@ export function AuditLogsView({
     };
   }, [logs]);
 
-  const handleExportCsv = () => {
-    const csv = exportAuditLogsToCsv(filteredLogs);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `Innowit_Audit_Trail_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   const getActionBadgeVariant = (action: AuditLogRecord['action']) => {
     switch (action) {
       case 'POST_GL':
@@ -109,14 +81,28 @@ export function AuditLogsView({
     }
   }, [selectedLog]);
 
+  const handleExportCsv = () => {
+    setIsExporting(true);
+    const csv = exportAuditLogsToCsv(filteredLogs);
+    setIsExporting(false);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `Innowit_Audit_Trail_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#D8E2EC] pb-4">
+      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-5">
         <div>
           <div className="flex items-center space-x-2">
             <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
               Immutable System Audit Trail
             </h1>
             <Badge variant="success" className="text-[10px]">
@@ -128,20 +114,23 @@ export function AuditLogsView({
           </p>
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleExportCsv}
-          className="flex items-center space-x-1.5 text-xs text-[#1B2436] border-[#D8E2EC] hover:bg-[#F0F4F8]"
-        >
-          <Download size={13} className="text-[#E03616]" />
-          <span>Export Audit Trail (CSV)</span>
-        </Button>
-      </div>
+        <div className="flex items-center gap-2.5">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportCsv}
+            disabled={isExporting}
+            className="flex items-center space-x-1.5 text-xs text-[#1B2436] border-[#D8E2EC] hover:bg-[#F0F4F8]"
+          >
+            <Download size={13} className="text-[#E03616]" />
+            <span>Export Audit Trail (CSV)</span>
+          </Button>
+        </div>
+      </header>
 
-      {/* Metric Cards */}
+      {/* Metric Cards / KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
+        <div className="rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-xs">
           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Audit Events</div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-2xl font-bold font-mono text-slate-900">{stats.totalRecords}</span>
@@ -149,7 +138,7 @@ export function AuditLogsView({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
+        <div className="rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-xs">
           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">General Ledger Postings</div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-2xl font-bold font-mono text-[#10B981]">{stats.glPostings}</span>
@@ -157,7 +146,7 @@ export function AuditLogsView({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
+        <div className="rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-xs">
           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Tax Transmissions</div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-2xl font-bold font-mono text-[#8B5CF6]">{stats.taxTransmissions}</span>
@@ -165,7 +154,7 @@ export function AuditLogsView({
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
+        <div className="rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-xs">
           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Active Operators</div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-2xl font-bold font-mono text-slate-900">{stats.uniqueUsers}</span>
@@ -233,7 +222,7 @@ export function AuditLogsView({
 
         {/* Audit Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-xs border-collapse">
             <thead className="border-b border-[#D8E2EC] text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-[#F8FAFC]">
               <tr>
                 <th className="py-2.5 px-4">Timestamp</th>
@@ -281,7 +270,7 @@ export function AuditLogsView({
                       <div className="font-medium text-slate-900">{log.userFullName}</div>
                       <div className="text-[10px] font-mono text-slate-400">{log.userRole}</div>
                     </td>
-                    <td className="py-2.5 px-4 font-mono text-slate-500 text-[11px]">
+                    <td className="py-2.5 px-4 font-mono text-[11px] text-slate-500 text-[11px]">
                       {log.ipAddress || '192.168.1.10'}
                     </td>
                     <td className="py-2.5 px-4 text-center">
@@ -299,95 +288,95 @@ export function AuditLogsView({
             </tbody>
           </table>
         </div>
+
+        {/* STATE MUTATION DIFF MODAL */}
+        {selectedLog && (
+          <Modal
+            isOpen={true}
+            onClose={() => setSelectedLog(null)}
+            title={`Audit State Inspection: ${selectedLog.entityType} (${selectedLog.entityId})`}
+          >
+            <div className="space-y-4 text-xs">
+              {/* Metadata Bar */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] text-[11px]">
+                <div>
+                  <span className="text-slate-400 block">Action</span>
+                  <span className="font-bold text-slate-900">{selectedLog.action}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">Operator</span>
+                  <span className="font-semibold text-slate-900">{selectedLog.userFullName}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">Role</span>
+                  <span className="font-mono text-slate-900">{selectedLog.userRole}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">Timestamp</span>
+                  <span className="font-mono text-slate-900">{selectedLog.timestamp}</span>
+                </div>
+              </div>
+
+              {/* Before vs After Visual Comparison if available */}
+              {parsedChanges && (parsedChanges.before || parsedChanges.after) ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Before State */}
+                  <div className="rounded-lg border border-red-200 bg-red-50/40 p-3">
+                    <div className="font-semibold text-red-900 pb-1.5 border-b border-red-200 text-[11px] flex items-center justify-between">
+                      <span>Previous State (Before)</span>
+                      <span className="text-[10px] text-red-600 font-mono">PRIOR</span>
+                    </div>
+                    <pre className="mt-2 text-[11px] font-mono text-red-950 overflow-x-auto whitespace-pre-wrap">
+                      {parsedChanges.before
+                        ? JSON.stringify(parsedChanges.before, null, 2)
+                        : 'None (Initial Creation)'}
+                    </pre>
+                  </div>
+
+                  {/* After State */}
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3">
+                    <div className="font-semibold text-emerald-900 pb-1.5 border-b border-emerald-200 text-[11px] flex items-center justify-between">
+                      <span>Mutated State (After)</span>
+                      <span className="text-[10px] text-emerald-600 font-mono">POSTED</span>
+                    </div>
+                    <pre className="mt-2 text-[11px] font-mono text-emerald-950 overflow-x-auto whitespace-pre-wrap">
+                      {parsedChanges.after
+                        ? JSON.stringify(parsedChanges.after, null, 2)
+                        : JSON.stringify(parsedChanges, null, 2)}
+                    </pre>
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Complete Raw JSON Diff View */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-700 flex items-center gap-1.5">
+                    <Code size={13} className="text-[#E03616]" />
+                    Raw Mutation Payload
+                  </span>
+                  <span className="text-[10px] font-mono text-slate-400">JSON Payload</span>
+                </div>
+                <div className="rounded-lg border border-[#D8E2EC] bg-[#141B29] p-3 text-slate-200 font-mono text-[11px] max-h-56 overflow-y-auto">
+                  <pre className="whitespace-pre-wrap text-[#00B3C8]">
+                    {selectedLog.changesJson || JSON.stringify(selectedLog, null, 2)}
+                  </pre>
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-3 border-t border-[#E8EEF5]">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedLog(null)}
+                >
+                  Close Audit Inspector
+                </Button>
+              </div>
+            </div>
+          </Modal>
+        )}
       </div>
-
-      {/* STATE MUTATION DIFF MODAL */}
-      {selectedLog && (
-        <Modal
-          isOpen={true}
-          onClose={() => setSelectedLog(null)}
-          title={`Audit State Inspection: ${selectedLog.entityType} (${selectedLog.entityId})`}
-        >
-          <div className="space-y-4 text-xs">
-            {/* Metadata Bar */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] text-[11px]">
-              <div>
-                <span className="text-slate-400 block">Action</span>
-                <span className="font-bold text-slate-900">{selectedLog.action}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 block">Operator</span>
-                <span className="font-semibold text-slate-900">{selectedLog.userFullName}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 block">Role</span>
-                <span className="font-mono text-slate-900">{selectedLog.userRole}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 block">Timestamp</span>
-                <span className="font-mono text-slate-900">{selectedLog.timestamp}</span>
-              </div>
-            </div>
-
-            {/* Before vs After Visual Comparison if available */}
-            {parsedChanges && (parsedChanges.before || parsedChanges.after) ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Before State */}
-                <div className="rounded-lg border border-red-200 bg-red-50/40 p-3">
-                  <div className="font-semibold text-red-900 pb-1.5 border-b border-red-200 text-[11px] flex items-center justify-between">
-                    <span>Previous State (Before)</span>
-                    <span className="text-[10px] text-red-600 font-mono">PRIOR</span>
-                  </div>
-                  <pre className="mt-2 text-[11px] font-mono text-red-950 overflow-x-auto whitespace-pre-wrap">
-                    {parsedChanges.before
-                      ? JSON.stringify(parsedChanges.before, null, 2)
-                      : 'None (Initial Creation)'}
-                  </pre>
-                </div>
-
-                {/* After State */}
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3">
-                  <div className="font-semibold text-emerald-900 pb-1.5 border-b border-emerald-200 text-[11px] flex items-center justify-between">
-                    <span>Mutated State (After)</span>
-                    <span className="text-[10px] text-emerald-600 font-mono">POSTED</span>
-                  </div>
-                  <pre className="mt-2 text-[11px] font-mono text-emerald-950 overflow-x-auto whitespace-pre-wrap">
-                    {parsedChanges.after
-                      ? JSON.stringify(parsedChanges.after, null, 2)
-                      : JSON.stringify(parsedChanges, null, 2)}
-                  </pre>
-                </div>
-              </div>
-            ) : null}
-
-            {/* Complete Raw JSON Diff View */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-                  <Code size={13} className="text-[#E03616]" />
-                  Raw Mutation Payload
-                </span>
-                <span className="text-[10px] font-mono text-slate-400">JSON Payload</span>
-              </div>
-              <div className="rounded-lg border border-[#D8E2EC] bg-[#141B29] p-3 text-slate-200 font-mono text-[11px] max-h-56 overflow-y-auto">
-                <pre className="whitespace-pre-wrap text-[#00B3C8]">
-                  {selectedLog.changesJson || JSON.stringify(selectedLog, null, 2)}
-                </pre>
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-3 border-t border-[#E8EEF5]">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setSelectedLog(null)}
-              >
-                Close Audit Inspector
-              </Button>
-            </div>
-          </div>
-        </Modal>
-      )}
     </div>
   );
 }

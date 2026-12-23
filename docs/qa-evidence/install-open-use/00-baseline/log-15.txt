@@ -1,0 +1,15 @@
+eb56b56 chore(test): declare supertest devDependencies for root vitest suite
+752f8ca docs(qa): record pre-merge remediation, Round 3 sweep evidence, and master status
+3aaf822 fix(qa): resolve pre-merge visual QA defects and add repeatable 33x3 sweep
+4039982 docs: record innowit push SHA in master project status
+e8570f0 phase8.1: Phase 5 E4 closeout, Phase 8/8.1 remediation, and master status
+28f3beb phase5(waves5.2-5.5): Stage B remediation, procurement, sales, production, P5-AUD-001 & PG tests
+a3fb54b phase5(wave5.1): architecture, domain model, API contract, posting matrix
+ed7612f phase5(wave5.0): cleanup temp files
+64949f4 phase5(wave5.0): baseline audit, test DB provisioning, Phase 4 carry-forward fixes
+2501755 docs(phase4): publish final closeout audit, test reconciliation, legacy build disposition, and UI status
+da553c4 docs(phase4): publish audit, tax research, UI matrix, gates and evidence manifest
+560c425 test(phase4): add isolated extended financial integration scenarios
+8e79983 feat(phase4): complete frontend API wiring and fix server build configuration
+6e4c762 fix(phase4): repair GL advisory lock, AR/AP routes, M-Pesa/tax/FX bugs, and add integration tests
+e6f21be Phase 4: Accounting/Financial Engine (F4.0ΓÇôF4.10)

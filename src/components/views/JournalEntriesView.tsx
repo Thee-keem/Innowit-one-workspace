@@ -15,6 +15,10 @@ import { Modal } from '@/components/ui/Modal';
 import { JournalEntry, JournalLine, Account, UserRole } from '@/types';
 import { formatKES, formatDate } from '@/lib/utils';
 import { hasPermission } from '@/modules/auth/rbac';
+import { KPICard, KPICardGrid } from '@/components/ui/KPICard';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton, SkeletonTable } from '@/components/ui/Skeleton';
+import { Table, Column } from '@/components/ui/Table';
 
 interface JournalEntriesViewProps {
   entries: JournalEntry[];
@@ -34,6 +38,7 @@ export function JournalEntriesView({
   userFullName,
 }: JournalEntriesViewProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<JournalEntry | null>(entries[0] || null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'POSTED' | 'DRAFT' | 'REVERSED'>('ALL');
@@ -53,6 +58,7 @@ export function JournalEntriesView({
 
   const totalDebit = lines.reduce((sum, l) => sum + (Number(l.debit) || 0), 0);
   const totalCredit = lines.reduce((sum, l) => sum + (Number(l.credit) || 0), 0);
+  const totalEntriesValue = totalDebit;
   const isBalanced = totalDebit > 0 && Math.abs(totalDebit - totalCredit) < 0.01;
 
   const handleAddLine = () => {
@@ -166,19 +172,147 @@ export function JournalEntriesView({
     return matchesSearch;
   });
 
+  const entryColumns: Column<JournalEntry>[] = [
+    {
+      key: 'entryNumber',
+      header: 'Entry #',
+      width: '110px',
+      align: 'center',
+      accessor: (e) => e.entryNumber,
+    },
+    {
+      key: 'date',
+      header: 'Date',
+      width: '90px',
+      align: 'center',
+      accessor: (e) => e.date,
+    },
+    {
+      key: 'reference',
+      header: 'Reference',
+      width: '110px',
+      align: 'center',
+      accessor: (e) => e.reference,
+    },
+    {
+      key: 'memo',
+      header: 'Memo',
+      width: '150px',
+      accessor: (e) => e.memo,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: '90px',
+      align: 'center',
+      accessor: (e) => (
+        <Badge variant="default" className="text-[10px]">
+          {e.status}
+        </Badge>
+      ),
+    },
+    {
+      key: 'totalDebit',
+      header: 'Debit (KES)',
+      width: '110px',
+      align: 'right',
+      accessor: (e) => (
+        <span className="font-mono font-bold text-slateBlue tabular-nums">
+          {formatKES(e.totalDebit)}
+        </span>
+      ),
+    },
+    {
+      key: 'totalCredit',
+      header: 'Credit (KES)',
+      width: '110px',
+      align: 'right',
+      accessor: (e) => (
+        <span className="font-mono font-bold text-slateBlue tabular-nums">
+          {formatKES(e.totalCredit)}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: '',
+      width: '60px',
+      align: 'center',
+      accessor: () => '',
+      render: (_, row) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedEntry(row);
+          }}
+          className="text-xs h-6 px-2 flex items-center gap-1"
+          title="View Entry"
+        >
+          <FileText size={10} />
+        </Button>
+      ),
+    },
+  ];
+
+  const lineColumns: Column<JournalLine>[] = [
+    {
+      key: 'account',
+      header: 'Account',
+      width: '140px',
+      align: 'center',
+      accessor: (line) => (
+        <div className="min-w-0">
+          <div className="font-semibold text-slateBlue">{line.accountName}</div>
+          <div className="text-[10px] text-slateBlueAlpha font-mono">{line.accountNumber}</div>
+        </div>
+      ),
+      className: 'min-w-0',
+    },
+    {
+      key: 'description',
+      header: 'Description',
+      width: '160px',
+      accessor: (line) => line.description,
+    },
+    {
+      key: 'debit',
+      header: 'Debit (KES)',
+      width: '100px',
+      align: 'right',
+      accessor: (line) => (
+        <span className="font-mono tabular-nums text-slateBlue">
+          {line.debit > 0 ? formatKES(line.debit) : '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'credit',
+      header: 'Credit (KES)',
+      width: '100px',
+      align: 'right',
+      accessor: (line) => (
+        <span className="font-mono font-bold text-bloodOrange tabular-nums">
+          {line.credit > 0 ? formatKES(line.credit) : '—'}
+        </span>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-alpineFrost pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
-              <FileText className="text-[#E03616]" size={22} />
+            <h1 className="text-xl font-bold tracking-tight text-slateBlue flex items-center gap-2.5">
+              <FileText className="text-bloodOrange" size={22} />
               Journal Entries & Fiscal Ledger
             </h1>
             <Badge variant="slateBlue">General Ledger</Badge>
           </div>
-          <p className="mt-1 text-xs text-[#54657E]">
+          <p className="mt-1 text-xs text-slateBlueAlpha">
             Immutable double-entry debits and credits ledger with atomic balancing and reversing entry audit lineage.
           </p>
         </div>
@@ -195,20 +329,49 @@ export function JournalEntriesView({
         </div>
       </div>
 
+      {/* KPI Section */}
+      <KPICardGrid
+        cards={[
+          {
+            label: 'Total Entries',
+            value: filteredEntries.length,
+            subtitle: 'Journal entries in ledger',
+            icon: <FileText size={16} />,
+            iconColor: 'bloodOrange',
+          },
+          {
+            label: 'Total Debit',
+            value: totalEntriesValue > 0 ? formatKES(totalEntriesValue) : '0.00',
+            subtitle: 'Total debit amount (KES)',
+            icon: <FileText size={16} />,
+            iconColor: 'slateBlue',
+          },
+          {
+            label: 'Total Credit',
+            value: totalCredit > 0 ? formatKES(totalCredit) : '0.00',
+            subtitle: 'Total credit amount (KES)',
+            icon: <FileText size={16} />,
+            iconColor: 'slateBlue',
+          },
+        ]}
+        columns={3}
+        gap={4}
+      />
+
       {/* 2-Column Split: Entry list + Selected Entry Detail */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Entry List Column */}
-        <div className="lg:col-span-5 rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
+        <div className="lg:col-span-5 rounded-xl border border-alpineFrost bg-white overflow-hidden shadow-xs">
           {/* Search & Status Filters */}
-          <div className="p-3 border-b border-[#D8E2EC] bg-[#E8EEF5] space-y-2">
+          <div className="p-3 border-b border-alpineFrost bg-alpineFrost space-y-2">
             <div className="relative">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
+              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slateBlueAlpha" />
               <input
                 type="text"
                 placeholder="Search entry #, reference, or memo..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-white pl-8 pr-2.5 py-1 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#E03616] focus:outline-none"
+                className="w-full rounded-lg border border-alpineFrost bg-white pl-8 pr-2.5 py-1 text-xs text-slateBlue placeholder-[text-slateBlueAlpha] focus:border-[#E03616] focus:outline-none"
               />
             </div>
 
@@ -220,7 +383,7 @@ export function JournalEntriesView({
                   className={`px-2 py-0.5 rounded font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                     statusFilter === st
                       ? 'bg-[#1B2436] text-white'
-                      : 'text-[#54657E] hover:bg-[#D8E2EC]'
+                      : 'text-slateBlueAlpha hover:bg-[alpineFrost]'
                   }`}
                 >
                   {st}
@@ -229,12 +392,17 @@ export function JournalEntriesView({
             </div>
           </div>
 
-          <div className="divide-y divide-[#D8E2EC] max-h-[600px] overflow-y-auto">
-            {filteredEntries.length === 0 ? (
-              <div className="py-12 text-center text-xs text-[#64748B]">
-                No journal vouchers found matching filter.
-              </div>
-            ) : (
+          <div className="divide-y divide-[border-alpineFrost] max-h-[600px] overflow-y-auto">
+            {loading ? (
+                <SkeletonTable columns={4} rows={5} />
+              ) : filteredEntries.length === 0 ? (
+                <EmptyState
+                  icon={<FileText size={48} className="text-slateBlue" />}
+                  title="No Journal Entries"
+                  description="No journal vouchers found matching the current filter."
+                  action={{ label: 'Add Entry', onClick: () => setIsModalOpen(true), variant: 'primary' }}
+                />
+              ) : (
               filteredEntries.map((entry) => {
                 const isSelected = selectedEntry?.id === entry.id;
                 return (
@@ -243,13 +411,13 @@ export function JournalEntriesView({
                     onClick={() => setSelectedEntry(entry)}
                     className={`w-full p-4 text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#F0F4F8] border-l-3 border-[#E03616]'
-                        : 'hover:bg-[#F8FAFC]'
+                        ? 'bg-[alpineFrost] border-l-3 border-[#E03616]'
+                        : 'hover:bg-whiteAlpha'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-[#0F172A] text-xs">
+                        <span className="font-mono font-bold text-slateBlue text-xs">
                           {entry.entryNumber}
                         </span>
                         {entry.isReversed && (
@@ -267,9 +435,9 @@ export function JournalEntriesView({
                       {entry.memo}
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-[#54657E] font-mono">
+                    <div className="mt-2 flex items-center justify-between text-[11px] text-slateBlueAlpha font-mono">
                       <span>{formatDate(entry.date)}</span>
-                      <span className="text-[#0F172A] font-bold tabular-nums">
+                      <span className="text-slateBlue font-bold tabular-nums">
                         {formatKES(entry.totalDebit)}
                       </span>
                     </div>
@@ -281,13 +449,13 @@ export function JournalEntriesView({
         </div>
 
         {/* Selected Entry Detail Column */}
-        <div className="lg:col-span-7 rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-xs space-y-6">
+        <div className="lg:col-span-7 rounded-xl border border-alpineFrost bg-white p-6 shadow-xs space-y-6">
           {selectedEntry ? (
             <>
-              <div className="flex items-start justify-between border-b border-[#D8E2EC] pb-4">
+              <div className="flex items-start justify-between border-b border-alpineFrost pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-base font-bold text-[#0F172A] font-mono">
+                    <h2 className="text-base font-bold text-slateBlue font-mono">
                       {selectedEntry.entryNumber}
                     </h2>
                     <Badge variant={selectedEntry.status === 'POSTED' ? 'frost' : 'warning'}>
@@ -299,12 +467,12 @@ export function JournalEntriesView({
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-[#334155]">{selectedEntry.memo}</p>
+                  <p className="mt-1 text-xs text-[text-slateBlueAlpha]">{selectedEntry.memo}</p>
                 </div>
 
                 <div className="flex flex-col items-end gap-2">
                   <div className="text-right text-xs">
-                    <div className="text-[#64748B]">Reference:</div>
+                    <div className="text-slateBlueAlpha">Reference:</div>
                     <div className="font-mono font-bold text-[#1B2436]">
                       {selectedEntry.reference}
                     </div>
@@ -316,7 +484,7 @@ export function JournalEntriesView({
                       variant="outline"
                       size="sm"
                       onClick={() => handleCreateReversal(selectedEntry)}
-                      className="text-xs flex items-center gap-1.5 text-[#E03616] hover:bg-[#E03616]/5 border-[#E03616]/30"
+                      className="text-xs flex items-center gap-1.5 text-bloodOrange hover:bg-[#E03616]/5 border-[#E03616]/30"
                       title="Generate atomic reversing entry to cancel this transaction"
                     >
                       <RotateCcw size={12} /> Create Reversing Entry
@@ -326,17 +494,17 @@ export function JournalEntriesView({
               </div>
 
               {/* Metadata strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-[#F8FAFC] p-3 rounded-lg border border-[#D8E2EC] text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-whiteAlpha p-3 rounded-lg border border-alpineFrost text-xs">
                 <div>
-                  <span className="text-[10px] text-[#54657E] uppercase tracking-wider block font-semibold">Posting Date</span>
-                  <span className="font-mono text-[#0F172A] font-medium">{formatDate(selectedEntry.date)}</span>
+                  <span className="text-[10px] text-slateBlueAlpha uppercase tracking-wider block font-semibold">Posting Date</span>
+                  <span className="font-mono text-slateBlue font-medium">{formatDate(selectedEntry.date)}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#54657E] uppercase tracking-wider block font-semibold">Posted By</span>
-                  <span className="text-[#0F172A] font-medium truncate block">{selectedEntry.postedBy}</span>
+                  <span className="text-[10px] text-slateBlueAlpha uppercase tracking-wider block font-semibold">Posted By</span>
+                  <span className="text-slateBlue font-medium truncate block">{selectedEntry.postedBy}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#54657E] uppercase tracking-wider block font-semibold">Audit Ledger</span>
+                  <span className="text-[10px] text-slateBlueAlpha uppercase tracking-wider block font-semibold">Audit Ledger</span>
                   <span className="text-emerald-700 font-mono font-semibold flex items-center gap-1">
                     <ShieldCheck size={12} /> Verified Balanced
                   </span>
@@ -348,56 +516,19 @@ export function JournalEntriesView({
                 <h3 className="text-xs font-bold text-[#1B2436] uppercase tracking-wider mb-2">
                   Double-Entry Ledger Allocations
                 </h3>
-                <div className="border border-[#D8E2EC] rounded-lg overflow-hidden">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-[#E8EEF5] border-b border-[#D8E2EC] text-[11px] font-bold text-[#334155] uppercase">
-                      <tr>
-                        <th className="py-2.5 px-3">Account</th>
-                        <th className="py-2.5 px-3">Line Memo</th>
-                        <th className="py-2.5 px-3 text-right">Debit (KES)</th>
-                        <th className="py-2.5 px-3 text-right">Credit (KES)</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#D8E2EC] text-[#334155]">
-                      {selectedEntry.lines.map((line: JournalLine) => (
-                        <tr key={line.id} className="hover:bg-[#F8FAFC]">
-                          <td className="py-2.5 px-3">
-                            <span className="font-mono font-bold text-[#0F172A] mr-1.5">
-                              {line.accountNumber}
-                            </span>
-                            <span className="text-[#334155]">{line.accountName}</span>
-                          </td>
-                          <td className="py-2.5 px-3 text-[#54657E] text-[11px]">
-                            {line.description}
-                          </td>
-                          <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#0F172A] font-medium">
-                            {line.debit > 0 ? formatKES(line.debit) : '—'}
-                          </td>
-                          <td className="py-2.5 px-3 text-right font-mono tabular-nums text-[#0F172A] font-medium">
-                            {line.credit > 0 ? formatKES(line.credit) : '—'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot className="border-t border-[#D8E2EC] bg-[#F8FAFC] font-mono font-bold text-xs text-[#0F172A]">
-                      <tr>
-                        <td colSpan={2} className="py-2.5 px-3 text-right uppercase tracking-wider text-[#54657E]">
-                          Total Balancing Sum:
-                        </td>
-                        <td className="py-2.5 px-3 text-right text-emerald-700 tabular-nums">
-                          {formatKES(selectedEntry.totalDebit)}
-                        </td>
-                        <td className="py-2.5 px-3 text-right text-emerald-700 tabular-nums">
-                          {formatKES(selectedEntry.totalCredit)}
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
+                <Table
+                  columns={lineColumns}
+                  data={selectedEntry.lines}
+                  keyAccessor={(line) => line.id}
+                  isLoading={false}
+                  emptyMessage="No lines in this entry"
+                  showBorders={true}
+                  stickyHeader={true}
+                />
               </div>
             </>
           ) : (
-            <div className="py-20 text-center text-[#64748B] text-xs">
+            <div className="py-20 text-center text-slateBlueAlpha text-xs">
               Select a journal entry on the left to inspect double-entry postings.
             </div>
           )}
@@ -415,19 +546,19 @@ export function JournalEntriesView({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                Posting Date <span className="text-[#E03616]">*</span>
+              <label className="block text-xs font-semibold text-slateBlue mb-1">
+                Posting Date <span className="text-bloodOrange">*</span>
               </label>
               <input
                 required
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-alpineFrost bg-whiteAlpha px-3 py-1.5 text-xs text-slateBlue focus:border-[#E03616] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-semibold text-slateBlue mb-1">
                 Reference / Voucher No.
               </label>
               <input
@@ -435,14 +566,14 @@ export function JournalEntriesView({
                 placeholder="e.g. NCBA-TRF-0912 or INVOICE-SETTLE"
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-alpineFrost bg-whiteAlpha px-3 py-1.5 text-xs text-slateBlue focus:border-[#E03616] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-              Memo / Purpose <span className="text-[#E03616]">*</span>
+            <label className="block text-xs font-semibold text-slateBlue mb-1">
+              Memo / Purpose <span className="text-bloodOrange">*</span>
             </label>
             <input
               required
@@ -450,18 +581,18 @@ export function JournalEntriesView({
               placeholder="e.g. Monthly server hosting settlement & VAT allocation"
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              className="w-full rounded-lg border border-alpineFrost bg-whiteAlpha px-3 py-1.5 text-xs text-slateBlue focus:border-[#E03616] focus:bg-white focus:outline-none"
             />
           </div>
 
           {/* Allocation Lines */}
-          <div className="space-y-2 pt-2 border-t border-[#D8E2EC]">
+          <div className="space-y-2 pt-2 border-t border-alpineFrost">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#1B2436]">Ledger Distribution Lines</span>
               <button
                 type="button"
                 onClick={handleAddLine}
-                className="text-xs text-[#E03616] hover:underline flex items-center gap-1 font-semibold cursor-pointer"
+                className="text-xs text-bloodOrange hover:underline flex items-center gap-1 font-semibold cursor-pointer"
               >
                 <Plus size={12} /> Add Line
               </button>
@@ -471,13 +602,13 @@ export function JournalEntriesView({
               {lines.map((line, idx) => (
                 <div
                   key={idx}
-                  className="grid grid-cols-12 gap-2 items-center bg-[#F8FAFC] p-2 rounded-lg border border-[#D8E2EC]"
+                  className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-whiteAlpha p-2 rounded-lg border border-alpineFrost"
                 >
-                  <div className="col-span-5">
+                  <div className="sm:col-span-5">
                     <select
                       value={line.accountId}
                       onChange={(e) => handleLineChange(idx, 'accountId', e.target.value)}
-                      className="w-full rounded border border-[#D8E2EC] bg-white px-2 py-1 text-xs text-[#0F172A] focus:outline-none"
+                      className="w-full rounded border border-alpineFrost bg-white px-2 py-1 text-xs text-slateBlue focus:outline-none"
                     >
                       {accounts.map((a) => (
                         <option key={a.id} value={a.id}>
@@ -486,22 +617,22 @@ export function JournalEntriesView({
                       ))}
                     </select>
                   </div>
-                  <div className="col-span-3">
+                  <div className="sm:col-span-3">
                     <input
                       type="number"
                       placeholder="Debit KES"
                       value={line.debit || ''}
                       onChange={(e) => handleLineChange(idx, 'debit', parseFloat(e.target.value) || 0)}
-                      className="w-full rounded border border-[#D8E2EC] bg-white px-2 py-1 text-xs text-[#0F172A] font-mono text-right"
+                      className="w-full rounded border border-alpineFrost bg-white px-2 py-1 text-xs text-slateBlue font-mono text-right"
                     />
                   </div>
-                  <div className="col-span-3">
+                  <div className="sm:col-span-3">
                     <input
                       type="number"
                       placeholder="Credit KES"
                       value={line.credit || ''}
                       onChange={(e) => handleLineChange(idx, 'credit', parseFloat(e.target.value) || 0)}
-                      className="w-full rounded border border-[#D8E2EC] bg-white px-2 py-1 text-xs text-[#0F172A] font-mono text-right"
+                      className="w-full rounded border border-alpineFrost bg-white px-2 py-1 text-xs text-slateBlue font-mono text-right"
                     />
                   </div>
                   <div className="col-span-1 text-center">
@@ -509,7 +640,7 @@ export function JournalEntriesView({
                       type="button"
                       onClick={() => handleRemoveLine(idx)}
                       disabled={lines.length <= 2}
-                      className="text-slate-400 hover:text-[#E03616] text-xs disabled:opacity-20 cursor-pointer font-bold"
+                      className="text-slate-400 hover:text-bloodOrange text-xs disabled:opacity-20 cursor-pointer font-bold"
                     >
                       ×
                     </button>
@@ -519,10 +650,10 @@ export function JournalEntriesView({
             </div>
 
             {/* Balancing check bar */}
-            <div className="flex items-center justify-between p-3 rounded-lg bg-[#E8EEF5] border border-[#D8E2EC] text-xs font-mono">
+            <div className="flex items-center justify-between p-3 rounded-lg bg-alpineFrost border border-alpineFrost text-xs font-mono">
               <div className="flex items-center gap-4">
-                <span>Total Debit: <strong className="text-[#0F172A]">{formatKES(totalDebit)}</strong></span>
-                <span>Total Credit: <strong className="text-[#0F172A]">{formatKES(totalCredit)}</strong></span>
+                <span>Total Debit: <strong className="text-slateBlue">{formatKES(totalDebit)}</strong></span>
+                <span>Total Credit: <strong className="text-slateBlue">{formatKES(totalCredit)}</strong></span>
               </div>
               <div>
                 {isBalanced ? (
@@ -530,7 +661,7 @@ export function JournalEntriesView({
                     <CheckCircle2 size={13} /> Balanced (Diff: 0.00)
                   </span>
                 ) : (
-                  <span className="text-[#E03616] flex items-center gap-1 font-bold">
+                  <span className="text-bloodOrange flex items-center gap-1 font-bold">
                     <AlertTriangle size={13} /> Unbalanced Diff: {formatKES(Math.abs(totalDebit - totalCredit))}
                   </span>
                 )}
@@ -538,12 +669,12 @@ export function JournalEntriesView({
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-3 border-t border-[#D8E2EC]">
-            <div className="text-[11px] text-[#54657E]">
+          <div className="flex items-center justify-between pt-3 border-t border-alpineFrost">
+            <div className="text-[11px] text-slateBlueAlpha">
               {canPostGL ? (
                 <span className="text-emerald-700 font-semibold">Clearance: Will be POSTED directly to GL</span>
               ) : (
-                <span className="text-[#54657E] font-medium">Notice: Will save as DRAFT for review</span>
+                <span className="text-slateBlueAlpha font-medium">Notice: Will save as DRAFT for review</span>
               )}
             </div>
             <div className="flex items-center gap-2">

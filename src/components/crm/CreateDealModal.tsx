@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { DealRecord, CustomerRecord, SalesRepRecord, DealStage } from '@/types';
-import { Briefcase, DollarSign, Calendar, User, Tag } from 'lucide-react';
+import { Briefcase, DollarSign, Calendar, User, Tag, Building2 } from 'lucide-react';
 
 interface CreateDealModalProps {
   isOpen: boolean;
@@ -84,6 +86,14 @@ export function CreateDealModal({
     setNotes('');
   };
 
+  const stageOptions = [
+    { value: 'NEW_LEAD', label: '1. New Lead (20%)' },
+    { value: 'CONTACTED', label: '2. Contacted (40%)' },
+    { value: 'QUALIFIED', label: '3. Qualified (60%)' },
+    { value: 'PROPOSAL', label: '4. Proposal (75%)' },
+    { value: 'NEGOTIATION', label: '5. Negotiation (90%)' },
+  ];
+
   return (
     <Modal
       isOpen={isOpen}
@@ -97,13 +107,13 @@ export function CreateDealModal({
           <label className="block text-xs font-semibold text-[#0F172A] mb-1">
             Deal Title / Project Scope <span className="text-[#E03616]">*</span>
           </label>
-          <input
+          <Input
             required
             type="text"
             placeholder="e.g. Enterprise Cloud ERP Multi-Branch Rollout"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+            leftIcon={<Briefcase size={14} />}
           />
         </div>
 
@@ -112,18 +122,12 @@ export function CreateDealModal({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Customer Account <span className="text-[#E03616]">*</span>
             </label>
-            <select
+            <Select
               required
               value={customerId}
               onChange={(e) => setCustomerId(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-            >
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.kraPin})
-                </option>
-              ))}
-            </select>
+              options={customers.map((c) => ({ value: c.id, label: `${c.name} (${c.kraPin})` }))}
+            />
           </div>
 
           <div>
@@ -134,14 +138,15 @@ export function CreateDealModal({
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-[#64748B]">
                 KES
               </span>
-              <input
+              <Input
                 required
                 type="number"
                 min="0"
                 step="10000"
                 value={valueKes}
                 onChange={(e) => setValueKes(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] pl-12 pr-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:bg-white focus:outline-none"
+                leftIcon={<DollarSign size={14} />}
+                className="font-mono pl-10"
               />
             </div>
           </div>
@@ -152,30 +157,25 @@ export function CreateDealModal({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Pipeline Stage
             </label>
-            <select
+            <Select
               value={stage}
               onChange={(e) => handleStageChange(e.target.value as DealStage)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-            >
-              <option value="NEW_LEAD">1. New Lead (20%)</option>
-              <option value="CONTACTED">2. Contacted (40%)</option>
-              <option value="QUALIFIED">3. Qualified (60%)</option>
-              <option value="PROPOSAL">4. Proposal (75%)</option>
-              <option value="NEGOTIATION">5. Negotiation (90%)</option>
-            </select>
+              options={stageOptions}
+            />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Win Probability (%)
             </label>
-            <input
+            <Input
               type="number"
               min="0"
               max="100"
               value={probability}
               onChange={(e) => setProbability(parseInt(e.target.value) || 0)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:bg-white focus:outline-none"
+              leftIcon={<Tag size={14} />}
+              className="font-mono"
             />
           </div>
 
@@ -183,11 +183,12 @@ export function CreateDealModal({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Target Close Date
             </label>
-            <input
+            <Input
               type="date"
               value={expectedCloseDate}
               onChange={(e) => setExpectedCloseDate(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:bg-white focus:outline-none"
+              leftIcon={<Calendar size={14} />}
+              className="font-mono"
             />
           </div>
         </div>
@@ -196,17 +197,11 @@ export function CreateDealModal({
           <label className="block text-xs font-semibold text-[#0F172A] mb-1">
             Assigned Sales Representative
           </label>
-          <select
+          <Select
             value={assignedToId}
             onChange={(e) => setAssignedToId(e.target.value)}
-            className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-          >
-            {salesReps.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name} ({r.role})
-              </option>
-            ))}
-          </select>
+            options={salesReps.map((r) => ({ value: r.id, label: `${r.name} (${r.role})` }))}
+          />
         </div>
 
         <div>

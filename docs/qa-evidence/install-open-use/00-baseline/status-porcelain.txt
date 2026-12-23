@@ -1,0 +1,38 @@
+ M INNOWIT_ONE_MASTER_PROJECT_STATUS.md
+ M package.json
+ M src-tauri/Cargo.lock
+ M src-tauri/Cargo.toml
+ M src-tauri/src/lib.rs
+ M src-tauri/tauri.conf.json
+ M src/main.tsx
+ M src/services/api/apiClient.ts
+ M tsconfig.json
+?? baseline-diffs.patch
+?? compiler_errors.txt
+?? docs/BASELINE-DIFFS-RECONCILIATION.md
+?? docs/INSTALL-OPEN-USE-IMPLEMENTATION-REPORT.md
+?? docs/INSTALL-OPEN-USE-INDEPENDENT-VERIFICATION.md
+?? docs/INSTALL-OPEN-USE-UAT-RESULTS.md
+?? docs/INSTALLER-ARTIFACT-VERIFICATION.md
+?? docs/PHASE-8.2-WINDOWS-DESKTOP-INSTALLER-REPORT.md
+?? docs/PRODUCTION-HANDOVER-GATE-ASSESSMENT.md
+?? docs/PRODUCT_REQUIREMENT_INSTALL_OPEN_USE.md
+?? docs/STARTUP-AND-DEPLOYMENT-ARCHITECTURE.md
+?? docs/qa-evidence/PREMERGE-VERIFICATION-REPORT.md
+?? docs/qa-evidence/install-open-use/
+?? git-status-full.txt
+?? scripts/build-backend.mjs
+?? scripts/build-sea.mjs
+?? scripts/download-postgresql.ps1
+?? scripts/generate-wix-fragment.ps1
+?? sea-config.json
+?? src-tauri/nsis/
+?? src-tauri/postgresql/
+?? src-tauri/sidecars/
+?? src-tauri/src/config.rs
+?? src-tauri/src/lifecycle.rs
+?? src-tauri/src/secrets.rs
+?? src-tauri/src/sidecar.rs
+?? src-tauri/wix/
+?? src/bootstrap.ts
+?? start-server.cjs

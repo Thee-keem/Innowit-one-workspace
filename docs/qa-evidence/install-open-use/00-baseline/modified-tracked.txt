@@ -1,0 +1,9 @@
+INNOWIT_ONE_MASTER_PROJECT_STATUS.md
+package.json
+src-tauri/Cargo.lock
+src-tauri/Cargo.toml
+src-tauri/src/lib.rs
+src-tauri/tauri.conf.json
+src/main.tsx
+src/services/api/apiClient.ts
+tsconfig.json

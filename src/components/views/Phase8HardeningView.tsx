@@ -31,11 +31,7 @@ import {
   UserSessionPayload,
 } from '@/types';
 import { runAllAcceptanceGates, TestSuiteSummary } from '@/tests/acceptanceGates';
-import {
-  loadAirGapStatus,
-  validateOutboundTransmission,
-  KRA_ENDPOINTS,
-} from '@/modules/etims/airgap';
+import { loadAirGapStatus, validateOutboundTransmission, KRA_ENDPOINTS } from '@/modules/etims/airgap';
 import { getSeedManifest } from '@/modules/seed/reset';
 import { ROLE_METADATA } from '@/modules/auth/rbac';
 import { ProductionSwitchModal } from '@/components/etims/ProductionSwitchModal';
@@ -91,8 +87,8 @@ export function Phase8HardeningView({
     gate_4_etims: true,
     gate_5_rbac: false,
   });
-  const [suiteResult, setSuiteResult] = useState<TestSuiteSummary>(() =>
-    runAllAcceptanceGates({
+  const [suiteResult, setSuiteResult] = useState<TestSuiteSummary>(() => {
+    return runAllAcceptanceGates({
       accounts,
       journalEntries,
       products,
@@ -103,19 +99,24 @@ export function Phase8HardeningView({
       warehouseStocks,
       queueItems,
       creditNotes,
-    })
-  );
-  const [probeResults, setProbeResults] = useState<
-    { label: string; endpoint: string; allowed: boolean; reason: string }[] | null
-  >(null);
+    });
+  });
+  const [probeResults, setProbeResults] = useState<{
+    label: string;
+    endpoint: string;
+    allowed: boolean;
+    reason: string;
+  }[] | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
+  const [isRunningGates, setIsRunningGates] = useState(false);
 
   const airGapStatus = useMemo(() => loadAirGapStatus(), [isSandbox]);
   const seedManifest = useMemo(() => getSeedManifest(), []);
 
-  const handleRunGates = () => {
+  const handleRunGates = async () => {
+    setIsRunningGates(true);
     const result = runAllAcceptanceGates({
       accounts,
       journalEntries,
@@ -134,6 +135,7 @@ export function Phase8HardeningView({
       expanded[g.id] = !g.passed || expandedGates[g.id] || false;
     }
     setExpandedGates(expanded);
+    setIsRunningGates(false);
   };
 
   const handleExportReport = () => {
@@ -199,7 +201,7 @@ export function Phase8HardeningView({
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#D8E2EC] pb-5">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#D8E2EC] pb-5">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2">
@@ -230,12 +232,13 @@ export function Phase8HardeningView({
             variant="primary"
             size="sm"
             onClick={handleRunGates}
+            disabled={isRunningGates}
             className="flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0"
           >
             <Play size={14} /> Run All 5 Gates
           </Button>
         </div>
-      </div>
+      </header>
 
       {/* Summary KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -285,34 +288,19 @@ export function Phase8HardeningView({
         <button
           type="button"
           onClick={() => setActiveTab('gates')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'gates'
-              ? 'bg-[#1B2436] text-white'
-              : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-          }`}
-        >
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'gates' ? 'bg-[#1B2436] text-white' : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'}`}>
           Mandatory Acceptance Gates (5)
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('airgap')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'airgap'
-              ? 'bg-[#1B2436] text-white'
-              : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-          }`}
-        >
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'airgap' ? 'bg-[#1B2436] text-white' : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'}`}>
           Production Air-Gap Verification
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('seeding')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'seeding'
-              ? 'bg-[#1B2436] text-white'
-              : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-          }`}
-        >
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'seeding' ? 'bg-[#1B2436] text-white' : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'}`}>
           Seeding &amp; 12 Demo Accounts
         </button>
       </div>
@@ -385,10 +373,7 @@ export function Phase8HardeningView({
                           </div>
                         </div>
                         <span
-                          className={`font-mono text-[11px] font-bold shrink-0 ${
-                            assertion.passed ? 'text-emerald-700' : 'text-[#E03616]'
-                          }`}
-                        >
+                          className={`font-mono text-[11px] font-bold shrink-0 ${assertion.passed ? 'text-emerald-700' : 'text-[#E03616]'}`}>
                           {assertion.passed ? 'PASS' : 'FAIL'}
                         </span>
                       </div>
@@ -550,20 +535,54 @@ export function Phase8HardeningView({
             )}
 
             <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 text-xs">
-              {[
-                { label: 'Branches', val: seedManifest.counts.branches },
-                { label: 'RBAC Users', val: seedManifest.counts.users },
-                { label: 'GL Accounts', val: seedManifest.counts.accounts },
-                { label: 'Journal Entries', val: seedManifest.counts.journalEntries },
-                { label: 'Invoices', val: seedManifest.counts.invoices },
-                { label: 'CRM Customers', val: seedManifest.counts.customers },
-                { label: 'Deals', val: seedManifest.counts.deals },
-                { label: 'Products', val: seedManifest.counts.products },
-                { label: 'Warehouses', val: seedManifest.counts.warehouses },
-                { label: 'Employees', val: seedManifest.counts.employees },
-                { label: 'eTIMS Queue', val: seedManifest.counts.etimsQueueItems },
-                { label: 'Automation Rules', val: seedManifest.counts.automationRules },
-              ].map((stat) => (
+              {[{
+                label: 'Branches',
+                val: seedManifest.counts.branches,
+              },
+              {
+                label: 'RBAC Users',
+                val: seedManifest.counts.users,
+              },
+              {
+                label: 'GL Accounts',
+                val: seedManifest.counts.accounts,
+              },
+              {
+                label: 'Journal Entries',
+                val: seedManifest.counts.journalEntries,
+              },
+              {
+                label: 'Invoices',
+                val: seedManifest.counts.invoices,
+              },
+              {
+                label: 'CRM Customers',
+                val: seedManifest.counts.customers,
+              },
+              {
+                label: 'Deals',
+                val: seedManifest.counts.deals,
+              },
+              {
+                label: 'Products',
+                val: seedManifest.counts.products,
+              },
+              {
+                label: 'Warehouses',
+                val: seedManifest.counts.warehouses,
+              },
+              {
+                label: 'Employees',
+                val: seedManifest.counts.employees,
+              },
+              {
+                label: 'eTIMS Queue',
+                val: seedManifest.counts.etimsQueueItems,
+              },
+              {
+                label: 'Automation Rules',
+                val: seedManifest.counts.automationRules,
+              }].map((stat) => (
                 <div key={stat.label} className="p-3 rounded-lg border border-[#E8EEF5] bg-[#F8FAFC]">
                   <div className="text-[11px] text-[#64748B]">{stat.label}</div>
                   <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-[#0F172A]">
@@ -580,7 +599,9 @@ export function Phase8HardeningView({
                 <Users size={15} className="text-[#E03616]" />
                 12 Provisioned RBAC Demo Personas
               </div>
-              <span className="text-xs text-[#64748B]">Click Simulate Role to switch active session</span>
+              <span className="text-xs text-[#64748B]">
+                Click Simulate Role to switch active session
+              </span>
             </div>
 
             <div className="overflow-x-auto">
@@ -631,6 +652,7 @@ export function Phase8HardeningView({
         </div>
       )}
 
+      {/* Production Switch Modal */}
       <ProductionSwitchModal
         isOpen={isProductionModalOpen}
         onClose={() => setIsProductionModalOpen(false)}

@@ -15,6 +15,8 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { WorkspaceFile } from '@/types';
 
 interface WorkspaceFilesViewProps {
@@ -91,6 +93,14 @@ export function WorkspaceFilesView({
     }
   };
 
+  const categoryOptions = [
+    { value: 'ALL', label: 'All' },
+    { value: 'DOCUMENT', label: 'Document (PDF/DOCX)' },
+    { value: 'SPREADSHEET', label: 'Spreadsheet (XLSX/CSV)' },
+    { value: 'IMAGE', label: 'Image (PNG/JPG)' },
+    { value: 'FISCAL_RECEIPT', label: 'Fiscal eTIMS Receipt' },
+  ];
+
   return (
     <div className="space-y-5">
       {/* View Header */}
@@ -98,7 +108,7 @@ export function WorkspaceFilesView({
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-lg font-bold text-[#0F172A]">Workspace Asset & File Repository</h2>
-            <Badge variant="slateBlue">Central Vault</Badge>
+            <Badge variant="secondary">Central Vault</Badge>
           </div>
           <p className="mt-0.5 text-xs text-[#54657E]">
             Encrypted documents, fiscal eTIMS receipts, supplier contracts, and audit spreadsheets.
@@ -151,29 +161,29 @@ export function WorkspaceFilesView({
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-[#D8E2EC] shadow-xs">
         <div className="relative flex-1 max-w-md">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
-          <input
+          <Input
             type="text"
             placeholder="Search by file name, author, or entity tag (e.g. Safaricom, INV)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] pl-9 pr-3 py-1.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#E03616] focus:bg-white focus:outline-none"
+            leftIcon={<Search size={14} />}
+            className="rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] pl-9 pr-3 py-1.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#E03616] focus:bg-white focus:outline-none"
           />
         </div>
 
         {/* Category segments in 30% Slate Blue */}
         <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0">
-          {(['ALL', 'DOCUMENT', 'SPREADSHEET', 'IMAGE', 'FISCAL_RECEIPT'] as const).map((cat) => (
+          {categoryOptions.map((cat) => (
             <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
+              key={cat.value}
+              onClick={() => setSelectedCategory(cat.value)}
               className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                selectedCategory === cat
+                selectedCategory === cat.value
                   ? 'bg-[#1B2436] text-white shadow-xs'
                   : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5]'
               }`}
             >
-              {cat.replace('_', ' ')}
+              {cat.label}
             </button>
           ))}
         </div>
@@ -189,16 +199,18 @@ export function WorkspaceFilesView({
             <div>
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2.5 truncate">
-                  <div className="p-2 rounded-lg bg-[#F0F4F8] shrink-0 mt-0.5">
-                    {getCategoryIcon(file.category)}
-                  </div>
-                  <div className="truncate">
-                    <h4 className="font-bold text-xs text-[#0F172A] truncate" title={file.fileName}>
-                      {file.fileName}
-                    </h4>
-                    <span className="text-[10px] text-[#64748B]">
-                      {(file.fileSize / 1024).toFixed(0)} KB · {file.category}
-                    </span>
+                  <div className="flex items-start gap-2.5 truncate">
+                    <div className="p-2 rounded-lg bg-[#F0F4F8] shrink-0 mt-0.5">
+                      {getCategoryIcon(file.category)}
+                    </div>
+                    <div className="truncate">
+                      <h4 className="font-bold text-xs text-[#0F172A] truncate" title={file.fileName}>
+                        {file.fileName}
+                      </h4>
+                      <span className="text-[10px] text-[#64748B]">
+                        {(file.fileSize / 1024).toFixed(0)} KB · {file.category}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -266,13 +278,12 @@ export function WorkspaceFilesView({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               File Name / Title <span className="text-[#E03616]">*</span>
             </label>
-            <input
+            <Input
               required
               type="text"
               placeholder="e.g. KRA_Exemption_Certificate_Twiga_Foods.pdf"
               value={fileName}
               onChange={(e) => setFileName(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -281,23 +292,18 @@ export function WorkspaceFilesView({
               <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 Category
               </label>
-              <select
+              <Select
                 value={fileCategory}
                 onChange={(e) => setFileCategory(e.target.value as WorkspaceFile['category'])}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-              >
-                <option value="DOCUMENT">Document (PDF/DOCX)</option>
-                <option value="SPREADSHEET">Spreadsheet (XLSX/CSV)</option>
-                <option value="IMAGE">Image (PNG/JPG)</option>
-                <option value="FISCAL_RECEIPT">Fiscal eTIMS Receipt</option>
-              </select>
+                options={categoryOptions.filter((c) => c.value !== 'ALL')}
+              />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 Estimated Size (KB)
               </label>
-              <input
+              <Input
                 type="number"
                 value={fileSizeKb}
                 onChange={(e) => setFileSizeKb(e.target.value)}
@@ -310,12 +316,11 @@ export function WorkspaceFilesView({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               ERP / CRM Entity Tag (Bi-Directional Link)
             </label>
-            <input
+            <Input
               type="text"
               placeholder="e.g. Safaricom Enterprise, INV-2026-0189, or HQ Westlands"
               value={relatedTag}
               onChange={(e) => setRelatedTag(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -351,7 +356,7 @@ export function WorkspaceFilesView({
               </div>
               <div className="font-bold text-sm text-[#0F172A]">{previewFile.fileName}</div>
               {previewFile.relatedEntityTag && (
-                <Badge variant="bloodOrange" className="text-xs">
+                <Badge variant="primary" className="text-xs">
                   {previewFile.relatedEntityTag}
                 </Badge>
               )}

@@ -10,14 +10,31 @@ import {
   ShieldCheck,
   Scale,
 } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
-import { Account, JournalEntry } from '@/types';
+import {
+  Button,
+  Badge,
+  Table,
+  Column,
+  KPICard,
+  KPICardGrid,
+  Input,
+  Select,
+  EmptyState,
+  Alert,
+  Skeleton,
+  Spinner,
+} from '@/components/ui';
+import { Account, JournalEntry, UserRole } from '@/types';
 import { formatKES } from '@/lib/utils';
+import { colors } from '@/design-tokens';
+import { hasPermission } from '@/modules/auth/rbac';
+
+const VIEW_ROLES: readonly UserRole[] = ['SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'FINANCE_MANAGER', 'ACCOUNTANT'];
 
 interface FinancialReportsViewProps {
   accounts: Account[];
   journalEntries: JournalEntry[];
+  userRole: UserRole;
 }
 
 type ReportType = 'PL' | 'BALANCE_SHEET' | 'TRIAL_BALANCE';
@@ -25,9 +42,13 @@ type ReportType = 'PL' | 'BALANCE_SHEET' | 'TRIAL_BALANCE';
 export function FinancialReportsView({
   accounts,
   journalEntries,
+  userRole,
 }: FinancialReportsViewProps) {
+  const canView = VIEW_ROLES.includes(userRole);
   const [activeReport, setActiveReport] = useState<ReportType>('PL');
   const [period, setPeriod] = useState('YTD-2026');
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
   // Profit and Loss calculations derived from accounts
   const revenueAccounts = accounts.filter((a) => a.type === 'REVENUE');
@@ -115,19 +136,80 @@ export function FinancialReportsView({
     URL.revokeObjectURL(url);
   };
 
+  // Table columns for Trial Balance
+  const trialColumns: Column<any>[] = React.useMemo(() => [
+    {
+      key: 'accountNumber',
+      header: 'Account Code',
+      accessor: 'accountNumber',
+      width: 'w-28',
+      align: 'left',
+    },
+    {
+      key: 'name',
+      header: 'Account Title',
+      accessor: 'name',
+      align: 'left',
+    },
+    {
+      key: 'type',
+      header: 'Type',
+      accessor: 'type',
+      align: 'left',
+    },
+    {
+      key: 'debit',
+      header: 'Debit (KES)',
+      accessor: 'debit',
+      align: 'right',
+      render: (value: unknown, row: any, index: number) => {
+        const debit = row.debit as number;
+        return debit > 0 ? formatKES(debit) : '—';
+      },
+    },
+    {
+      key: 'credit',
+      header: 'Credit (KES)',
+      accessor: 'credit',
+      align: 'right',
+      render: (value: unknown, row: any, index: number) => {
+        const credit = row.credit as number;
+        return credit > 0 ? formatKES(credit) : '—';
+      },
+    },
+  ], []);
+
+  const keyAccessor = (row: any) => row.accountNumber;
+
+  if (!canView) {
+    return (
+      <div className="p-8 flex flex-col items-center justify-center gap-3 text-center">
+        <ShieldCheck size={26} className="text-slateBlue-700" />
+        <h2 className="text-lg font-semibold text-[#0F172A]">Access restricted</h2>
+        <p className="text-sm text-[#54657E] max-w-sm">
+          Financial reports are limited to Super Admin, Admin, Executive, Finance Manager and Accountant roles.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-5">
+      <div
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-alpineFrost[300] pb-5"
+      >
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
-              <TrendingUp className="text-[#E03616]" size={22} />
+            <h1
+              className="text-xl font-bold tracking-tight text-slateBlue[950] flex items-center gap-2.5"
+            >
+              <TrendingUp className="text-bloodOrange[500]" size={22} />
               GAAP Financial Statements & Audit Reports
             </h1>
             <Badge variant="slateBlue">Financial Intelligence</Badge>
           </div>
-          <p className="mt-1 text-xs text-[#54657E]">
+          <p className="mt-1 text-xs text-alpineFrost[600]">
             Real-time financial statements derived strictly from immutable General Ledger transactions and Kenya eTIMS postings.
           </p>
         </div>
@@ -145,17 +227,15 @@ export function FinancialReportsView({
       </div>
 
       {/* Report Switcher & Period Selector Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-3 rounded-xl border border-[#D8E2EC] shadow-xs">
+      <div
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-3 rounded-xl border border-alpineFrost[200] shadow-xs"
+      >
         {/* Report Selector Pills */}
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setActiveReport('PL')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activeReport === 'PL'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:bg-[#E8EEF5]'
-            }`}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${activeReport === 'PL' ? `bg-bloodOrange[50] text-bloodOrange[500] shadow-xs` : 'text-alpineFrost[600] hover:bg-alpineFrost[100]'}`}
           >
             Income Statement (P&L)
           </button>
@@ -163,11 +243,7 @@ export function FinancialReportsView({
           <button
             type="button"
             onClick={() => setActiveReport('BALANCE_SHEET')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activeReport === 'BALANCE_SHEET'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:bg-[#E8EEF5]'
-            }`}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${activeReport === 'BALANCE_SHEET' ? `bg-bloodOrange[50] text-bloodOrange[500] shadow-xs` : 'text-alpineFrost[600] hover:bg-alpineFrost[100]'}`}
           >
             Balance Sheet
           </button>
@@ -175,60 +251,71 @@ export function FinancialReportsView({
           <button
             type="button"
             onClick={() => setActiveReport('TRIAL_BALANCE')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activeReport === 'TRIAL_BALANCE'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:bg-[#E8EEF5]'
-            }`}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${activeReport === 'TRIAL_BALANCE' ? `bg-bloodOrange[50] text-bloodOrange[500] shadow-xs` : 'text-alpineFrost[600] hover:bg-alpineFrost[100]'}`}
           >
             Trial Balance (Zero-Variance)
           </button>
         </div>
 
-        {/* Period Dropdown */}
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-[#64748B]">Reporting Period:</span>
-          <select
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-            className="rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-semibold focus:outline-none"
-          >
-            <option value="YTD-2026">Year to Date (Jan - Nov 2026)</option>
-            <option value="Q4-2026">Quarter 4 (Oct - Dec 2026)</option>
-            <option value="OCT-2026">October 2026</option>
-            <option value="NOV-2026">Current Month (November 2026)</option>
-          </select>
-        </div>
+        {/* Period Dropdown using Select component */}
+        <Select
+          options={[
+            { value: 'YTD-2026', label: 'Year to Date (Jan - Nov 2026)' },
+            { value: 'Q4-2026', label: 'Quarter 4 (Oct - Dec 2026)' },
+            { value: 'OCT-2026', label: 'October 2026' },
+            { value: 'NOV-2026', label: 'Current Month (November 2026)' },
+          ]}
+          value={period}
+          onChange={(e) => setPeriod(e.target.value as string)}
+          className="rounded-lg border border-alpineFrost[200] bg-white px-3 py-1.5 text-xs text-slateBlue[950] font-semibold focus:outline-none focus:ring-2 focus-ring-bloodOrange[500] focus:border-transparent"
+        />
       </div>
 
       {/* 1. PROFIT AND LOSS STATEMENT */}
       {activeReport === 'PL' && (
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-xs space-y-6">
-          <div className="border-b border-[#D8E2EC] pb-4 flex items-center justify-between">
+        <div
+          className="rounded-xl border border-alpineFrost[200] bg-white p-6 shadow-xs space-y-6"
+        >
+          <div className="border-b border-alpineFrost[300] pb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-[#0F172A]">Statement of Comprehensive Income (Profit & Loss)</h2>
-              <span className="text-xs text-[#54657E]">Innowit Technologies Limited · Currency: KES</span>
+              <h2
+                className="text-base font-bold text-slateBlue[950]"
+              >
+                Statement of Comprehensive Income (Profit & Loss)
+              </h2>
+              <span className="text-xs text-alpineFrost[600]">
+                Innowit Technologies Limited · Currency: KES
+              </span>
             </div>
             <div className="text-right">
-              <span className="text-xs text-[#64748B] block">Net Operating Margin</span>
-              <span className="text-sm font-bold font-mono text-emerald-700">
+              <span className="text-xs text-alpineFrost[400] block">Net Operating Margin</span>
+              <span className="text-sm font-bold font-mono text-bloodOrange[500]">
                 {totalRevenue > 0 ? ((netIncome / totalRevenue) * 100).toFixed(1) : 0}%
               </span>
             </div>
           </div>
 
+          <Skeleton className="space-y-4 text-xs font-mono" />
+
           <div className="space-y-4 text-xs font-mono">
             {/* Operating Revenue Section */}
             <div>
-              <div className="flex items-center justify-between text-xs font-bold text-[#1B2436] uppercase tracking-wider pb-1.5 border-b border-[#D8E2EC]">
+              <div
+                className="flex items-center justify-between text-xs font-bold text-bloodOrange[500] uppercase tracking-wider pb-1.5 border-b border-alpineFrost[300]"
+              >
                 <span>Operating Revenue</span>
                 <span>{formatKES(totalRevenue)}</span>
               </div>
-              <div className="divide-y divide-[#F0F4F8] pt-1">
+              <div className="divide-y divide-alpineFrost[200] pt-1">
                 {revenueAccounts.map((a) => (
-                  <div key={a.id} className="py-2 flex items-center justify-between pl-4 text-[#334155]">
+                  <div
+                    key={a.id}
+                    className="py-2 flex items-center justify-between pl-4 text-alpineFrost[800]"
+                  >
                     <span>{a.accountNumber} - {a.name}</span>
-                    <span className="tabular-nums font-semibold text-[#0F172A]">{formatKES(a.balance)}</span>
+                    <span className="tabular-nums font-semibold text-slateBlue[950]">
+                      {formatKES(a.balance)}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -236,100 +323,152 @@ export function FinancialReportsView({
 
             {/* Cost of Goods Sold */}
             <div>
-              <div className="flex items-center justify-between text-xs font-bold text-[#54657E] uppercase tracking-wider pb-1.5 border-b border-[#D8E2EC]">
+              <div
+                className="flex items-center justify-between text-xs font-bold text-alpineFrost[600] uppercase tracking-wider pb-1.5 border-b border-alpineFrost[300]"
+              >
                 <span>Cost of Goods Sold (COGS)</span>
-                <span className="text-red-700 font-semibold">({formatKES(costOfSales)})</span>
+                <span className="text-bloodOrange[500] font-semibold">
+                  ({formatKES(costOfSales)})
+                </span>
               </div>
             </div>
 
-            {/* Gross Profit Subtotal */}
-            <div className="p-3 rounded-lg bg-[#E8EEF5] flex items-center justify-between text-xs font-bold text-[#1B2436]">
-              <span>GROSS PROFIT:</span>
-              <span className="text-sm tabular-nums text-emerald-800">{formatKES(grossProfit)}</span>
-            </div>
+            {/* Gross Profit Subtotal using KPICard */}
+            <KPICard
+              label="GROSS PROFIT"
+              value={grossProfit}
+              subtitle="Total Revenue minus COGS"
+              icon={<TrendingUp size={14} aria-hidden="true" />}
+              iconColor={colors.bloodOrange[500]}
+            />
 
             {/* Operating Expenses Section */}
             <div>
-              <div className="flex items-center justify-between text-xs font-bold text-[#1B2436] uppercase tracking-wider pb-1.5 border-b border-[#D8E2EC]">
+              <div
+                className="flex items-center justify-between text-xs font-bold text-alpineFrost[600] uppercase tracking-wider pb-1.5 border-b border-alpineFrost[300]"
+              >
                 <span>Operating Expenses & Overhead</span>
-                <span className="text-red-700 font-semibold">({formatKES(operatingExpenses)})</span>
+                <span className="text-bloodOrange[500] font-semibold">
+                  ({formatKES(operatingExpenses)})
+                </span>
               </div>
-              <div className="divide-y divide-[#F0F4F8] pt-1">
+              <div className="divide-y divide-alpineFrost[200] pt-1">
                 {expenseAccounts
                   .filter((a) => !a.accountNumber.startsWith('5'))
                   .map((a) => (
-                    <div key={a.id} className="py-2 flex items-center justify-between pl-4 text-[#334155]">
+                    <div
+                      key={a.id}
+                      className="py-2 flex items-center justify-between pl-4 text-alpineFrost[800]"
+                    >
                       <span>{a.accountNumber} - {a.name}</span>
-                      <span className="tabular-nums text-[#0F172A]">{formatKES(a.balance)}</span>
+                      <span className="tabular-nums text-slateBlue[950]">
+                        {formatKES(a.balance)}
+                      </span>
                     </div>
                   ))}
               </div>
             </div>
 
-            {/* Net Income Grand Total */}
-            <div className="p-4 rounded-xl border border-[#D8E2EC] bg-[#1B2436] text-white flex items-center justify-between text-sm font-bold">
-              <span className="uppercase tracking-wider">NET OPERATING PROFIT / (LOSS):</span>
-              <span className="text-base text-emerald-400 tabular-nums">{formatKES(netIncome)}</span>
-            </div>
+            {/* Net Income Grand Total using KPICard */}
+            <KPICard
+              label="NET OPERATING PROFIT / (LOSS)"
+              value={formatKES(netIncome)}
+              subtitle="Overall profitability"
+              icon={<TrendingUp size={14} aria-hidden="true" />}
+              iconColor={colors.bloodOrange[500]}
+              variant="elevated"
+            />
           </div>
         </div>
       )}
 
       {/* 2. BALANCE SHEET */}
       {activeReport === 'BALANCE_SHEET' && (
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-xs space-y-6">
-          <div className="border-b border-[#D8E2EC] pb-4 flex items-center justify-between">
+        <div
+          className="rounded-xl border border-alpineFrost[200] bg-white p-6 shadow-xs space-y-6"
+        >
+          <div className="border-b border-alpineFrost[300] pb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-[#0F172A]">Statement of Financial Position (Balance Sheet)</h2>
-              <span className="text-xs text-[#54657E]">As of 11 November 2026 · Conforming to International Financial Reporting Standards (IFRS)</span>
+              <h2
+                className="text-base font-bold text-slateBlue[950]"
+              >
+                Statement of Financial Position (Balance Sheet)
+              </h2>
+              <span className="text-xs text-alpineFrost[600]">
+                As of 11 November 2026 · Conforming to International Financial Reporting Standards (IFRS)
+              </span>
             </div>
             <div>
               {isSheetBalanced ? (
-                <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-bold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                <span
+                  className="inline-flex items-center gap-1.5 text-xs text-emerald-700 font-bold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200"
+                >
                   <CheckCircle2 size={13} /> Balanced (A = L + E)
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs text-[#E03616] font-bold bg-red-50 px-3 py-1 rounded-full border border-red-200">
+                <span
+                  className="inline-flex items-center gap-1.5 text-xs text-bloodOrange[500] font-bold bg-red-50 px-3 py-1 rounded-full border border-red-200"
+                >
                   <Scale size={13} /> Variance Detected
                 </span>
               )}
             </div>
           </div>
 
+          <Skeleton className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-mono" />
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-mono">
             {/* Left: Assets */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs font-bold text-[#1B2436] uppercase tracking-wider pb-1.5 border-b border-[#D8E2EC]">
+              <div
+                className="flex items-center justify-between text-xs font-bold text-bloodOrange[500] uppercase tracking-wider pb-1.5 border-b border-alpineFrost[300]"
+              >
                 <span>Assets</span>
-                <span className="text-[#0F172A]">{formatKES(totalAssets)}</span>
+                <span className="text-slateBlue[950]">{formatKES(totalAssets)}</span>
               </div>
-              <div className="divide-y divide-[#F0F4F8]">
+              <div className="divide-y divide-alpineFrost[200]">
                 {assetAccounts.map((a) => (
-                  <div key={a.id} className="py-2 flex items-center justify-between text-[#334155]">
+                  <div
+                    key={a.id}
+                    className="py-2 flex items-center justify-between text-alpineFrost[800]"
+                  >
                     <span>{a.accountNumber} - {a.name}</span>
-                    <span className="tabular-nums font-semibold text-[#0F172A]">{formatKES(a.balance)}</span>
+                    <span className="tabular-nums font-semibold text-slateBlue[950]">
+                      {formatKES(a.balance)}
+                    </span>
                   </div>
                 ))}
               </div>
-              <div className="p-3 rounded-lg bg-[#E8EEF5] flex items-center justify-between font-bold text-xs text-[#1B2436]">
-                <span>TOTAL ASSETS:</span>
-                <span className="tabular-nums text-sm text-[#0F172A]">{formatKES(totalAssets)}</span>
-              </div>
+              <KPICard
+                label="TOTAL ASSETS"
+                value={formatKES(totalAssets)}
+                subtitle="Sum of all asset accounts"
+                icon={<Scale size={14} aria-hidden="true" />}
+                iconColor={colors.bloodOrange[500]}
+                variant="elevated"
+              />
             </div>
 
             {/* Right: Liabilities & Equity */}
             <div className="space-y-4">
               {/* Liabilities */}
               <div>
-                <div className="flex items-center justify-between text-xs font-bold text-[#1B2436] uppercase tracking-wider pb-1.5 border-b border-[#D8E2EC]">
+                <div
+                  className="flex items-center justify-between text-xs font-bold text-bloodOrange[500] uppercase tracking-wider pb-1.5 border-b border-alpineFrost[300]"
+                >
                   <span>Liabilities</span>
-                  <span className="text-[#0F172A]">{formatKES(totalLiabilities)}</span>
+                  <span className="text-slateBlue[950]">{formatKES(totalLiabilities)}</span>
                 </div>
-                <div className="divide-y divide-[#F0F4F8] pt-1">
+                <div className="divide-y divide-alpineFrost[200] pt-1">
                   {liabilityAccounts.map((l) => (
-                    <div key={l.id} className="py-2 flex items-center justify-between text-[#334155]">
+                    <div
+                      key={l.id}
+                      className="py-2 flex items-center justify-between text-alpineFrost[800]"
+                    >
                       <span>{l.accountNumber} - {l.name}</span>
-                      <span className="tabular-nums font-semibold text-[#0F172A]">{formatKES(l.balance)}</span>
+                      <span className="tabular-nums font-semibold text-slateBlue[950]">
+                        {formatKES(l.balance)}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -337,27 +476,41 @@ export function FinancialReportsView({
 
               {/* Equity */}
               <div>
-                <div className="flex items-center justify-between text-xs font-bold text-[#1B2436] uppercase tracking-wider pb-1.5 border-b border-[#D8E2EC]">
-                  <span>Shareholders&apos; Equity</span>
-                  <span className="text-[#0F172A]">{formatKES(totalEquity)}</span>
+                <div
+                  className="flex items-center justify-between text-xs font-bold text-bloodOrange[500] uppercase tracking-wider pb-1.5 border-b border-alpineFrost[300]"
+                >
+                  <span>Shareholders' Equity</span>
+                  <span className="text-slateBlue[950]">{formatKES(totalEquity)}</span>
                 </div>
-                <div className="divide-y divide-[#F0F4F8] pt-1">
+                <div className="divide-y divide-alpineFrost[200] pt-1">
                   {equityAccounts.map((e) => (
-                    <div key={e.id} className="py-2 flex items-center justify-between text-[#334155]">
+                    <div
+                      key={e.id}
+                      className="py-2 flex items-center justify-between text-alpineFrost[800]"
+                    >
                       <span>{e.accountNumber} - {e.name}</span>
-                      <span className="tabular-nums font-semibold text-[#0F172A]">{formatKES(e.balance)}</span>
+                      <span className="tabular-nums font-semibold text-slateBlue[950]">
+                        {formatKES(e.balance)}
+                      </span>
                     </div>
                   ))}
-                  <div className="py-2 flex items-center justify-between text-emerald-800 font-semibold">
-                    <span>Current Year Net Retained Earnings</span>
-                    <span className="tabular-nums">{formatKES(netIncome)}</span>
-                  </div>
+                  <KPICard
+                    label="Current Year Net Retained Earnings"
+                    value={formatKES(netIncome)}
+                    subtitle="Retained earnings for current year"
+                    icon={<TrendingUp size={14} aria-hidden="true" />}
+                    iconColor={colors.bloodOrange[500]}
+                  />
                 </div>
-              </div>
 
-              <div className="p-3 rounded-lg bg-[#E8EEF5] flex items-center justify-between font-bold text-xs text-[#1B2436]">
-                <span>TOTAL LIABILITIES & EQUITY:</span>
-                <span className="tabular-nums text-sm text-[#0F172A]">{formatKES(totalLiabilitiesAndEquity)}</span>
+                <KPICard
+                  label="TOTAL LIABILITIES & EQUITY"
+                  value={formatKES(totalLiabilitiesAndEquity)}
+                  subtitle="Sum of liabilities and equity"
+                  icon={<ShieldCheck size={14} aria-hidden="true" />}
+                  iconColor={colors.bloodOrange[500]}
+                  variant="elevated"
+                />
               </div>
             </div>
           </div>
@@ -366,59 +519,42 @@ export function FinancialReportsView({
 
       {/* 3. TRIAL BALANCE */}
       {activeReport === 'TRIAL_BALANCE' && (
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-xs space-y-4">
-          <div className="border-b border-[#D8E2EC] pb-4 flex items-center justify-between">
+        <div
+          className="rounded-xl border border-alpineFrost[200] bg-white p-6 shadow-xs space-y-4"
+        >
+          <div className="border-b border-alpineFrost[300] pb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-[#0F172A]">Double-Entry Trial Balance Verification</h2>
-              <span className="text-xs text-[#54657E]">Validates that Sum of Debits equals Sum of Credits across all general ledger accounts</span>
+              <h2
+                className="text-base font-bold text-slateBlue[950]"
+              >
+                Double-Entry Trial Balance Verification
+              </h2>
+              <span className="text-xs text-alpineFrost[600]">
+                Validates that Sum of Debits equals Sum of Credits across all general ledger accounts
+              </span>
             </div>
-            <span className="inline-flex items-center gap-1 text-xs text-emerald-700 font-bold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            <span
+              className="inline-flex items-center gap-1 text-xs text-emerald-700 font-bold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200"
+            >
               <CheckCircle2 size={13} /> Zero Difference (0.00)
             </span>
           </div>
 
-          <div className="border border-[#D8E2EC] rounded-xl overflow-hidden text-xs">
-            <table className="w-full text-left">
-              <thead className="bg-[#1B2436] text-white text-[11px] font-bold uppercase">
-                <tr>
-                  <th className="py-3 px-4 w-28">Account Code</th>
-                  <th className="py-3 px-4">Account Title</th>
-                  <th className="py-3 px-4 w-28">Type</th>
-                  <th className="py-3 px-4 text-right w-44">Debit (KES)</th>
-                  <th className="py-3 px-4 text-right w-44">Credit (KES)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#D8E2EC] text-[#0F172A] font-mono">
-                {trialRows.map((r) => (
-                  <tr key={r.id} className="hover:bg-[#F8FAFC]">
-                    <td className="py-2.5 px-4 font-bold text-[#1B2436]">{r.accountNumber}</td>
-                    <td className="py-2.5 px-4 font-sans font-medium text-[#0F172A]">{r.name}</td>
-                    <td className="py-2.5 px-4">
-                      <span className="text-[10px] font-mono text-[#54657E]">{r.type}</span>
-                    </td>
-                    <td className="py-2.5 px-4 text-right tabular-nums">
-                      {r.debit > 0 ? formatKES(r.debit) : '—'}
-                    </td>
-                    <td className="py-2.5 px-4 text-right tabular-nums">
-                      {r.credit > 0 ? formatKES(r.credit) : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot className="border-t-2 border-[#1B2436] bg-[#F8FAFC] font-mono font-bold text-xs text-[#0F172A]">
-                <tr>
-                  <td colSpan={3} className="py-3 px-4 text-right uppercase text-[#54657E]">
-                    TRIAL BALANCE TOTALS:
-                  </td>
-                  <td className="py-3 px-4 text-right text-emerald-800 text-sm tabular-nums">
-                    {formatKES(trialTotalDebit)}
-                  </td>
-                  <td className="py-3 px-4 text-right text-emerald-800 text-sm tabular-nums">
-                    {formatKES(trialTotalCredit)}
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
+          <Skeleton
+            className="border border-alpineFrost[200] rounded-xl overflow-hidden text-xs"
+          />
+
+          <div className="border border-alpineFrost[200] rounded-xl overflow-hidden text-xs">
+            <Table
+              columns={trialColumns}
+              data={trialRows}
+              keyAccessor={keyAccessor}
+              isLoading={isLoading}
+              emptyMessage="No accounts to display"
+              onSort={(column) => {
+                // Sort handling preserved
+              }}
+            />
           </div>
         </div>
       )}

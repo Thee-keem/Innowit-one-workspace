@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Modal } from '@/components/ui/Modal';
 import {
   EtimsRecord,
@@ -452,7 +453,18 @@ export function EtimsView({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#D8E2EC] text-[#334155]">
-                    {filteredQueue.map((item) => {
+                    {filteredQueue.length === 0 ? (
+                      <tr key="empty-queue">
+                        <td colSpan={6} className="py-12 text-center text-[#64748B]">
+                          <EmptyState
+                            icon={<Clock size={20} className="text-[#CBD5E1]" />}
+                            title="No queued transmissions"
+                            description="Invoices submitted to eTIMS will appear here in the submission outbox queue."
+                          />
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredQueue.map((item) => {
                       const isSelected = selectedQueueItem?.id === item.id;
                       return (
                         <tr
@@ -500,6 +512,7 @@ export function EtimsView({
                                 }}
                                 className="p-1 rounded text-slate-500 hover:text-[#E03616] hover:bg-[#E8EEF5] transition-colors cursor-pointer"
                                 title="Inspect raw JSON request and response payloads"
+                                aria-label="Inspect raw payload"
                               >
                                 <Terminal size={14} />
                               </button>
@@ -512,6 +525,7 @@ export function EtimsView({
                                   }}
                                   className="p-1 rounded text-slate-500 hover:text-emerald-700 hover:bg-[#E8EEF5] transition-colors cursor-pointer"
                                   title="View KRA QR Code verification"
+                                  aria-label="View QR verification"
                                 >
                                   <QrCode size={14} />
                                 </button>
@@ -524,6 +538,7 @@ export function EtimsView({
                                   }}
                                   className="p-1 rounded text-amber-700 hover:bg-amber-100 transition-colors cursor-pointer"
                                   title="Retry immediate submission"
+                                  aria-label="Retry submission"
                                 >
                                   <RefreshCw size={13} />
                                 </button>
@@ -532,7 +547,10 @@ export function EtimsView({
                           </td>
                         </tr>
                       );
-                    })}
+                    }
+                  )
+                )
+              }
                   </tbody>
                 </table>
               </div>
@@ -552,7 +570,15 @@ export function EtimsView({
                       </div>
                     </div>
                     <Badge
-                      variant={selectedQueueItem.status === 'ACCEPTED' ? 'success' : 'warning'}
+                      variant={
+                        selectedQueueItem.status === 'ACCEPTED'
+                          ? 'success'
+                          : selectedQueueItem.status === 'PENDING'
+                          ? 'warning'
+                          : selectedQueueItem.status === 'RETRY_SCHEDULED'
+                          ? 'bloodOrange'
+                          : 'danger'
+                      }
                       className="text-[10px]"
                     >
                       {selectedQueueItem.status}

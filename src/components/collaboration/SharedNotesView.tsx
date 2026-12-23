@@ -14,6 +14,8 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { SharedNoteRecord } from '@/types';
 
 interface SharedNotesViewProps {
@@ -81,6 +83,22 @@ export function SharedNotesView({
     setLinkedEntityName('');
   };
 
+  const categoryOptions = [
+    { value: 'ALL', label: 'All' },
+    { value: 'SALES', label: 'Commercial / Sales' },
+    { value: 'FINANCE', label: 'Finance & Accounting' },
+    { value: 'COMPLIANCE', label: 'eTIMS & Tax Compliance' },
+    { value: 'ENGINEERING', label: 'Operations & Warehousing' },
+    { value: 'GENERAL', label: 'General Operational' },
+  ];
+
+  const linkedEntityTypeOptions = [
+    { value: 'CUSTOMER', label: 'Customer Account' },
+    { value: 'DEAL', label: 'Deals Pipeline' },
+    { value: 'INVOICE', label: 'Sales Invoice' },
+    { value: 'PROJECT', label: 'Operational Project' },
+  ];
+
   return (
     <div className="space-y-5">
       {/* View Header */}
@@ -88,7 +106,7 @@ export function SharedNotesView({
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-lg font-bold text-[#0F172A]">Shared Operational Notes</h2>
-            <Badge variant="slateBlue">Living Docs</Badge>
+            <Badge variant="secondary">Living Docs</Badge>
           </div>
           <p className="mt-0.5 text-xs text-[#54657E]">
             Collaborative knowledge documents with bi-directional lineage to CRM accounts, deals, and ERP invoices.
@@ -111,29 +129,27 @@ export function SharedNotesView({
         <div className="lg:col-span-4 rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs flex flex-col">
           {/* Search & Category Filter */}
           <div className="p-3 border-b border-[#D8E2EC] bg-[#F8FAFC] space-y-2">
-            <div className="relative">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
-              <input
-                type="text"
-                placeholder="Search notes..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-white pl-8 pr-2.5 py-1.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#E03616] focus:outline-none"
-              />
-            </div>
+            <Input
+              type="text"
+              placeholder="Search notes..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              leftIcon={<Search size={13} />}
+              className="rounded-lg border border-[#D8E2EC] bg-white pl-8 pr-2.5 py-1.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#E03616] focus:outline-none"
+            />
 
             <div className="flex items-center gap-1 overflow-x-auto pb-1 text-[10px]">
-              {(['ALL', 'SALES', 'FINANCE', 'COMPLIANCE', 'ENGINEERING'] as const).map((cat) => (
+              {categoryOptions.map((cat) => (
                 <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
+                  key={cat.value}
+                  onClick={() => setSelectedCategory(cat.value)}
                   className={`px-2 py-0.5 rounded font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                    selectedCategory === cat
+                    selectedCategory === cat.value
                       ? 'bg-[#1B2436] text-white'
                       : 'text-[#54657E] hover:bg-[#E8EEF5]'
                   }`}
                 >
-                  {cat}
+                  {cat.label}
                 </button>
               ))}
             </div>
@@ -191,7 +207,7 @@ export function SharedNotesView({
                     <h3 className="text-base font-bold text-[#0F172A]">
                       {activeNote.title}
                     </h3>
-                    <Badge variant="frost" className="text-[10px] text-[#1B2436]">
+                    <Badge variant="default" className="text-[10px] text-[#1B2436]">
                       {activeNote.category}
                     </Badge>
                   </div>
@@ -204,26 +220,24 @@ export function SharedNotesView({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
+                  <Button
+                    variant={activeNote.isPinned ? 'primary' : 'outline'}
+                    size="icon"
                     onClick={() => onUpdateNote(activeNote.id, { isPinned: !activeNote.isPinned })}
-                    className={`p-1.5 rounded border transition-colors cursor-pointer ${
-                      activeNote.isPinned
-                        ? 'border-[#E03616] text-[#E03616] bg-[#E03616]/10'
-                        : 'border-[#D8E2EC] text-[#54657E] hover:bg-[#E8EEF5]'
-                    }`}
                     title={activeNote.isPinned ? 'Unpin note' : 'Pin note'}
+                    className={activeNote.isPinned ? '' : 'border-[#D8E2EC] text-[#54657E] hover:bg-[#E8EEF5]'}
                   >
                     <Pin size={14} className={activeNote.isPinned ? 'rotate-45' : ''} />
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
                     onClick={() => onDeleteNote(activeNote.id)}
-                    className="p-1.5 rounded border border-[#D8E2EC] text-[#64748B] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                     title="Delete note"
+                    className="border-[#D8E2EC] text-[#64748B] hover:text-red-600 hover:bg-red-50"
                   >
                     <Trash2 size={14} />
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -278,7 +292,7 @@ export function SharedNotesView({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Note Title <span className="text-[#E03616]">*</span>
             </label>
-            <input
+            <Input
               required
               type="text"
               placeholder="e.g. NCBA Corporate Treasury Transfer Checklist"
@@ -293,33 +307,22 @@ export function SharedNotesView({
               <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 Category
               </label>
-              <select
+              <Select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as SharedNoteRecord['category'])}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-              >
-                <option value="SALES">Commercial / Sales</option>
-                <option value="FINANCE">Finance & Accounting</option>
-                <option value="COMPLIANCE">eTIMS & Tax Compliance</option>
-                <option value="ENGINEERING">Operations & Warehousing</option>
-                <option value="GENERAL">General Operational</option>
-              </select>
+                options={categoryOptions.filter((c) => c.value !== 'ALL')}
+              />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 Link to Entity Type
               </label>
-              <select
+              <Select
                 value={linkedEntityType}
                 onChange={(e) => setLinkedEntityType(e.target.value as SharedNoteRecord['linkedEntityType'])}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-              >
-                <option value="CUSTOMER">Customer Account</option>
-                <option value="DEAL">Deals Pipeline</option>
-                <option value="INVOICE">Sales Invoice</option>
-                <option value="PROJECT">Operational Project</option>
-              </select>
+                options={linkedEntityTypeOptions}
+              />
             </div>
           </div>
 
@@ -327,7 +330,7 @@ export function SharedNotesView({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Linked Entity Name / Identifier
             </label>
-            <input
+            <Input
               type="text"
               placeholder="e.g. Safaricom Enterprise PLC or INV-2026-0189"
               value={linkedEntityName}

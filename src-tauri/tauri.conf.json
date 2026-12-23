@@ -1,0 +1,72 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Innowit One",
+  "version": "1.0.0",
+  "identifier": "com.innowit.one",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:3002",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Innowit One Business Suite",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 1200,
+        "minHeight": 800,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true,
+        "decorations": true,
+        "hiddenTitle": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http://ipc.localhost ipc://localhost http://127.0.0.1:* ws://127.0.0.1:*;"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi", "nsis"],
+    "publisher": "Innowit",
+    "copyright": "Copyright (c) 2026 Innowit. All rights reserved.",
+    "shortDescription": "Innowit One Business Suite",
+    "longDescription": "Innowit One Business Suite desktop application with bundled local PostgreSQL and backend runtime.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "languages": ["english"],
+        "installerHooks": "nsis/hooks.nsh"
+      }
+    },
+    "externalBin": [
+      "sidecars/innowit-backend"
+    ],
+    "resources": [
+      "postgresql/**/*",
+      "sidecars/**/*"
+    ]
+  },
+  "plugins": {
+    "fs": {
+      "scopeDroppedPaths": true
+    },
+    "shell": {
+      "open": true
+    },
+    "updater": {
+      "endpoints": ["https://github.com/inno-wit/Innowit-one-workspace/releases/latest/download/{{target}}/{{current_version}}"],
+      "pubkey": ""
+    }
+  }
+}

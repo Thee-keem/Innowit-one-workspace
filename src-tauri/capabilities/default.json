@@ -1,0 +1,24 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Innowit One — Phase 2 desktop capability set (least-privilege defaults)",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-is-fullscreen",
+    "notification:default",
+    "fs:default",
+    "dialog:default",
+    "shell:default",
+    "clipboard-manager:default",
+    "global-shortcut:default",
+    "opener:default",
+    "log:default",
+    "store:default",
+    "http:default",
+    "positioner:default"
+  ]
+}

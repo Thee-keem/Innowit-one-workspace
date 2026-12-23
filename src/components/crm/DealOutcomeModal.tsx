@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Select';
 import { DealRecord } from '@/types';
 import { Trophy, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import { formatKES } from '@/lib/utils';
@@ -54,14 +55,11 @@ export function DealOutcomeModal({
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Outcome Selector */}
         <div className="grid grid-cols-2 gap-3">
-          <button
+          <Button
             type="button"
+            variant={outcome === 'CLOSED_WON' ? 'primary' : 'outline'}
             onClick={() => setOutcome('CLOSED_WON')}
-            className={`p-4 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
-              outcome === 'CLOSED_WON'
-                ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-600/30'
-                : 'border-[#D8E2EC] bg-[#F8FAFC] hover:bg-[#E8EEF5]'
-            }`}
+            className="p-4 rounded-xl text-left transition-all cursor-pointer flex items-start gap-3"
           >
             <div className={`p-2 rounded-lg ${outcome === 'CLOSED_WON' ? 'bg-emerald-600 text-white' : 'bg-[#D8E2EC] text-[#54657E]'}`}>
               <Trophy size={18} />
@@ -70,16 +68,13 @@ export function DealOutcomeModal({
               <div className="text-xs font-bold text-[#0F172A]">Closed Won</div>
               <div className="text-[11px] text-[#64748B]">Client accepted quotation & terms</div>
             </div>
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant={outcome === 'CLOSED_LOST' ? 'primary' : 'outline'}
             onClick={() => setOutcome('CLOSED_LOST')}
-            className={`p-4 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
-              outcome === 'CLOSED_LOST'
-                ? 'border-[#E03616] bg-red-50/70 ring-2 ring-[#E03616]/30'
-                : 'border-[#D8E2EC] bg-[#F8FAFC] hover:bg-[#E8EEF5]'
-            }`}
+            className="p-4 rounded-xl text-left transition-all cursor-pointer flex items-start gap-3"
           >
             <div className={`p-2 rounded-lg ${outcome === 'CLOSED_LOST' ? 'bg-[#E03616] text-white' : 'bg-[#D8E2EC] text-[#54657E]'}`}>
               <XCircle size={18} />
@@ -88,7 +83,7 @@ export function DealOutcomeModal({
               <div className="text-xs font-bold text-[#0F172A]">Closed Lost</div>
               <div className="text-[11px] text-[#64748B]">Opportunity lost or cancelled</div>
             </div>
-          </button>
+          </Button>
         </div>
 
         {/* Closed Won Options */}
@@ -128,19 +123,19 @@ export function DealOutcomeModal({
               <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 Primary Reason for Loss <span className="text-[#E03616]">*</span>
               </label>
-              <select
+              <Select
                 required
                 value={lostReason}
                 onChange={(e) => setLostReason(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-white px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:outline-none"
-              >
-                <option value="Price Too High">Price Too High / Budget Constraints</option>
-                <option value="Competitor Chosen">Competitor Chosen (e.g. SAP / Oracle)</option>
-                <option value="Budget Cancelled">Customer Budget Cancelled / Frozen</option>
-                <option value="Project Deferred">Project Deferred to Next Fiscal Year</option>
-                <option value="Feature Mismatch">Feature Mismatch / Missing Integration</option>
-                <option value="Other">Other Executive Reason</option>
-              </select>
+                options={[
+                  { value: 'Price Too High', label: 'Price Too High / Budget Constraints' },
+                  { value: 'Competitor Chosen', label: 'Competitor Chosen (e.g. SAP / Oracle)' },
+                  { value: 'Budget Cancelled', label: 'Customer Budget Cancelled / Frozen' },
+                  { value: 'Project Deferred', label: 'Project Deferred to Next Fiscal Year' },
+                  { value: 'Feature Mismatch', label: 'Feature Mismatch / Missing Integration' },
+                  { value: 'Other', label: 'Other Executive Reason' },
+                ]}
+              />
             </div>
 
             <div>
@@ -164,9 +159,8 @@ export function DealOutcomeModal({
           </Button>
           <Button
             type="submit"
-            variant="primary"
+            variant={outcome === 'CLOSED_WON' ? 'primary' : 'destructive'}
             size="sm"
-            className={outcome === 'CLOSED_WON' ? 'bg-emerald-600 hover:bg-emerald-700' : ''}
           >
             Confirm {outcome === 'CLOSED_WON' ? 'Win' : 'Loss'}
           </Button>
