@@ -634,3 +634,19 @@ All currently authorized implementation tasks are complete. Outstanding defects 
 4. **Remaining Open / Blocked Items:** `AGY-010` (P2: `Sidebar.tsx` remains `256px` wide on `768px`/`390px` viewports, squeezing mobile content), `AGY-011` (P3: `KPICard.tsx` large currency overflow on CRM Dashboard), `AutomationRule.scheduleCron` missing in `innowit_one_phase5_test` (`P2022`), plus external blockers (`DEF-011` Huddles, `IOU-UAT-001`, `IOU-UPD-001`).
 
 **Production database `innowit_one` remained strictly untouched. No Git operations performed. Exclusive workspace ownership is formally returned to OpenCode.**
+
+---
+
+## 16. Antigravity GitHub Publication to `inno-wit` Fork (2026-12-23)
+
+**Status:** **PUBLISHED AND VERIFIED — HANDBACK COMPLETE**  
+**Report:** `docs/qa-evidence/github/ANTIGRAVITY_GITHUB_PUBLICATION_REPORT.md`  
+**GitHub Branch:** `https://github.com/inno-wit/Innowit-one-workspace/tree/work/innowit-one-build`
+
+### Publication Summary
+- **Main Development Commit:** `427eda5eeb68bbc2d9a4219b3a6f5247f410ec10` (parent `cbf13b065e9d344d73b0fc89b87f31a1c31f122c`, `258` files changed: `21,463` insertions, `9,448` deletions) pushed cleanly (non-force, exit `0`) to `innowit/work/innowit-one-build`.
+- **Scope Published:** Workstream A design system, Modules 1-8 UI modernization, `AGY-010`/`AGY-011` and HTTP 400 remediations, authenticated visual QA screenshots, `IOU-STARTUP-003` evidence, and `INNOWIT_ONE_MASTER_PROJECT_STATUS.md` updates.
+- **Scope Excluded (Preserved Locally):** Generated PostgreSQL payload (`src-tauri/postgresql/`), sidecar binaries (`src-tauri/sidecars/`), `def012-acceptance-package/` installers, `.brain/` local state, `baseline-diffs.patch`, temporary CLI output logs, and `.gitignore`d `.env*` / build artifacts.
+- **Security & Governance:** Zero secrets, private keys, or production credentials found in staged/published scope; `Thee-keem/Innowit-one-workspace` (`origin`) untouched; `innowit/main` untouched; production `innowit_one`, repository visibility, fork relationship, and all outstanding release blockers preserved unchanged.
+
+**Workspace ownership is formally returned to OpenCode.**
