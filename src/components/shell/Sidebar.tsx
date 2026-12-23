@@ -22,9 +22,15 @@ import {
   FolderKanban,
   Zap,
   X,
+  LayoutDashboard,
+  ShoppingBag,
+  Settings,
+  Sparkles,
+  Globe,
 } from 'lucide-react';
-import { UserRole, SystemModule } from '@/types';
+import { UserRole, SystemModule, ProductTier } from '@/types';
 import { canViewModule } from '@/modules/auth/rbac';
+import { PRODUCT_TIERS } from '@/modules/tier/config';
 
 export interface NavItem {
   id: string;
@@ -100,17 +106,71 @@ export const NAVIGATION_SECTIONS: NavSection[] = [
   },
 ];
 
+export const STARTER_NAV_SECTIONS: NavSection[] = [
+  {
+    title: 'STARTER RETAIL',
+    items: [
+      { id: 'starter-dashboard', label: 'Dashboard', href: '/starter/dashboard', icon: LayoutDashboard, module: 'SALES' },
+      { id: 'starter-pos', label: 'POS / Sales', href: '/starter/pos', icon: ShoppingBag, module: 'SALES' },
+      { id: 'starter-inventory', label: 'Inventory', href: '/inventory/products', icon: Package, module: 'INVENTORY' },
+      { id: 'starter-customers', label: 'Customers', href: '/crm/customers', icon: Users, module: 'CRM' },
+      { id: 'starter-invoices', label: 'Invoices', href: '/accounting/invoices', icon: CreditCard, module: 'ACCOUNTING' },
+      { id: 'starter-reports', label: 'Reports', href: '/starter/reports', icon: BarChart3, module: 'SALES' },
+      { id: 'starter-settings', label: 'Settings', href: '/starter/settings', icon: Settings, module: 'SALES' },
+    ],
+  },
+];
+
+export const GROWTH_NAV_SECTIONS: NavSection[] = [
+  {
+    title: 'RETAIL ESSENTIALS',
+    items: [
+      { id: 'growth-dashboard', label: 'Dashboard', href: '/growth/dashboard', icon: LayoutDashboard, module: 'SALES' },
+      { id: 'growth-pos', label: 'POS / Sales', href: '/starter/pos', icon: ShoppingBag, module: 'SALES' },
+      { id: 'growth-inventory', label: 'Inventory', href: '/inventory/products', icon: Package, module: 'INVENTORY' },
+      { id: 'growth-customers', label: 'Customers', href: '/crm/customers', icon: Users, module: 'CRM' },
+      { id: 'growth-invoices', label: 'Invoices', href: '/accounting/invoices', icon: CreditCard, module: 'ACCOUNTING' },
+      { id: 'growth-reports', label: 'Reports', href: '/starter/reports', icon: BarChart3, module: 'SALES' },
+      { id: 'growth-settings', label: 'Settings', href: '/starter/settings', icon: Settings, module: 'SALES' },
+    ],
+  },
+  {
+    title: 'GROWTH & ONLINE',
+    items: [
+      { id: 'growth-deals', label: 'CRM & Sales', href: '/crm/deals', icon: Briefcase, module: 'CRM' },
+      { id: 'growth-orders', label: 'e-Commerce Orders', href: '/growth/orders', icon: Globe, module: 'SALES' },
+      { id: 'growth-automations', label: 'Automations', href: '/bi/automations', icon: Zap, module: 'BI_REPORTS' },
+      { id: 'growth-assistant', label: 'Business Assistant', href: '/growth/assistant', icon: Sparkles, module: 'SALES' },
+    ],
+  },
+];
+
+export const ENTERPRISE_NAV_SECTIONS: NavSection[] = [
+  {
+    title: 'OVERVIEW',
+    items: [
+      { id: 'enterprise-dashboard', label: 'Executive Dashboard', href: '/enterprise/dashboard', icon: LayoutDashboard, module: 'BI_REPORTS' },
+    ],
+  },
+  ...NAVIGATION_SECTIONS,
+];
+
 interface SidebarProps {
   currentPath: string;
   onNavigate: (href: string) => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
   userRole: UserRole;
+  productTier?: ProductTier;
   mobileOpen?: boolean;
   onCloseMobile?: () => void;
 }
 
 function toSectionLabel(title: string): string {
+  if (title === 'OVERVIEW') return 'Overview';
+  if (title === 'STARTER RETAIL') return 'Shop Essentials';
+  if (title === 'RETAIL ESSENTIALS') return 'Store & Sales';
+  if (title === 'GROWTH & ONLINE') return 'Growth & Online';
   if (title === 'BUSINESS INTELLIGENCE & AUTOMATIONS') return 'BI & Automations';
   if (title === 'CRM & SALES') return 'CRM & Sales';
   if (title === 'ERP OPERATIONS') return 'ERP Operations';
@@ -126,9 +186,19 @@ export function Sidebar({
   collapsed,
   onToggleCollapse,
   userRole,
+  productTier = 'ENTERPRISE',
   mobileOpen = false,
   onCloseMobile,
 }: SidebarProps) {
+  const activeSections =
+    productTier === 'STARTER'
+      ? STARTER_NAV_SECTIONS
+      : productTier === 'GROWTH'
+      ? GROWTH_NAV_SECTIONS
+      : ENTERPRISE_NAV_SECTIONS;
+
+  const isTierNativePath = (href: string) =>
+    href.startsWith('/starter/') || href.startsWith('/growth/');
   useEffect(() => {
     if (!mobileOpen || !onCloseMobile) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -170,7 +240,7 @@ export function Sidebar({
                 Innowit <span className="text-[#F15A3B]">One</span>
               </span>
               <span className="text-[11px] text-slate-400 mt-1 truncate">
-                Enterprise Suite
+                {PRODUCT_TIERS[productTier].badgeText}
               </span>
             </div>
           </div>
@@ -205,7 +275,7 @@ export function Sidebar({
 
         {/* Navigation Groups */}
         <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6 no-scrollbar">
-          {NAVIGATION_SECTIONS.map((section) => (
+          {activeSections.map((section) => (
             <div key={section.title} className="space-y-1">
               <h3
                 className={`px-2.5 pb-1 text-[11px] font-medium tracking-[0.01em] text-slate-500 ${
@@ -217,7 +287,8 @@ export function Sidebar({
               {section.items.map((item) => {
                 const Icon = item.icon;
                 const isActive = currentPath === item.href;
-                const isAllowed = canViewModule(userRole, item.module);
+                const isAllowed =
+                  isTierNativePath(item.href) || canViewModule(userRole, item.module);
 
                 return (
                   <button

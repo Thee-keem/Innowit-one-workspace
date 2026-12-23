@@ -9,9 +9,11 @@ import {
   Check,
   RefreshCw,
   Menu,
+  Layers,
 } from 'lucide-react';
-import { Branch, UserSessionPayload, SystemNotification } from '@/types';
+import { Branch, UserSessionPayload, SystemNotification, ProductTier } from '@/types';
 import { ROLE_METADATA } from '@/modules/auth/rbac';
+import { PRODUCT_TIERS, PRODUCT_TIER_LIST } from '@/modules/tier/config';
 
 interface TopBarProps {
   onOpenCommandPalette: () => void;
@@ -23,6 +25,8 @@ interface TopBarProps {
   isSandbox: boolean;
   onToggleSandbox: () => void;
   currentUser: UserSessionPayload;
+  productTier: ProductTier;
+  onSelectTier: (tier: ProductTier) => void;
   notifications?: SystemNotification[];
   onNotificationClick?: (linkHref?: string) => void;
   onClearNotifications?: () => void;
@@ -38,13 +42,17 @@ export function TopBar({
   isSandbox,
   onToggleSandbox,
   currentUser,
+  productTier,
+  onSelectTier,
   notifications = [],
   onNotificationClick,
   onClearNotifications,
 }: TopBarProps) {
   const [branchDropdownOpen, setBranchDropdownOpen] = useState(false);
+  const [tierDropdownOpen, setTierDropdownOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const branchRef = useRef<HTMLDivElement>(null);
+  const tierRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
@@ -54,6 +62,9 @@ export function TopBar({
       if (branchRef.current && !branchRef.current.contains(e.target as Node)) {
         setBranchDropdownOpen(false);
       }
+      if (tierRef.current && !tierRef.current.contains(e.target as Node)) {
+        setTierDropdownOpen(false);
+      }
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
         setNotificationsOpen(false);
       }
@@ -61,6 +72,7 @@ export function TopBar({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setBranchDropdownOpen(false);
+        setTierDropdownOpen(false);
         setNotificationsOpen(false);
       }
     };
@@ -87,48 +99,57 @@ export function TopBar({
           </button>
         )}
 
-        <div className="relative min-w-0" ref={branchRef}>
-          <button
-            type="button"
-            onClick={() => setBranchDropdownOpen((v) => !v)}
-            aria-expanded={branchDropdownOpen}
-            aria-label={`Active branch: ${activeBranch.name}. Click to switch branch`}
-            className="flex items-center gap-2 rounded-xl px-2.5 sm:px-3 h-9 text-[12.5px] text-[#334155] bg-[#F8FAFC] hover:bg-[#EDF2F7] transition-colors cursor-pointer border border-[#E6ECF2] max-w-full min-w-0"
-          >
+        {productTier === 'STARTER' ? (
+          <div className="flex items-center gap-2 rounded-xl px-2.5 sm:px-3 h-9 text-[12.5px] text-[#334155] bg-[#F8FAFC] border border-[#E6ECF2] max-w-full min-w-0">
             <Building2 size={14} className="text-[#E03616] shrink-0" />
-            <span className="font-semibold text-[#0F172A] truncate max-w-[100px] sm:max-w-[180px] md:max-w-[220px]">
+            <span className="font-semibold text-[#0F172A] truncate max-w-[110px] sm:max-w-[180px]">
               {activeBranch.name}
             </span>
-            <ChevronDown size={13} className="text-[#8393A7] shrink-0" />
-          </button>
+          </div>
+        ) : (
+          <div className="relative min-w-0" ref={branchRef}>
+            <button
+              type="button"
+              onClick={() => setBranchDropdownOpen((v) => !v)}
+              aria-expanded={branchDropdownOpen}
+              aria-label={`Active branch: ${activeBranch.name}. Click to switch branch`}
+              className="flex items-center gap-2 rounded-xl px-2.5 sm:px-3 h-9 text-[12.5px] text-[#334155] bg-[#F8FAFC] hover:bg-[#EDF2F7] transition-colors cursor-pointer border border-[#E6ECF2] max-w-full min-w-0"
+            >
+              <Building2 size={14} className="text-[#E03616] shrink-0" />
+              <span className="font-semibold text-[#0F172A] truncate max-w-[100px] sm:max-w-[180px] md:max-w-[220px]">
+                {activeBranch.name}
+              </span>
+              <ChevronDown size={13} className="text-[#8393A7] shrink-0" />
+            </button>
 
-          {branchDropdownOpen && (
-            <div className="absolute left-0 mt-2 w-[min(17rem,calc(100vw-1rem))] rounded-xl border border-[#D8E2EC] bg-white py-1.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] z-30">
-              <div className="px-3.5 py-2 text-[11px] font-medium text-[#64748B] border-b border-[#F1F5F9]">
-                Select active branch
+            {branchDropdownOpen && (
+              <div className="absolute left-0 mt-2 w-[min(17rem,calc(100vw-1rem))] rounded-xl border border-[#D8E2EC] bg-white py-1.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] z-30">
+                <div className="px-3.5 py-2 text-[11px] font-medium text-[#64748B] border-b border-[#F1F5F9]">
+                  Select active branch
+                </div>
+                {branches.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectBranch(b);
+                      setBranchDropdownOpen(false);
+                    }}
+                    className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-[12.5px] hover:bg-[#F5F8FC] transition-colors cursor-pointer gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[#0F172A] truncate">{b.name}</div>
+                      <div className="text-[11px] text-[#64748B] truncate">{b.address}</div>
+                    </div>
+                    {b.id === activeBranch.id && (
+                      <Check size={14} className="text-[#E03616] shrink-0" />
+                    )}
+                  </button>
+                ))}
               </div>
-              {branches.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectBranch(b);
-                    setBranchDropdownOpen(false);
-                  }}
-                  className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-[12.5px] hover:bg-[#F5F8FC] transition-colors cursor-pointer gap-2"
-                >
-                  <div className="min-w-0">
-                    <div className="font-semibold text-[#0F172A] truncate">{b.name}</div>
-                    <div className="text-[11px] text-[#64748B] truncate">{b.address}</div>
-                  </div>
-                  {b.id === activeBranch.id && (
-                    <Check size={14} className="text-[#E03616] shrink-0" />
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Middle: Global Command Search */}
@@ -158,34 +179,87 @@ export function TopBar({
           <Search size={16} />
         </button>
 
-        {/* eTIMS Sandbox / Live Mode Control */}
-        <button
-          type="button"
-          onClick={onToggleSandbox}
-          className={`inline-flex items-center gap-1.5 h-8 rounded-lg px-2 sm:px-2.5 text-[11.5px] font-medium transition-all cursor-pointer shrink-0 border ${
-            isSandbox
-              ? 'bg-[#F8FAFC] text-[#334155] border-[#D8E2EC] hover:bg-[#EDF2F7]'
-              : 'bg-[#E03616]/[0.08] text-[#C42B0F] border-[#E03616]/25 hover:bg-[#E03616]/[0.12]'
-          }`}
-          title="Click to switch eTIMS Sandbox / Live Environment status"
-          aria-label={isSandbox ? 'eTIMS Sandbox Mode active' : 'eTIMS Live Production active'}
-        >
-          {isSandbox ? (
-            <>
-              <ShieldAlert size={13} className="text-[#475569] shrink-0" />
-              <span className="sm:hidden">SBX</span>
-              <span className="hidden sm:inline lg:hidden">Sandbox</span>
-              <span className="hidden lg:inline">eTIMS Sandbox</span>
-            </>
-          ) : (
-            <>
-              <ShieldCheck size={13} className="text-[#E03616] shrink-0" />
-              <span className="sm:hidden">Live</span>
-              <span className="hidden sm:inline lg:hidden">eTIMS Live</span>
-              <span className="hidden lg:inline">eTIMS Production</span>
-            </>
+        {/* Product Tier Switcher */}
+        <div className="relative" ref={tierRef}>
+          <button
+            type="button"
+            onClick={() => setTierDropdownOpen((v) => !v)}
+            aria-expanded={tierDropdownOpen}
+            aria-label={`Product tier: ${PRODUCT_TIERS[productTier].name}. Click to switch tier`}
+            className="inline-flex items-center gap-1.5 h-8 rounded-lg px-2 sm:px-2.5 text-[11.5px] font-semibold bg-[#1B2436] text-white hover:bg-[#26334D] transition-colors cursor-pointer shrink-0"
+          >
+            <Layers size={13} className="text-[#F15A3B] shrink-0" />
+            <span>{PRODUCT_TIERS[productTier].name}</span>
+            <ChevronDown size={12} className="text-slate-300 shrink-0" />
+          </button>
+
+          {tierDropdownOpen && (
+            <div className="fixed sm:absolute right-2 sm:right-0 top-16 sm:top-auto sm:mt-2 w-[min(18rem,calc(100vw-1rem))] rounded-xl border border-[#D8E2EC] bg-white py-1.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.18)] z-30">
+              <div className="px-3.5 py-2 text-[11px] font-medium text-[#64748B] border-b border-[#F1F5F9]">
+                Switch product tier
+              </div>
+              {PRODUCT_TIER_LIST.map((tierId) => {
+                const meta = PRODUCT_TIERS[tierId];
+                const active = productTier === tierId;
+                return (
+                  <button
+                    key={tierId}
+                    type="button"
+                    onClick={() => {
+                      onSelectTier(tierId);
+                      setTierDropdownOpen(false);
+                    }}
+                    className={`flex w-full items-start justify-between gap-2 px-3.5 py-2.5 text-left transition-colors cursor-pointer ${
+                      active ? 'bg-[#F8FAFC]' : 'hover:bg-[#F5F8FC]'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[12.5px] font-semibold text-[#0F172A]">
+                        {meta.name}{' '}
+                        <span className="font-normal text-[#64748B]">· {meta.tagline}</span>
+                      </div>
+                      <div className="text-[11px] text-[#64748B] mt-0.5 leading-snug">
+                        {meta.audience}
+                      </div>
+                    </div>
+                    {active && <Check size={14} className="text-[#E03616] shrink-0 mt-0.5" />}
+                  </button>
+                );
+              })}
+            </div>
           )}
-        </button>
+        </div>
+
+        {/* eTIMS Sandbox / Live Mode Control (Enterprise only) */}
+        {productTier === 'ENTERPRISE' && (
+          <button
+            type="button"
+            onClick={onToggleSandbox}
+            className={`inline-flex items-center gap-1.5 h-8 rounded-lg px-2 sm:px-2.5 text-[11.5px] font-medium transition-all cursor-pointer shrink-0 border ${
+              isSandbox
+                ? 'bg-[#F8FAFC] text-[#334155] border-[#D8E2EC] hover:bg-[#EDF2F7]'
+                : 'bg-[#E03616]/[0.08] text-[#C42B0F] border-[#E03616]/25 hover:bg-[#E03616]/[0.12]'
+            }`}
+            title="Click to switch eTIMS Sandbox / Live Environment status"
+            aria-label={isSandbox ? 'eTIMS Sandbox Mode active' : 'eTIMS Live Production active'}
+          >
+            {isSandbox ? (
+              <>
+                <ShieldAlert size={13} className="text-[#475569] shrink-0" />
+                <span className="sm:hidden">SBX</span>
+                <span className="hidden sm:inline lg:hidden">Sandbox</span>
+                <span className="hidden lg:inline">eTIMS Sandbox</span>
+              </>
+            ) : (
+              <>
+                <ShieldCheck size={13} className="text-[#E03616] shrink-0" />
+                <span className="sm:hidden">Live</span>
+                <span className="hidden sm:inline lg:hidden">eTIMS Live</span>
+                <span className="hidden lg:inline">eTIMS Production</span>
+              </>
+            )}
+          </button>
+        )}
 
         {/* Notifications */}
         <div className="relative" ref={notifRef}>

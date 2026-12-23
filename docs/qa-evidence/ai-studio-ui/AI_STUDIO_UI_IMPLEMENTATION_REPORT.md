@@ -1,82 +1,57 @@
-# Innowit One Business Suite — Responsive UI Implementation Report
+# Innowit One Business Suite — UI Implementation Report
 
-**Date:** 2026-12-23  
-**Base Reference:** Imported workspace snapshot (no `.git` directory present in container)
+## Summary: Three-Tier UI & Product Model Refactor
 
----
+The Innowit One frontend workspace has been refactored into three distinct product tiers—**Starter (Small Retail)**, **Growth (SME & Online Store)**, and **Enterprise (Full Suite)**—without altering existing business logic, accounting guards, RBAC rules, eTIMS air-gap protections, or the React 19 + TypeScript + Vite + Tailwind CSS v4 stack.
 
-## 1. Design System & Shared Infrastructure Improvements
+### Design System Continuity
+- Retained the **Alpine Frost / Slate Blue / Blood Orange** palette (`#F3F6FA` canvas, `#FFFFFF` surfaces, `#111827` / `#141D2E` / `#1B2436` Slate Blue, `#E03616` / `#C42B0F` Blood Orange).
+- Reused existing shared UI primitives in `src/components/ui/*` (`PageHeader`, `Surface`, `SurfaceHeader`, `KpiCard`, `SectionTabs`, `Button`, `Badge`, `Modal`, `Charts`).
+- Added **zero** new CSS libraries, charting packages, external API clients, or API keys.
 
-The established **Alpine Frost (`#F0F4F8` / `#FFFFFF` / `#E8EEF5`)**, **Slate Blue (`#1B2436` / `#141B29`)**, and **Blood Orange (`#E03616`)** identity was strictly preserved.
+### Tier Architecture & New Modules
 
-### Exact Files Modified
+| File | Responsibility |
+| --- | --- |
+| `src/types/index.ts` | Added `ProductTier = 'STARTER' \| 'GROWTH' \| 'ENTERPRISE'`. |
+| `src/modules/tier/config.ts` | Tier metadata, `localStorage` persistence (`innowit_product_tier_v1`), route allowance rules (`isPathAllowedInTier`), and CSV export helper (`exportRowsToCsv`). |
+| `src/components/tiers/StarterDashboardView.tsx` | 4 KPIs (`Daily Sales`, `Total Customers`, `Stock Value`, `Expenses This Month`), sales-by-category bar chart, expense categories donut chart, recent transactions table (`Date`, `Item`, `Qty`, `Amount`, `Status`), working `Filter` and `Export Report` (CSV) buttons. |
+| `src/components/tiers/StarterPosView.tsx` | Retail POS catalog, basket quantity controls, simulated tender labels (`M-Pesa`, `Cash`, `Card` — local demo only, zero payment integration), invoice creation via existing `onCreateInvoice`, and inline receipt modal. |
+| `src/components/tiers/StarterReportsView.tsx` | Sales vs expenses KPIs, category sales bar chart, expense donut chart, browser-local expense register (`innowit_starter_expenses_v1`), Add Expense modal, and CSV export. |
+| `src/components/tiers/StarterSettingsView.tsx` | Interactive 3-tier selector cards (`Starter`, `Growth`, `Enterprise`) and local store profile preferences. |
+| `src/components/tiers/GrowthDashboardView.tsx` | 4 KPIs (`Monthly Revenue`, `New Leads`, `Orders Pending`, `Conversion Rate`), 30-day revenue area chart, orders-by-channel bar chart (Online vs In-Store), traffic sources donut chart, active CRM leads table (`Lead`, `Source`, `Status`, `Action`), `Filter`, and CSV `Export Report`. |
+| `src/components/tiers/GrowthOrdersView.tsx` | e-Commerce order management with Online vs In-Store channel filter, status tabs, order detail modal, and CSV export. |
+| `src/components/tiers/BusinessAssistantView.tsx` | Local deterministic Business Assistant chat UI answering common retail/SME queries from live workspace state (`products`, `invoices`, `customers`, `deals`, `salesOrders`, `accounts`). Clearly labeled **Simulated Local Mode · No External API** (no LLM API calls, no API keys). |
+| `src/components/tiers/EnterpriseDashboardView.tsx` | Executive KPIs (`Gross Revenue`, `Profit`, `Inventory Turnover`, `VAT Due`), Revenue vs COGS area chart, department expenses bar chart, inventory stock meters, payroll cost donut chart, and multi-column tables (`Top Sales`, `Pending Bills`, `Compliance Status` read-only from `etimsQueue`), `Filter`, and CSV `Export Report`. |
 
-| File | Summary of Presentation / Responsive Changes |
-|---|---|
-| `src/index.css` | Added global `:focus-visible` Blood Orange keyboard outline, touch momentum scrolling on overflow containers, and `@media (prefers-reduced-motion: reduce)` rule. |
-| `src/components/ui/Modal.tsx` | Added `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, backdrop click dismissal, `max-h-[92dvh]`, responsive header/body padding (`px-4 py-3 sm:px-6 sm:py-4`, `p-4 sm:p-6`), and accessible close button (`min-h-[36px] min-w-[36px]`, `aria-label`). |
-| `src/components/ui/Button.tsx` | Added `shrink-0` and `focus-visible:ring-offset-1` to prevent toolbar clipping. |
-| `src/components/ui/Badge.tsx` | Added `shrink-0` to prevent compression inside narrow flex headers. |
-| `src/App.tsx` | Replaced `h-screen w-screen` with `h-dvh w-full`; wired `mobileNavOpen` state between `Sidebar` and `TopBar`; updated main padding to `p-3 sm:p-4 lg:p-6 overflow-x-hidden min-w-0`. |
-| `src/components/shell/Sidebar.tsx` | Converted to responsive slide-over drawer on `< lg` with backdrop and Escape dismissal, persistent collapsible sidebar on `lg+`, `aria-current="page"`, accessible close/toggle labels, and aligned the 7 existing sections to the requested module order. |
-| `src/components/shell/TopBar.tsx` | Added mobile hamburger button (`lg:hidden`), truncated branch selector, icon-only search trigger below `md`, compact eTIMS indicator (`SBX`/`LIVE` on `< sm`, full text on `lg+`), viewport-bounded notifications popover (`w-[min(21rem,calc(100vw-1rem))]`), and outside-click/Escape dismissal. |
-| `src/components/shell/CommandPalette.tsx` | Added backdrop click close, `role="dialog"`, `aria-modal="true"`, `max-h-[85dvh]`, and tighter mobile top padding. |
-| `src/components/views/CollaborationView.tsx` | Added horizontal scroll + `whitespace-nowrap` to sub-tabs, capped mobile channel list height (`max-h-[190px] md:max-h-[420px]`), and allowed channel header actions to wrap. |
-| `src/components/collaboration/ThreadDrawer.tsx` | Added backdrop overlay, `role="dialog"`, `aria-modal="true"`, `h-dvh`, and accessible close button. |
-| `src/components/collaboration/HuddleModal.tsx` | Updated padding/height (`p-2 sm:p-4`, `max-h-[92dvh]`), wrapped header/banner/footer, clearly labeled demo state (`DEMO` / `Live calls unavailable in preview`), added backdrop close & ARIA attributes. |
-| `src/components/collaboration/MessageComposer.tsx` | Bounded file-picker popover to `w-[min(18rem,calc(100vw-2rem))]`. |
-| `src/components/crm/DealsKanbanView.tsx` | Replaced cramped `lg:grid-cols-6` with horizontal snap-scroll track (`w-[264px] sm:w-[276px] snap-start`) below `2xl` and 6-column grid at `2xl`; removed stage value truncation; wrapped filter toolbar and summary strip. |
-| `src/components/crm/CustomerDetailDrawer.tsx` | Added backdrop overlay, ARIA dialog semantics, `h-dvh`, responsive `grid-cols-1 sm:grid-cols-3` financial KPI banner, and wrapping header/footer. |
-| `src/components/views/ChartOfAccountsView.tsx` | Updated summary KPI strip to `grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5`. |
-| `src/components/views/JournalEntriesView.tsx` | Wrapped detail allocation table in `overflow-x-auto` with `min-w-[460px]`. |
-| `src/components/accounting/FinancialReportsView.tsx` | Wrapped Trial Balance table in `overflow-x-auto` with `min-w-[560px]`. |
-| `src/components/accounting/InvoicesView.tsx` | Updated KPI cards and AR aging grid to `grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`, wrapped aging header, and wrapped preview line-items table in `overflow-x-auto`. |
-| `src/components/accounting/AccountLedgerDrawer.tsx` | Added backdrop overlay, ARIA dialog semantics, `h-dvh`, responsive `grid-cols-1 sm:grid-cols-3` balance cards, and `overflow-x-auto` on ledger audit table. |
-| `src/components/accounting/CreateInvoiceModal.tsx` | Updated invoice date row to `grid-cols-1 sm:grid-cols-2`. |
-| `src/components/accounting/RecordPaymentModal.tsx` | Updated payment method/reference row to `grid-cols-1 sm:grid-cols-2`. |
-| `src/components/views/ProcurementView.tsx` | Replaced fixed `w-64`/`w-80` search inputs with `w-full sm:w-64`/`w-full sm:w-80` and stacked mobile filters. |
-| `src/components/views/InventoryView.tsx` | Replaced fixed `w-64` movement search input with `w-full sm:w-64` and add-product row `grid-cols-3` with `grid-cols-1 sm:grid-cols-3`. |
-| `src/components/views/HrPayrollView.tsx` | Replaced fixed `w-64` employee search input with `w-full sm:w-64` and stacked mobile department filter. |
-| `src/components/erp/hr/CreateEmployeeModal.tsx` | Converted fixed `grid-cols-2`/`grid-cols-3`/`grid-cols-4` rows to responsive mobile-first grids. |
-| `src/components/erp/hr/NewPayrollRunModal.tsx` | Switched preview table wrapper to `overflow-auto` with `min-w-[480px]`. |
-| `src/components/erp/inventory/StockTransferModal.tsx` | Converted fixed `grid-cols-2` rows to `grid-cols-1 sm:grid-cols-2`. |
-| `src/components/erp/procurement/CreateSupplierModal.tsx` | Converted fixed `grid-cols-2` rows to `grid-cols-1 sm:grid-cols-2`. |
-| `src/components/erp/procurement/CreatePurchaseOrderModal.tsx` | Wrapped PO line-items table in `overflow-x-auto` (`min-w-[540px]`) and changed totals rows to `w-full sm:w-64`. |
-| `src/components/erp/procurement/CreateSalesOrderModal.tsx` | Wrapped SO line-items table in `overflow-x-auto` (`min-w-[540px]`) and changed totals rows to `w-full sm:w-64`. |
-| `src/components/erp/procurement/GoodsReceiptModal.tsx` | Wrapped delivered-quantities table in `overflow-x-auto` (`min-w-[480px]`). |
-| `src/components/views/ExecutiveBiView.tsx` | Removed `truncate` from Working Capital, Inventory Value, and AR vs AP Gap KPI figures; switched KPI grid to `2xl:grid-cols-6`; wrapped chart header, legend, and monthly tri-bar values. |
-| `src/components/views/WorkflowAutomationsView.tsx` | Updated KPI strip to `sm:grid-cols-2 lg:grid-cols-4` and rule modal trigger/action grid to `grid-cols-1 sm:grid-cols-2`. |
-| `src/components/etims/CreateCreditNoteModal.tsx` | Wrapped credit-note line-items table in `overflow-x-auto` (`min-w-[520px]`) and changed totals rows to `w-full sm:w-64` (**layout only**). |
-| `src/components/views/EtimsView.tsx` | Updated 3-way reconciliation summary grid to `sm:grid-cols-2 lg:grid-cols-4` (**layout only**). |
-| `src/components/views/RbacMatrixView.tsx` | Added sticky `Enterprise Role` first column (`sticky left-0 z-10`) during horizontal table scrolling. |
-| `src/components/views/AuditLogsView.tsx` | Updated metric cards grid to `sm:grid-cols-2 lg:grid-cols-4`. |
+### Shell & Navigation Wiring
+- **`src/components/shell/Sidebar.tsx`:** Tier-specific navigation arrays (`STARTER_NAV_SECTIONS`, `GROWTH_NAV_SECTIONS`, `ENTERPRISE_NAV_SECTIONS`), dynamic brand subtitle (`Small Retail`, `SME & Online`, `Full Suite`), and preserved all 7 existing Enterprise sections in exact order beneath `Executive Dashboard` (`/enterprise/dashboard`).
+- **`src/components/shell/TopBar.tsx`:** Added responsive **Product Tier Switcher** dropdown, hid multi-branch selector on `STARTER` (displays active shop label), and restricted the eTIMS Sandbox/Production pill to `ENTERPRISE`.
+- **`src/components/shell/RoleSwitcherModal.tsx`:** Added an optional compact 3-tier switcher strip so reviewers can inspect Tier and RBAC Role combinations together.
+- **`src/App.tsx`:** Added `productTier` state, `handleSelectTier`, tier-aware `handleNavigate` guard, route mappings for all 8 tier views, and preserved RBAC checks across restricted Enterprise modules.
 
----
+## Verification Results
 
-## 2. Build, Lint & Regression Verification
+All checks executed after the final code edit:
+- **Production Build (`compile_applet`):** PASS (`Build succeeded - the applet is compiled`)
+- **TypeScript Check (`lint_applet` / `tsc --noEmit`):** PASS (0 errors)
+- **Acceptance Test Suite (`npm test`):** PASS — **5/5 gates, 19/19 assertions (38.74 ms)**
+  - Gate 1: Accounting Core & General Ledger Integrity — PASS
+  - Gate 2: Inventory Ledger & Multi-Warehouse Reconciliation — PASS
+  - Gate 3: Cross-Module Commercial Order-to-Cash Continuity — PASS
+  - Gate 4: Kenya eTIMS Tax Compliance & Air-Gap Sandbox — PASS
+  - Gate 5: Architecture, Security & 12-Role RBAC Enforcement — PASS
+- **Static Hygiene Check (`src/components/`):** `HYGIENE_CLEAN` (no `window.alert`, `window.open`, `alert(`, `animate-ping`, or thick `border-l-[34]` accents).
 
-| Command | Result | Details |
-|---|---|---|
-| `npm run lint` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
-| `npm run build` (`vite build`) | **PASS** | Production bundle compiled cleanly |
-| `npm test` (`tsx src/tests/runner.ts`) | **PASS** | 5/5 Mandatory Acceptance Gates, 19/19 assertions passed in ~28.6 ms |
+### Protected Files Untouched
+- `src/modules/auth/rbac.ts`
+- `src/modules/etims/airgap.ts`
+- `src/data/*.ts`
+- `src/modules/accounting/store.ts`, `src/modules/erp/store.ts`, `src/modules/crm/store.ts`, `src/modules/audit/store.ts`, `src/modules/automation/store.ts`, `src/modules/collaboration/store.ts`
+- `src/tests/*`, `.env`, `.env.example`
 
----
-
-## 3. Business Logic & Security Preservation Confirmation
-
-No modifications were made to:
-- Accounting double-entry posting or Trial Balance logic (`src/modules/accounting/`, `src/data/kernel.ts`, `src/data/accountingSeed.ts`)
-- CRM, ERP inventory, procurement, or Kenyan statutory payroll calculations (`src/modules/crm/`, `src/modules/erp/`, `src/data/erpSeed.ts`)
-- Kenya eTIMS endpoints, OSCU/VSCU payload serialization, transmission handlers, air-gap guard, or dual-step Super Admin activation (`src/modules/etims/airgap.ts`, `src/data/etimsSeed.ts`)
-- 12-Role RBAC permission matrix (`src/modules/auth/rbac.ts`)
-- `.env` / secrets management (no secrets were copied into source or reports)
-- Huddles infrastructure (remains explicitly marked as demonstration mode; no live WebRTC signaling or calls fabricated)
-
----
-
-## 4. Known Limitations & Remaining Work for OpenCode Integration
-
-1. **Git Branching:** Because the container lacks `.git`, changes could not be committed to `ai-studio/responsive-ui-maturity` or diffed against `134a8d0ef8f4d37fcc4621e365f00526db3e39bc`.
-2. **Missing Modules vs Target Repository:** `Tax Codes & VAT`, `Fiscal Periods`, `FX Rates`, `Budgets`, `Bank Reconciliation`, `Sales Returns`, `src/design-tokens.ts`, 17 of 20 `src/components/ui/` components, Express backend, Prisma ORM, PostgreSQL, and Tauri integration are not present in this snapshot and must be reconciled against the full upstream branch by OpenCode.
-3. **Visual Screenshot Verification:** Headless Chromium / Playwright is unavailable inside this container. See `AI_STUDIO_RESPONSIVE_ACCEPTANCE_MATRIX.md` for honest per-viewport status.
+## Honest Environment Gaps & Disclosures
+- **Git Metadata:** No `.git` directory is present in this sandbox container, so branch `ai-studio/responsive-ui-maturity` and commit `134a8d0ef8f4d37fcc4621e365f00526db3e39bc` cannot be verified or committed to from here.
+- **Reference Assets:** `Aveline-Template.html` and `src/design-tokens.ts` are not present in the workspace; design tokens and shared UI primitives were sourced directly from `src/index.css` and `src/components/ui/*`.
+- **Backend / Stack:** This imported workspace runs as a client-side React/Vite SPA persisted to `localStorage`. No Express/Prisma/PostgreSQL/Tauri runtime, real payment gateway, live KRA eTIMS API, or external LLM API is connected.
+- **Automated Browser Screenshots:** Playwright/Chromium binaries are not installed in this environment; no fabricated screenshots or SHA-256 hashes are included. Responsive layouts were implemented using Tailwind CSS breakpoints, mobile drawer navigation, fluid grids, horizontally scrollable tables (`.table-scroll`), and responsive SVG charts.

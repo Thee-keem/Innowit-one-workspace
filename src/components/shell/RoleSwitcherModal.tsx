@@ -1,8 +1,9 @@
 import React from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
-import { UserRole, UserSessionPayload, ActionType } from '@/types';
+import { UserRole, UserSessionPayload, ActionType, ProductTier } from '@/types';
 import { ROLE_METADATA, ROLE_PERMISSIONS } from '@/modules/auth/rbac';
+import { PRODUCT_TIERS, PRODUCT_TIER_LIST } from '@/modules/tier/config';
 import { Check, Shield, Lock } from 'lucide-react';
 
 interface RoleSwitcherModalProps {
@@ -11,6 +12,8 @@ interface RoleSwitcherModalProps {
   currentUser: UserSessionPayload;
   onSelectUser: (user: UserSessionPayload) => void;
   allUsers: UserSessionPayload[];
+  productTier?: ProductTier;
+  onSelectTier?: (tier: ProductTier) => void;
 }
 
 export function RoleSwitcherModal({
@@ -19,6 +22,8 @@ export function RoleSwitcherModal({
   currentUser,
   onSelectUser,
   allUsers,
+  productTier,
+  onSelectTier,
 }: RoleSwitcherModalProps) {
   return (
     <Modal
@@ -28,6 +33,34 @@ export function RoleSwitcherModal({
       description="Select an identity to simulate role-based access control, GL posting permissions, and eTIMS tax transmission clearance."
       maxWidth="2xl"
     >
+      {productTier && onSelectTier && (
+        <div className="mb-4 rounded-xl border border-[#E6ECF2] bg-[#F8FAFC] p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div>
+            <div className="text-[12px] font-semibold text-[#0F172A]">Product Tier</div>
+            <div className="text-[11px] text-[#64748B]">Switch UI layout alongside RBAC role.</div>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {PRODUCT_TIER_LIST.map((tierId) => {
+              const active = productTier === tierId;
+              return (
+                <button
+                  key={tierId}
+                  type="button"
+                  onClick={() => onSelectTier(tierId)}
+                  className={`h-8 rounded-lg px-3 text-[12px] font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#1B2436] text-white'
+                      : 'bg-white border border-[#D8E2EC] text-[#475569] hover:bg-[#EDF2F7]'
+                  }`}
+                >
+                  {PRODUCT_TIERS[tierId].name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto pr-1">
         {allUsers.map((user) => {
           const meta = ROLE_METADATA[user.role];

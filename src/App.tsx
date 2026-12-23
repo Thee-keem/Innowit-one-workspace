@@ -28,6 +28,20 @@ import { WorkflowAutomationsView } from '@/components/views/WorkflowAutomationsV
 import { AuditLogsView } from '@/components/views/AuditLogsView';
 import { Phase8HardeningView } from '@/components/views/Phase8HardeningView';
 import { ProductionSwitchModal } from '@/components/etims/ProductionSwitchModal';
+import { StarterDashboardView } from '@/components/tiers/StarterDashboardView';
+import { GrowthDashboardView } from '@/components/tiers/GrowthDashboardView';
+import { EnterpriseDashboardView } from '@/components/tiers/EnterpriseDashboardView';
+import { StarterPosView } from '@/components/tiers/StarterPosView';
+import { StarterReportsView } from '@/components/tiers/StarterReportsView';
+import { StarterSettingsView } from '@/components/tiers/StarterSettingsView';
+import { GrowthOrdersView } from '@/components/tiers/GrowthOrdersView';
+import { BusinessAssistantView } from '@/components/tiers/BusinessAssistantView';
+import {
+  PRODUCT_TIERS,
+  loadProductTier,
+  saveProductTier,
+  isPathAllowedInTier,
+} from '@/modules/tier/config';
 import { loadErpState, saveErpState, ErpState } from '@/modules/erp/store';
 import { loadCrmState } from '@/modules/crm/store';
 import { loadAuditLogs, logAuditEntry } from '@/modules/audit/store';
@@ -94,14 +108,33 @@ import {
   AutomationRule,
   AutomationExecutionLog,
   SystemNotification,
+  ProductTier,
 } from '@/types';
 import { canViewModule } from '@/modules/auth/rbac';
 
 export default function App() {
-  // Navigation State
-  const [currentPath, setCurrentPath] = useState('/accounting/chart-of-accounts');
+  // Product Tier & Navigation State
+  const [productTier, setProductTier] = useState<ProductTier>(() => loadProductTier());
+  const [currentPath, setCurrentPath] = useState<string>(() => {
+    const initialTier = loadProductTier();
+    return PRODUCT_TIERS[initialTier].defaultPath;
+  });
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  const handleSelectTier = (tier: ProductTier) => {
+    setProductTier(tier);
+    saveProductTier(tier);
+    setCurrentPath(PRODUCT_TIERS[tier].defaultPath);
+  };
+
+  const handleNavigate = (path: string) => {
+    if (isPathAllowedInTier(productTier, path)) {
+      setCurrentPath(path);
+    } else {
+      setCurrentPath(PRODUCT_TIERS[productTier].defaultPath);
+    }
+  };
 
   // Shell Modals
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
@@ -1000,7 +1033,11 @@ export default function App() {
   };
 
   // Determine required module for current route
+  const isTierNativeRoute = (path: string): boolean =>
+    path.startsWith('/starter/') || path.startsWith('/growth/');
+
   const getRequiredModule = (path: string): SystemModule => {
+    if (path === '/enterprise/dashboard' || path.startsWith('/bi/')) return 'BI_REPORTS';
     if (path.startsWith('/collaboration')) return 'COLLABORATION';
     if (path.startsWith('/crm')) return 'CRM';
     if (path.startsWith('/accounting/reports')) return 'BI_REPORTS';
@@ -1014,18 +1051,111 @@ export default function App() {
   };
 
   const requiredModule = getRequiredModule(currentPath);
-  const isModuleAllowed = canViewModule(currentUser.role, requiredModule);
+  const isModuleAllowed =
+    isTierNativeRoute(currentPath) || canViewModule(currentUser.role, requiredModule);
 
   // Content Renderer
   const renderActiveView = () => {
-    // RBAC Security Boundary Check
+    // RBAC Security Boundary Check (bypassed only for tier-native overview/retail routes)
     if (!isModuleAllowed) {
       return (
         <ForbiddenNotice
           module={requiredModule}
           currentRole={currentUser.role}
           onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
-          onNavigateHome={() => setCurrentPath('/collaboration')}
+          onNavigateHome={() => handleNavigate(PRODUCT_TIERS[productTier].defaultPath)}
+        />
+      );
+    }
+
+    // Tier-Specific Dashboards & Views
+    if (currentPath === '/starter/dashboard') {
+      return (
+        <StarterDashboardView
+          invoices={invoices}
+          products={products}
+          customers={customers}
+          supplierBills={erpState.supplierBills}
+          branchName={activeBranch.name}
+          onNavigate={handleNavigate}
+        />
+      );
+    }
+
+    if (currentPath === '/starter/pos') {
+      return (
+        <StarterPosView
+          products={products}
+          customers={customers}
+          branchName={activeBranch.name}
+          onCreateInvoice={handleCreateInvoice}
+        />
+      );
+    }
+
+    if (currentPath === '/starter/reports') {
+      return <StarterReportsView invoices={invoices} products={products} />;
+    }
+
+    if (currentPath === '/starter/settings') {
+      return (
+        <StarterSettingsView
+          productTier={productTier}
+          onSelectTier={handleSelectTier}
+          branchName={activeBranch.name}
+          branchAddress={activeBranch.address}
+          branchPhone={activeBranch.phone}
+        />
+      );
+    }
+
+    if (currentPath === '/growth/dashboard') {
+      return (
+        <GrowthDashboardView
+          invoices={invoices}
+          deals={crmState.deals}
+          salesOrders={erpState.salesOrders}
+          customers={customers}
+          onNavigate={handleNavigate}
+        />
+      );
+    }
+
+    if (currentPath === '/growth/orders') {
+      return (
+        <GrowthOrdersView
+          salesOrders={erpState.salesOrders}
+          onNavigate={handleNavigate}
+        />
+      );
+    }
+
+    if (currentPath === '/growth/assistant') {
+      return (
+        <BusinessAssistantView
+          products={products}
+          invoices={invoices}
+          customers={customers}
+          deals={crmState.deals}
+          salesOrders={erpState.salesOrders}
+          accounts={accounts}
+          onNavigate={handleNavigate}
+        />
+      );
+    }
+
+    if (currentPath === '/enterprise/dashboard') {
+      return (
+        <EnterpriseDashboardView
+          accounts={accounts}
+          invoices={invoices}
+          products={products}
+          supplierBills={erpState.supplierBills}
+          payrollRuns={erpState.payrollRuns}
+          departments={erpState.departments}
+          etimsQueue={etimsQueue}
+          isSandbox={isSandbox}
+          onNavigate={handleNavigate}
         />
       );
     }
@@ -1299,10 +1429,11 @@ export default function App() {
       {/* Persistent Left Sidebar (drawer on <lg, rail/full on lg+) */}
       <Sidebar
         currentPath={currentPath}
-        onNavigate={(path: string) => setCurrentPath(path)}
+        onNavigate={handleNavigate}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
         userRole={currentUser.role}
+        productTier={productTier}
         mobileOpen={mobileNavOpen}
         onCloseMobile={() => setMobileNavOpen(false)}
       />
@@ -1325,8 +1456,10 @@ export default function App() {
             }
           }}
           currentUser={currentUser}
+          productTier={productTier}
+          onSelectTier={handleSelectTier}
           notifications={notifications}
-          onNotificationClick={(href) => href && setCurrentPath(href)}
+          onNotificationClick={(href) => href && handleNavigate(href)}
           onClearNotifications={handleClearNotifications}
         />
 
@@ -1341,7 +1474,7 @@ export default function App() {
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
-        onNavigate={(path: string) => setCurrentPath(path)}
+        onNavigate={handleNavigate}
         onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
         customers={customers}
         invoices={invoices}
@@ -1358,6 +1491,8 @@ export default function App() {
         currentUser={currentUser}
         onSelectUser={(user: UserSessionPayload) => setCurrentUser(user)}
         allUsers={SEED_USERS}
+        productTier={productTier}
+        onSelectTier={handleSelectTier}
       />
 
       {/* TopBar Dual-Step eTIMS Production Air-Gap Modal */}
