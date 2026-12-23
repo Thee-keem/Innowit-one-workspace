@@ -1,20 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import {
-  BarChart3,
-  Users,
-  Briefcase,
-  CheckSquare,
-  Building2,
-  TrendingUp,
-} from 'lucide-react';
-import { Badge } from '@/components/ui/Badge';
+import { BarChart3, Users, Briefcase, CheckSquare } from 'lucide-react';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { SectionTabs } from '@/components/ui/SectionTabs';
 import {
   UserRole,
   CustomerRecord,
   CustomerContact,
   DealRecord,
   TaskRecord,
-  SalesRepRecord,
   ActivityLogRecord,
   DealStage,
 } from '@/types';
@@ -30,7 +23,6 @@ interface CrmViewProps {
   userRole: UserRole;
   currentPath?: string;
   onNavigate?: (path: string) => void;
-  // External customers pass-through if synced with root kernel
   onSyncCustomers?: (customers: CustomerRecord[]) => void;
 }
 
@@ -38,15 +30,12 @@ type CrmSubTab = 'dashboard' | 'customers' | 'deals' | 'tasks';
 
 export function CrmView({
   userFullName,
-  userRole,
   currentPath = '/crm/dashboard',
   onNavigate,
   onSyncCustomers,
 }: CrmViewProps) {
-  // Load persisted state
   const [crmState, setCrmState] = useState<CrmState>(() => loadCrmState());
 
-  // Determine active tab from URL path
   const getTabFromPath = (path: string): CrmSubTab => {
     if (path.includes('/customers')) return 'customers';
     if (path.includes('/deals')) return 'deals';
@@ -61,7 +50,6 @@ export function CrmView({
     setActiveTab(getTabFromPath(currentPath));
   }, [currentPath]);
 
-  // Tab change handler
   const handleTabChange = (tab: CrmSubTab) => {
     setActiveTab(tab);
     if (onNavigate) {
@@ -72,7 +60,6 @@ export function CrmView({
     }
   };
 
-  // State mutation helper with persistence
   const updateStateAndPersist = (updater: (prev: CrmState) => CrmState) => {
     setCrmState((prev) => {
       const updated = updater(prev);
@@ -82,7 +69,6 @@ export function CrmView({
     });
   };
 
-  // 1. Add Customer
   const handleCreateCustomer = (newCust: CustomerRecord) => {
     const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
     const newActivity: ActivityLogRecord = {
@@ -104,7 +90,6 @@ export function CrmView({
     }));
   };
 
-  // 2. Add Contact to Customer
   const handleAddContact = (newContact: CustomerContact) => {
     updateStateAndPersist((prev) => ({
       ...prev,
@@ -112,7 +97,6 @@ export function CrmView({
     }));
   };
 
-  // 3. Create Deal
   const handleCreateDeal = (newDeal: DealRecord) => {
     const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
     const newActivity: ActivityLogRecord = {
@@ -134,7 +118,6 @@ export function CrmView({
     }));
   };
 
-  // 4. Update Deal Stage (including Won / Lost outcomes)
   const handleUpdateDealStage = (
     dealId: string,
     newStage: DealStage,
@@ -178,7 +161,6 @@ export function CrmView({
         };
       });
 
-      // Update Sales Rep stats if closed won
       let updatedReps = [...prev.salesReps];
       if (newStage === 'CLOSED_WON') {
         const targetDeal = prev.deals.find((d) => d.id === dealId);
@@ -191,7 +173,6 @@ export function CrmView({
         }
       }
 
-      // Add to Activity Log
       const activity: ActivityLogRecord = {
         id: `act_${Date.now()}`,
         entityType: 'DEAL',
@@ -218,7 +199,6 @@ export function CrmView({
     });
   };
 
-  // 5. Create Task
   const handleCreateTask = (newTask: TaskRecord) => {
     const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
     const activity: ActivityLogRecord = {
@@ -240,7 +220,6 @@ export function CrmView({
     }));
   };
 
-  // 6. Toggle Task Status
   const handleToggleTaskStatus = (taskId: string) => {
     const timestamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
 
@@ -260,114 +239,41 @@ export function CrmView({
   };
 
   return (
-    <div className="space-y-5">
-      {/* Top CRM Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
-              <Users className="text-[#E03616]" size={22} />
-              CRM & Sales Pipeline Management
-            </h1>
-            <Badge variant="slateBlue">Phase 3 Complete</Badge>
-          </div>
-          <p className="mt-0.5 text-xs text-[#54657E]">
-            Customer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.
-          </p>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        kicker="CRM & Sales"
+        meta={`${crmState.customers.length} accounts · ${crmState.deals.length} deals`}
+        title="Sales Pipeline & Accounts"
+        description="Manage enterprise customer accounts, KRA PIN records, 6-stage commercial deals, and follow-up activities."
+      />
 
-        {/* Quick Nav Status */}
-        <div className="flex items-center gap-2 font-mono text-xs text-[#54657E]">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          <span>Local Storage V3: Synchronized</span>
-        </div>
-      </div>
+      <SectionTabs
+        variant="underline"
+        activeId={activeTab}
+        onChange={handleTabChange}
+        items={[
+          { id: 'dashboard', label: 'Overview', icon: <BarChart3 size={14} /> },
+          {
+            id: 'customers',
+            label: 'Customers',
+            count: crmState.customers.length,
+            icon: <Users size={14} />,
+          },
+          {
+            id: 'deals',
+            label: 'Deals Pipeline',
+            count: crmState.deals.length,
+            icon: <Briefcase size={14} />,
+          },
+          {
+            id: 'tasks',
+            label: 'Tasks & Activities',
+            count: crmState.tasks.length,
+            icon: <CheckSquare size={14} />,
+          },
+        ]}
+      />
 
-      {/* Primary Sub-Tabs Navigation (Dashboard, Customers, Deals, Tasks) */}
-      <div className="flex items-center justify-between border-b border-[#D8E2EC] bg-white px-2 py-1.5 rounded-xl shadow-xs">
-        <div className="flex items-center space-x-1 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => handleTabChange('dashboard')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'dashboard'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <BarChart3 size={14} className={activeTab === 'dashboard' ? 'text-[#E03616]' : ''} />
-            <span>CRM Dashboard</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('customers')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'customers'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <Users size={14} className={activeTab === 'customers' ? 'text-[#E03616]' : ''} />
-            <span>Customer Accounts</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                activeTab === 'customers'
-                  ? 'bg-[#27334D] text-white'
-                  : 'bg-[#E8EEF5] text-[#1B2436]'
-              }`}
-            >
-              {crmState.customers.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('deals')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'deals'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <Briefcase size={14} className={activeTab === 'deals' ? 'text-[#E03616]' : ''} />
-            <span>6-Stage Deals Kanban</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                activeTab === 'deals'
-                  ? 'bg-[#27334D] text-white'
-                  : 'bg-[#E8EEF5] text-[#1B2436]'
-              }`}
-            >
-              {crmState.deals.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('tasks')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'tasks'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <CheckSquare size={14} className={activeTab === 'tasks' ? 'text-[#E03616]' : ''} />
-            <span>Tasks & Activities</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                activeTab === 'tasks'
-                  ? 'bg-[#27334D] text-white'
-                  : 'bg-[#E8EEF5] text-[#1B2436]'
-              }`}
-            >
-              {crmState.tasks.length}
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* Render Active Sub-View */}
       {activeTab === 'dashboard' && (
         <CrmDashboardView
           customers={crmState.customers}

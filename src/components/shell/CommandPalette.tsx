@@ -498,8 +498,18 @@ export function CommandPalette({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-20 bg-[#0F172A]/70 backdrop-blur-xs animate-in fade-in duration-100 p-3 sm:p-0">
-      <div className="w-full max-w-2xl rounded-xl border border-[#2D3A52] bg-[#1B2436] shadow-2xl overflow-hidden text-slate-200 flex flex-col max-h-[85vh]">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-10 sm:pt-20 bg-[#0F172A]/70 backdrop-blur-xs p-2 sm:p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Global workspace search and command palette"
+        className="w-full max-w-2xl rounded-xl border border-[#2D3A52] bg-[#1B2436] shadow-2xl overflow-hidden text-slate-200 flex flex-col max-h-[85dvh]"
+      >
         {/* Top Search Input Bar */}
         <div className="flex items-center border-b border-[#2D3A52] px-4 py-3 bg-[#141B29] shrink-0">
           <Search size={18} className="text-[#E03616] mr-3 shrink-0" />

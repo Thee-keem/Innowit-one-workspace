@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   ShieldAlert,
   ShieldCheck,
@@ -14,21 +14,21 @@ import {
   Clock,
   Terminal,
   FileText,
-  AlertTriangle,
   RotateCcw,
   CheckSquare,
-  ArrowRight,
   Download,
-  Filter,
   Search,
   Check,
-  X,
-  Radio,
   Plus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { Surface, SurfaceHeader } from '@/components/ui/Surface';
+import { SectionTabs } from '@/components/ui/SectionTabs';
+import { DonutChart } from '@/components/ui/Charts';
 import {
   EtimsRecord,
   EtimsQueueItem,
@@ -146,6 +146,17 @@ export function EtimsView({
   const rejectedCount = queueItems.filter((q) => q.status === 'REJECTED').length;
   const retryCount = queueItems.filter((q) => q.status === 'RETRY_SCHEDULED').length;
 
+  const queueStatusSegments = useMemo(
+    () => [
+      { label: 'Accepted', value: acceptedCount, color: '#059669' },
+      { label: 'Pending', value: pendingCount, color: '#D97706' },
+      { label: 'In Flight', value: inFlightCount, color: '#3B82F6' },
+      { label: 'Retry Scheduled', value: retryCount, color: '#E03616' },
+      { label: 'Rejected', value: rejectedCount, color: '#64748B' },
+    ],
+    [acceptedCount, pendingCount, inFlightCount, retryCount, rejectedCount]
+  );
+
   const handleTransmitAll = () => {
     setIsTransmitting(true);
     setTimeout(() => {
@@ -221,261 +232,213 @@ export function EtimsView({
 
   return (
     <div className="space-y-6">
-      {/* Top Header & Air-Gap Environment Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
-              <ShieldCheck className="text-[#E03616]" size={22} />
-              Kenya eTIMS Tax Compliance Engine (OSCU / VSCU)
-            </h1>
-            {isSandbox ? (
-              <Badge variant="sandbox">
-                SANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED
-              </Badge>
-            ) : (
-              <Badge variant="bloodOrange">
-                PRODUCTION ACTIVE (LIVE KRA)
-              </Badge>
-            )}
-          </div>
-          <p className="mt-1 text-xs text-[#54657E]">
-            Kenya Revenue Authority (KRA) System-to-System tax invoice telemetry, transactional outbox queue, credit note lifecycle, and 3-way reconciliation audit.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              if (isSandbox) {
-                setIsProductionSwitchOpen(true);
-              } else {
-                onToggleSandbox();
-              }
-            }}
-            className="flex items-center gap-1.5 text-xs font-mono bg-white"
-          >
-            {isSandbox ? (
-              <>
-                <ShieldAlert size={14} className="text-[#E03616]" /> Engage Production...
-              </>
-            ) : (
-              <>
-                <ShieldCheck size={14} className="text-emerald-700" /> Return to Sandbox
-              </>
-            )}
-          </Button>
-
-          {canTransmit && (
+      <PageHeader
+        kicker="Tax Compliance"
+        meta={isSandbox ? 'Sandbox air-gap engaged' : 'Production mode active'}
+        title="Kenya eTIMS Tax Engine"
+        description="KRA OSCU/VSCU fiscal invoice outbox, taxpayer device configuration, credit note reversals, and 3-way reconciliation audit."
+        actions={
+          <>
+            <Badge variant={isSandbox ? 'sandbox' : 'bloodOrange'}>
+              {isSandbox
+                ? 'SANDBOX VERIFIED - PRODUCTION NOT YET AUTHORIZED'
+                : 'PRODUCTION ACTIVE (LIVE KRA)'}
+            </Badge>
             <Button
-              variant="primary"
+              variant="outline"
               size="sm"
-              isLoading={isTransmitting}
-              onClick={handleTransmitAll}
-              disabled={pendingCount === 0}
-              className="flex items-center gap-1.5 text-xs font-semibold"
+              onClick={() => {
+                if (isSandbox) {
+                  setIsProductionSwitchOpen(true);
+                } else {
+                  onToggleSandbox();
+                }
+              }}
+              className="flex items-center gap-1.5 font-mono"
             >
-              <Send size={14} /> Transmit Outbox ({pendingCount})
+              {isSandbox ? (
+                <>
+                  <ShieldAlert size={14} className="text-[#E03616]" /> Engage Production...
+                </>
+              ) : (
+                <>
+                  <ShieldCheck size={14} className="text-emerald-700" /> Return to Sandbox
+                </>
+              )}
             </Button>
-          )}
-        </div>
+            {canTransmit && (
+              <Button
+                variant="primary"
+                size="sm"
+                isLoading={isTransmitting}
+                onClick={handleTransmitAll}
+                disabled={pendingCount === 0}
+                className="flex items-center gap-1.5"
+              >
+                <Send size={14} /> Transmit ({pendingCount})
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      {/* Executive Compliance KPI Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <KpiCard
+          emphasis="slate"
+          label="Air-gap protection"
+          value={isSandbox ? 'Engaged (Test)' : 'Unlocked (Live)'}
+          context="Sandbox blocks live KRA fiscal liability"
+          icon={<Lock size={16} />}
+        />
+        <KpiCard
+          label="Registered taxpayer PIN"
+          value={config.kraPin}
+          context={`${config.legalName} · Branch ${config.branchCode}`}
+          icon={<Cpu size={16} />}
+        />
+        <KpiCard
+          label="Control unit gateway"
+          value={config.deviceSerial}
+          delta="Online"
+          deltaTone="positive"
+          context={`Mode ${config.mode} · ${config.lastPingLatencyMs || 28} ms`}
+          icon={<CheckCircle2 size={16} className="text-emerald-600" />}
+        />
+        <KpiCard
+          label="Outbox acceptance"
+          value={`${acceptedCount} / ${queueItems.length}`}
+          delta={`${pendingCount} pending`}
+          deltaTone={pendingCount > 0 ? 'warning' : 'positive'}
+          context={`${retryCount} retries · ${records.length} records`}
+          icon={<FileCheck size={16} />}
+        />
       </div>
 
-      {/* Compliance Architecture Status Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#54657E]">
-            <span className="font-semibold uppercase tracking-wider text-[11px]">Air-Gap Protection</span>
-            <Lock size={14} className="text-[#E03616]" />
-          </div>
-          <div className="mt-1 text-sm font-bold text-[#0F172A] font-mono">
-            {isSandbox ? 'AIR-GAP ENGAGED (TEST)' : 'UNLOCKED (PRODUCTION)'}
-          </div>
-          <p className="mt-1 text-[10px] text-[#64748B]">
-            Sandbox certificates prevent real fiscal liabilities on KRA servers.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#54657E]">
-            <span className="font-semibold uppercase tracking-wider text-[11px]">Registered Taxpayer PIN</span>
-            <Cpu size={14} className="text-[#1B2436]" />
-          </div>
-          <div className="mt-1 text-base font-bold text-[#0F172A] font-mono">
-            {config.kraPin}
-          </div>
-          <p className="mt-1 text-[10px] text-[#64748B]">
-            {config.legalName} • Branch: {config.branchCode}
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#54657E]">
-            <span className="font-semibold uppercase tracking-wider text-[11px]">Control Unit Gateway</span>
-            <CheckCircle2 size={14} className="text-emerald-600" />
-          </div>
-          <div className="mt-1 text-base font-bold text-[#0F172A] font-mono">
-            ONLINE • {config.deviceSerial}
-          </div>
-          <p className="mt-1 text-[10px] text-[#64748B]">
-            Mode: {config.mode} • Latency: {config.lastPingLatencyMs || 28}ms
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#54657E]">
-            <span className="font-semibold uppercase tracking-wider text-[11px]">Outbox Acceptance</span>
-            <FileCheck size={14} className="text-[#E03616]" />
-          </div>
-          <div className="mt-1 text-base font-bold text-[#0F172A] font-mono tabular-nums">
-            {acceptedCount} / {queueItems.length} Taxed
-          </div>
-          <p className="mt-1 text-[10px] text-[#64748B]">
-            {pendingCount} Pending • {retryCount} Retries Scheduled
-          </p>
-        </div>
-      </div>
-
-      {/* Subtab Navigation Pills */}
-      <div className="flex border-b border-[#D8E2EC] gap-6 text-xs font-semibold">
-        <button
-          onClick={() => handleTabChange('queue')}
-          className={`pb-3 transition-colors cursor-pointer flex items-center gap-2 ${
-            activeTab === 'queue'
-              ? 'border-b-2 border-[#E03616] text-[#E03616] font-bold'
-              : 'text-[#54657E] hover:text-[#0F172A]'
-          }`}
-        >
-          <Clock size={15} /> Submission Outbox Queue ({queueItems.length})
-        </button>
-
-        <button
-          onClick={() => handleTabChange('config')}
-          className={`pb-3 transition-colors cursor-pointer flex items-center gap-2 ${
-            activeTab === 'config'
-              ? 'border-b-2 border-[#E03616] text-[#E03616] font-bold'
-              : 'text-[#54657E] hover:text-[#0F172A]'
-          }`}
-        >
-          <Settings size={15} /> Taxpayer & Device Setup
-        </button>
-
-        <button
-          onClick={() => handleTabChange('credit_notes')}
-          className={`pb-3 transition-colors cursor-pointer flex items-center gap-2 ${
-            activeTab === 'credit_notes'
-              ? 'border-b-2 border-[#E03616] text-[#E03616] font-bold'
-              : 'text-[#54657E] hover:text-[#0F172A]'
-          }`}
-        >
-          <RotateCcw size={15} /> Credit Notes & Reversals ({creditNotes.length})
-        </button>
-
-        <button
-          onClick={() => handleTabChange('reconciliation')}
-          className={`pb-3 transition-colors cursor-pointer flex items-center gap-2 ${
-            activeTab === 'reconciliation'
-              ? 'border-b-2 border-[#E03616] text-[#E03616] font-bold'
-              : 'text-[#54657E] hover:text-[#0F172A]'
-          }`}
-        >
-          <CheckSquare size={15} /> 3-Way Reconciliation Audit
-        </button>
-      </div>
+      {/* Scrollable Subtab Navigation */}
+      <SectionTabs<EtimsTab>
+        variant="underline"
+        activeId={activeTab}
+        onChange={handleTabChange}
+        items={[
+          { id: 'queue', label: 'Outbox Queue', count: queueItems.length, icon: <Clock size={15} /> },
+          { id: 'config', label: 'Device Setup', icon: <Settings size={15} /> },
+          { id: 'credit_notes', label: 'Credit Notes', count: creditNotes.length, icon: <RotateCcw size={15} /> },
+          { id: 'reconciliation', label: '3-Way Reconciliation', icon: <CheckSquare size={15} /> },
+        ]}
+      />
 
       {/* TAB 1: SUBMISSION OUTBOX QUEUE & MONITOR */}
       {activeTab === 'queue' && (
-        <div className="space-y-4">
-          {/* Filter Pills & Search */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              {[
-                { label: 'All', value: 'ALL', count: queueItems.length },
-                { label: 'Pending', value: 'PENDING', count: pendingCount },
-                { label: 'Accepted', value: 'ACCEPTED', count: acceptedCount },
-                { label: 'Retry Scheduled', value: 'RETRY_SCHEDULED', count: retryCount },
-                { label: 'Rejected', value: 'REJECTED', count: rejectedCount },
-              ].map((pill) => (
-                <button
-                  key={pill.value}
-                  onClick={() => setStatusFilter(pill.value)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
-                    statusFilter === pill.value
-                      ? 'bg-[#1B2436] text-white shadow-xs'
-                      : 'bg-white border border-[#D8E2EC] text-[#54657E] hover:bg-[#F8FAFC]'
-                  }`}
-                >
-                  {pill.label} ({pill.count})
-                </button>
-              ))}
-            </div>
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <Surface className="lg:col-span-5">
+              <SurfaceHeader
+                title="Queue status distribution"
+                description="Live breakdown of transactional outbox items."
+              />
+              <div className="p-5">
+                <DonutChart
+                  segments={queueStatusSegments}
+                  centerLabel="Total items"
+                  centerValue={String(queueItems.length)}
+                  valueFormatter={(v) => `${v}`}
+                  size={150}
+                />
+              </div>
+            </Surface>
 
-            <div className="relative w-full sm:w-72">
-              <Search
-                size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]"
-              />
-              <input
-                type="text"
-                placeholder="Search invoice #, customer PIN, control #..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-white pl-9 pr-3 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:border-[#E03616] focus:outline-none"
-              />
-            </div>
+            <Surface padded className="lg:col-span-7 flex flex-col justify-between gap-4">
+              <div className="space-y-1">
+                <h3 className="text-[14px] font-semibold text-[#0F172A]">Filter outbox queue</h3>
+                <p className="text-[12.5px] text-[#64748B]">
+                  Inspect payloads, KRA control numbers, and retry states by status or invoice reference.
+                </p>
+              </div>
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {[
+                    { label: 'All', value: 'ALL', count: queueItems.length },
+                    { label: 'Pending', value: 'PENDING', count: pendingCount },
+                    { label: 'Accepted', value: 'ACCEPTED', count: acceptedCount },
+                    { label: 'Retry Scheduled', value: 'RETRY_SCHEDULED', count: retryCount },
+                    { label: 'Rejected', value: 'REJECTED', count: rejectedCount },
+                  ].map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => setStatusFilter(item.value)}
+                      className={`px-3 py-1.5 rounded-lg text-[12px] font-medium cursor-pointer transition-colors ${
+                        statusFilter === item.value
+                          ? 'bg-[#141D2E] text-white'
+                          : 'bg-[#F3F6FA] text-[#475569] hover:bg-[#E6ECF2]'
+                      }`}
+                    >
+                      {item.label} <span className="font-mono opacity-80">({item.count})</span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="relative">
+                  <Search
+                    size={14}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Search invoice #, customer PIN, or control #..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] pl-9 pr-3 py-2 text-[12.5px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                  />
+                </div>
+              </div>
+            </Surface>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Outbox Table */}
-            <div className="lg:col-span-8 rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
-              <div className="p-3.5 border-b border-[#D8E2EC] bg-[#E8EEF5] flex items-center justify-between text-xs">
-                <span className="font-bold text-[#1B2436] uppercase tracking-wider">
-                  Transactional Outbox Telemetry
-                </span>
-                <span className="text-[10px] text-[#54657E] font-mono">
-                  Queue worker: active (60s poll)
-                </span>
-              </div>
-
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <Surface className="lg:col-span-8">
+              <SurfaceHeader
+                title="Transactional outbox"
+                description={`Showing ${filteredQueue.length} of ${queueItems.length} submissions · 60s poll interval`}
+              />
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#D8E2EC] bg-[#F8FAFC] text-[11px] font-bold text-[#334155] uppercase tracking-wider">
+                <table className="enterprise-table">
+                  <thead>
                     <tr>
-                      <th className="py-2.5 px-3">Invoice No</th>
-                      <th className="py-2.5 px-3">Client & PIN</th>
-                      <th className="py-2.5 px-3 text-right">Amount (KES)</th>
-                      <th className="py-2.5 px-3 text-right">VAT 16%</th>
-                      <th className="py-2.5 px-3 text-center">Status</th>
-                      <th className="py-2.5 px-3 text-center">Telemetry</th>
+                      <th>Invoice No</th>
+                      <th>Client &amp; PIN</th>
+                      <th className="text-right">Amount</th>
+                      <th className="text-right">VAT 16%</th>
+                      <th className="text-center">Status</th>
+                      <th className="text-center">Inspect</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D8E2EC] text-[#334155]">
+                  <tbody>
                     {filteredQueue.map((item) => {
                       const isSelected = selectedQueueItem?.id === item.id;
                       return (
                         <tr
                           key={item.id}
                           onClick={() => setSelectedQueueItem(item)}
-                          className={`hover:bg-[#F8FAFC] transition-colors cursor-pointer ${
-                            isSelected ? 'bg-[#F0F4F8] font-medium' : ''
-                          }`}
+                          className={`cursor-pointer ${isSelected ? 'bg-[#F3F6FA]' : ''}`}
                         >
-                          <td className="py-3 px-3 font-mono font-bold text-[#0F172A]">
+                          <td className="font-mono font-semibold text-[#0F172A] whitespace-nowrap">
                             {item.invoiceNumber}
                           </td>
-                          <td className="py-3 px-3">
+                          <td>
                             <div className="font-semibold text-[#0F172A]">{item.customerName}</div>
-                            <div className="text-[10px] text-[#64748B] font-mono">{item.customerPin}</div>
+                            <div className="text-[11px] text-[#64748B] font-mono">
+                              {item.customerPin}
+                            </div>
                           </td>
-                          <td className="py-3 px-3 text-right font-mono font-bold text-[#0F172A] tabular-nums">
+                          <td className="text-right font-mono tabular-nums font-semibold text-[#0F172A] whitespace-nowrap">
                             {formatKES(item.totalAmountKes)}
                           </td>
-                          <td className="py-3 px-3 text-right font-mono text-[#54657E] tabular-nums">
+                          <td className="text-right font-mono tabular-nums text-[#64748B] whitespace-nowrap">
                             {formatKES(item.vatAmountKes)}
                           </td>
-                          <td className="py-3 px-3 text-center">
+                          <td className="text-center whitespace-nowrap">
                             <Badge
                               variant={
                                 item.status === 'ACCEPTED'
@@ -486,31 +449,32 @@ export function EtimsView({
                                   ? 'bloodOrange'
                                   : 'danger'
                               }
-                              className="text-[10px]"
                             >
                               {item.status}
                             </Badge>
                           </td>
-                          <td className="py-3 px-3 text-center">
-                            <div className="flex items-center justify-center gap-1.5">
+                          <td className="text-center whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1">
                               <button
+                                type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setSelectedPayloadItem(item);
                                 }}
-                                className="p-1 rounded text-slate-500 hover:text-[#E03616] hover:bg-[#E8EEF5] transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-[#64748B] hover:text-[#E03616] hover:bg-[#EDF2F7] transition-colors cursor-pointer"
                                 title="Inspect raw JSON request and response payloads"
                               >
                                 <Terminal size={14} />
                               </button>
                               {item.status === 'ACCEPTED' && (
                                 <button
+                                  type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedQueueItem(item);
                                     setIsQrModalOpen(true);
                                   }}
-                                  className="p-1 rounded text-slate-500 hover:text-emerald-700 hover:bg-[#E8EEF5] transition-colors cursor-pointer"
+                                  className="p-1.5 rounded-lg text-[#64748B] hover:text-emerald-700 hover:bg-[#EDF2F7] transition-colors cursor-pointer"
                                   title="View KRA QR Code verification"
                                 >
                                   <QrCode size={14} />
@@ -518,11 +482,12 @@ export function EtimsView({
                               )}
                               {(item.status === 'REJECTED' || item.status === 'RETRY_SCHEDULED') && (
                                 <button
+                                  type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     onRetryQueueItem(item.id);
                                   }}
-                                  className="p-1 rounded text-amber-700 hover:bg-amber-100 transition-colors cursor-pointer"
+                                  className="p-1.5 rounded-lg text-amber-700 hover:bg-amber-100 transition-colors cursor-pointer"
                                   title="Retry immediate submission"
                                 >
                                   <RefreshCw size={13} />
@@ -536,89 +501,98 @@ export function EtimsView({
                   </tbody>
                 </table>
               </div>
-            </div>
+            </Surface>
 
-            {/* Selected Queue Item Inspector Card */}
-            <div className="lg:col-span-4 rounded-xl border border-[#D8E2EC] bg-white p-5 shadow-xs space-y-4">
+            {/* Fiscal Control Inspector */}
+            <Surface padded className="lg:col-span-4 space-y-4">
               {selectedQueueItem ? (
                 <>
-                  <div className="flex items-center justify-between border-b border-[#D8E2EC] pb-3">
+                  <div className="flex items-start justify-between gap-2 border-b border-[#EEF2F6] pb-3.5">
                     <div>
-                      <div className="text-xs text-[#54657E] uppercase font-mono font-semibold">
-                        Fiscal Control Record
+                      <div className="text-[11px] font-medium text-[#64748B]">
+                        Fiscal control record
                       </div>
-                      <div className="text-base font-bold text-[#0F172A] font-mono">
+                      <div className="text-[16px] font-bold text-[#0F172A] font-mono mt-0.5">
                         {selectedQueueItem.invoiceNumber}
                       </div>
                     </div>
                     <Badge
                       variant={selectedQueueItem.status === 'ACCEPTED' ? 'success' : 'warning'}
-                      className="text-[10px]"
                     >
                       {selectedQueueItem.status}
                     </Badge>
                   </div>
 
-                  <div className="space-y-3 text-xs">
+                  <div className="space-y-3 text-[12.5px]">
                     <div>
-                      <span className="text-[#64748B] block text-[10px] uppercase font-semibold">
-                        Buyer Legal Name
+                      <span className="text-[#64748B] block text-[11px]">Buyer Legal Name</span>
+                      <span className="font-semibold text-[#0F172A]">
+                        {selectedQueueItem.customerName}
                       </span>
-                      <span className="font-bold text-[#0F172A]">{selectedQueueItem.customerName}</span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 font-mono">
+                    <div className="grid grid-cols-2 gap-3 font-mono">
                       <div>
-                        <span className="text-[#64748B] block text-[10px] uppercase font-semibold">Buyer PIN</span>
-                        <span className="text-[#1B2436] font-semibold">{selectedQueueItem.customerPin}</span>
+                        <span className="text-[#64748B] block text-[11px] font-sans">Buyer PIN</span>
+                        <span className="text-[#141D2E] font-semibold">
+                          {selectedQueueItem.customerPin}
+                        </span>
                       </div>
                       <div>
-                        <span className="text-[#64748B] block text-[10px] uppercase font-semibold">Mode</span>
-                        <span className="text-[#1B2436] font-bold">{selectedQueueItem.mode}</span>
+                        <span className="text-[#64748B] block text-[11px] font-sans">Mode</span>
+                        <span className="text-[#141D2E] font-semibold">
+                          {selectedQueueItem.mode}
+                        </span>
                       </div>
                     </div>
 
-                    <div className="p-3 bg-[#F8FAFC] rounded-lg border border-[#D8E2EC] space-y-1.5 font-mono text-[11px]">
+                    <div className="p-3.5 bg-[#F8FAFC] rounded-xl border border-[#EEF2F6] space-y-2 text-[12px]">
                       <div className="flex items-center justify-between">
-                        <span className="text-[#54657E]">Total Invoiced:</span>
-                        <span className="text-[#0F172A] font-bold">{formatKES(selectedQueueItem.totalAmountKes)}</span>
+                        <span className="text-[#64748B]">Total Invoiced</span>
+                        <span className="font-mono tabular-nums text-[#0F172A] font-semibold">
+                          {formatKES(selectedQueueItem.totalAmountKes)}
+                        </span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[#54657E]">VAT 16% Output:</span>
-                        <span className="text-[#1B2436] font-semibold">{formatKES(selectedQueueItem.vatAmountKes)}</span>
+                        <span className="text-[#64748B]">VAT 16% Output</span>
+                        <span className="font-mono tabular-nums text-[#334155]">
+                          {formatKES(selectedQueueItem.vatAmountKes)}
+                        </span>
                       </div>
-                      <div className="flex items-center justify-between pt-1 border-t border-[#D8E2EC]">
-                        <span className="text-[#54657E]">Net Taxable:</span>
-                        <span className="text-[#0F172A] font-bold">
+                      <div className="flex items-center justify-between pt-2 border-t border-[#E6ECF2]">
+                        <span className="text-[#475569] font-medium">Net Taxable</span>
+                        <span className="font-mono tabular-nums text-[#0F172A] font-bold">
                           {formatKES(selectedQueueItem.totalAmountKes - selectedQueueItem.vatAmountKes)}
                         </span>
                       </div>
                     </div>
 
-                    <div className="space-y-1 font-mono text-[11px]">
-                      <div className="text-[#64748B] text-[10px] uppercase font-semibold">Idempotency Key (UUIDv4)</div>
-                      <div className="text-[#1B2436] text-[10px] bg-[#E8EEF5] p-2 rounded-lg border border-[#D8E2EC] truncate">
+                    <div className="space-y-1">
+                      <div className="text-[#64748B] text-[11px]">Idempotency Key (UUIDv4)</div>
+                      <div className="font-mono text-[#141D2E] text-[11px] bg-[#F3F6FA] px-2.5 py-2 rounded-lg truncate">
                         {selectedQueueItem.idempotencyKey}
                       </div>
                     </div>
 
                     {selectedQueueItem.kraControlNumber ? (
-                      <div className="space-y-1 font-mono text-[11px]">
-                        <div className="text-[#64748B] text-[10px] uppercase font-semibold">KRA Control Number</div>
-                        <div className="text-emerald-800 font-bold bg-emerald-50 p-2 rounded-lg border border-emerald-200">
+                      <div className="space-y-1">
+                        <div className="text-[#64748B] text-[11px]">KRA Control Number</div>
+                        <div className="font-mono text-emerald-800 font-semibold text-[12px] bg-emerald-50 px-3 py-2 rounded-lg border border-emerald-200/70">
                           {selectedQueueItem.kraControlNumber}
                         </div>
                       </div>
                     ) : (
-                      <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px]">
+                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-900 text-[12px]">
                         <span className="font-semibold block">Pending Acknowledgment</span>
                         Waiting for KRA gateway confirmation ticket.
                       </div>
                     )}
 
                     {selectedQueueItem.lastError && (
-                      <div className="p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-900 text-[11px] font-mono">
-                        <span className="font-semibold block text-red-950">Gateway Diagnostic</span>
+                      <div className="p-3 rounded-xl bg-rose-50 border border-rose-200/70 text-rose-900 text-[11.5px] font-mono">
+                        <span className="font-semibold font-sans block text-rose-950">
+                          Gateway Diagnostic
+                        </span>
                         {selectedQueueItem.lastError}
                       </div>
                     )}
@@ -628,9 +602,9 @@ export function EtimsView({
                         variant="outline"
                         size="sm"
                         onClick={() => setSelectedPayloadItem(selectedQueueItem)}
-                        className="w-full flex items-center justify-center gap-1.5 text-xs bg-white"
+                        className="w-full flex items-center justify-center gap-1.5"
                       >
-                        <Terminal size={14} /> View Raw Transmitted Payload
+                        <Terminal size={14} /> View Raw Payload
                       </Button>
 
                       {selectedQueueItem.status === 'ACCEPTED' && (
@@ -638,516 +612,465 @@ export function EtimsView({
                           variant="primary"
                           size="sm"
                           onClick={() => setIsQrModalOpen(true)}
-                          className="w-full flex items-center justify-center gap-1.5 text-xs"
+                          className="w-full flex items-center justify-center gap-1.5"
                         >
-                          <QrCode size={14} /> Open eTIMS QR Verification
+                          <QrCode size={14} /> Open QR Verification
                         </Button>
                       )}
                     </div>
                   </div>
                 </>
               ) : (
-                <div className="text-center text-[#64748B] text-xs py-10">
+                <div className="text-center text-[#64748B] text-[13px] py-10">
                   Select an item from the transmission queue.
                 </div>
               )}
-            </div>
+            </Surface>
           </div>
         </div>
       )}
 
       {/* TAB 2: TAXPAYER & DEVICE CONFIGURATION */}
       {activeTab === 'config' && (
-        <div className="space-y-6">
-          <form onSubmit={handleSaveConfig} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Card 1: Taxpayer Legal Identity */}
-              <div className="rounded-xl border border-[#D8E2EC] bg-white p-5 shadow-xs space-y-4">
-                <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                  <Cpu size={16} className="text-[#E03616]" />
-                  Taxpayer Legal Identification
-                </h3>
-
-                <div className="space-y-3">
+        <form onSubmit={handleSaveConfig} className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <Surface padded className="space-y-4">
+              <h3 className="text-[14px] font-semibold text-[#0F172A] flex items-center gap-2">
+                <Cpu size={16} className="text-[#E03616]" />
+                Taxpayer Legal Identification
+              </h3>
+              <div className="space-y-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    Taxpayer Legal Name <span className="text-[#E03616]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={localConfig.legalName}
+                    onChange={(e) => setLocalConfig({ ...localConfig, legalName: e.target.value })}
+                    className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                      Taxpayer Legal Name <span className="text-[#E03616]">*</span>
+                    <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                      KRA PIN Number <span className="text-[#E03616]">*</span>
                     </label>
                     <input
                       type="text"
                       required
-                      value={localConfig.legalName}
-                      onChange={(e) => setLocalConfig({ ...localConfig, legalName: e.target.value })}
-                      className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                      value={localConfig.kraPin}
+                      onChange={(e) => setLocalConfig({ ...localConfig, kraPin: e.target.value.toUpperCase() })}
+                      className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs font-mono uppercase text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
                     />
                   </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                      Branch Code <span className="text-[#E03616]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={localConfig.branchCode}
+                      onChange={(e) => setLocalConfig({ ...localConfig, branchCode: e.target.value })}
+                      className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs font-mono text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    KRA VAT Registration Number
+                  </label>
+                  <input
+                    type="text"
+                    value={localConfig.vatNumber}
+                    onChange={(e) => setLocalConfig({ ...localConfig, vatNumber: e.target.value })}
+                    className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs font-mono text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                  />
+                </div>
+              </div>
+            </Surface>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                        KRA PIN Number <span className="text-[#E03616]">*</span>
-                      </label>
+            <Surface padded className="space-y-4">
+              <h3 className="text-[14px] font-semibold text-[#0F172A] flex items-center gap-2">
+                <Settings size={16} className="text-[#141D2E]" />
+                eTIMS Architecture &amp; Mode Selection
+              </h3>
+              <div className="space-y-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label
+                    className={`p-3.5 rounded-xl border cursor-pointer flex flex-col gap-1 transition-colors ${
+                      localConfig.mode === 'OSCU'
+                        ? 'border-[#E03616] bg-[#E03616]/[0.04]'
+                        : 'border-[#DCE4EE] bg-[#F8FAFC]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-xs text-[#0F172A]">OSCU Mode</span>
                       <input
-                        type="text"
-                        required
-                        value={localConfig.kraPin}
-                        onChange={(e) => setLocalConfig({ ...localConfig, kraPin: e.target.value.toUpperCase() })}
-                        className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-xs font-mono uppercase text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                        type="radio"
+                        name="etimsMode"
+                        checked={localConfig.mode === 'OSCU'}
+                        onChange={() => setLocalConfig({ ...localConfig, mode: 'OSCU' })}
+                        className="accent-[#E03616]"
                       />
                     </div>
+                    <span className="text-[11px] text-[#64748B]">
+                      Online Sales Control Unit: Direct REST API submission.
+                    </span>
+                  </label>
 
-                    <div>
-                      <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                        Branch Code <span className="text-[#E03616]">*</span>
-                      </label>
+                  <label
+                    className={`p-3.5 rounded-xl border cursor-pointer flex flex-col gap-1 transition-colors ${
+                      localConfig.mode === 'VSCU'
+                        ? 'border-[#E03616] bg-[#E03616]/[0.04]'
+                        : 'border-[#DCE4EE] bg-[#F8FAFC]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-xs text-[#0F172A]">VSCU Mode</span>
                       <input
-                        type="text"
-                        required
-                        value={localConfig.branchCode}
-                        onChange={(e) => setLocalConfig({ ...localConfig, branchCode: e.target.value })}
-                        className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-xs font-mono text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                        type="radio"
+                        name="etimsMode"
+                        checked={localConfig.mode === 'VSCU'}
+                        onChange={() => setLocalConfig({ ...localConfig, mode: 'VSCU' })}
+                        className="accent-[#E03616]"
                       />
                     </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                      KRA VAT Registration Number
-                    </label>
-                    <input
-                      type="text"
-                      value={localConfig.vatNumber}
-                      onChange={(e) => setLocalConfig({ ...localConfig, vatNumber: e.target.value })}
-                      className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-xs font-mono text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 2: Integration Mode & Architecture */}
-              <div className="rounded-xl border border-[#D8E2EC] bg-white p-5 shadow-xs space-y-4">
-                <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                  <Settings size={16} className="text-[#1B2436]" />
-                  eTIMS Architecture & Mode Selection
-                </h3>
-
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                      Middleware Integration Mode
-                    </label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <label
-                        className={`p-3 rounded-lg border cursor-pointer flex flex-col gap-1 transition-all ${
-                          localConfig.mode === 'OSCU'
-                            ? 'border-[#E03616] bg-[#E03616]/5'
-                            : 'border-[#D8E2EC] bg-[#F8FAFC]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-xs text-[#0F172A]">OSCU Mode</span>
-                          <input
-                            type="radio"
-                            name="etimsMode"
-                            checked={localConfig.mode === 'OSCU'}
-                            onChange={() => setLocalConfig({ ...localConfig, mode: 'OSCU' })}
-                            className="text-[#E03616]"
-                          />
-                        </div>
-                        <span className="text-[10px] text-[#64748B]">
-                          Online Sales Control Unit: Direct system-to-system REST API submission.
-                        </span>
-                      </label>
-
-                      <label
-                        className={`p-3 rounded-lg border cursor-pointer flex flex-col gap-1 transition-all ${
-                          localConfig.mode === 'VSCU'
-                            ? 'border-[#E03616] bg-[#E03616]/5'
-                            : 'border-[#D8E2EC] bg-[#F8FAFC]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-xs text-[#0F172A]">VSCU Mode</span>
-                          <input
-                            type="radio"
-                            name="etimsMode"
-                            checked={localConfig.mode === 'VSCU'}
-                            onChange={() => setLocalConfig({ ...localConfig, mode: 'VSCU' })}
-                            className="text-[#E03616]"
-                          />
-                        </div>
-                        <span className="text-[10px] text-[#64748B]">
-                          Virtual Sales Control Unit: Local fiscal proxy agent / batch transmission.
-                        </span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                      KRA Gateway API Endpoint URL
-                    </label>
-                    <input
-                      type="url"
-                      value={localConfig.apiUrl}
-                      onChange={(e) => setLocalConfig({ ...localConfig, apiUrl: e.target.value })}
-                      className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-xs font-mono text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                      Device Serial / Hardware Key Identifier
-                    </label>
-                    <input
-                      type="text"
-                      value={localConfig.deviceSerial}
-                      onChange={(e) => setLocalConfig({ ...localConfig, deviceSerial: e.target.value })}
-                      className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-xs font-mono text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 3: Security & Cryptographic Credentials */}
-              <div className="rounded-xl border border-[#D8E2EC] bg-white p-5 shadow-xs space-y-4">
-                <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                  <Lock size={16} className="text-emerald-700" />
-                  Encrypted Security Credentials
-                </h3>
-
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                      Encrypted Client Secret (AES-256 Storage)
-                    </label>
-                    <input
-                      type="password"
-                      value={localConfig.clientSecretMasked}
-                      readOnly
-                      className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-xs font-mono text-[#64748B] focus:outline-none select-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                      PKI Client Certificate Path
-                    </label>
-                    <input
-                      type="text"
-                      readOnly
-                      value="/etc/ssl/innowit/etims-taxpayer-cert.p12"
-                      className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-xs font-mono text-[#64748B]"
-                    />
-                  </div>
-
-                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 text-xs">
-                    <span className="font-semibold block flex items-center gap-1.5">
-                      <ShieldCheck size={14} className="text-emerald-700" /> Cryptographic Handshake Online
+                    <span className="text-[11px] text-[#64748B]">
+                      Virtual Sales Control Unit: Local fiscal proxy agent.
                     </span>
-                    <span className="text-[11px] text-emerald-800">
-                      RSA-2048 private key signature algorithm active. Payloads signed with sha256WithRSAEncryption.
-                    </span>
-                  </div>
+                  </label>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    KRA Gateway API Endpoint URL
+                  </label>
+                  <input
+                    type="url"
+                    value={localConfig.apiUrl}
+                    onChange={(e) => setLocalConfig({ ...localConfig, apiUrl: e.target.value })}
+                    className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs font-mono text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    Device Serial / Hardware Key Identifier
+                  </label>
+                  <input
+                    type="text"
+                    value={localConfig.deviceSerial}
+                    onChange={(e) => setLocalConfig({ ...localConfig, deviceSerial: e.target.value })}
+                    className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs font-mono text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                  />
                 </div>
               </div>
+            </Surface>
 
-              {/* Card 4: Accounting General Ledger Tax Mappings */}
-              <div className="rounded-xl border border-[#D8E2EC] bg-white p-5 shadow-xs space-y-4">
-                <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                  <FileText size={16} className="text-[#1B2436]" />
-                  General Ledger Tax Account Mappings
-                </h3>
-
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                      VAT Output Liability Account (16% Sales)
-                    </label>
-                    <input
-                      type="text"
-                      readOnly
-                      value={localConfig.vatOutputAccount}
-                      className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] font-medium"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                      VAT Input Tax Account (Purchases)
-                    </label>
-                    <input
-                      type="text"
-                      readOnly
-                      value={localConfig.vatInputAccount}
-                      className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] font-medium"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                      Withholding Tax Payable Account
-                    </label>
-                    <input
-                      type="text"
-                      readOnly
-                      value={localConfig.withholdingAccount}
-                      className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] font-medium"
-                    />
-                  </div>
+            <Surface padded className="space-y-4">
+              <h3 className="text-[14px] font-semibold text-[#0F172A] flex items-center gap-2">
+                <Lock size={16} className="text-emerald-700" />
+                Encrypted Security Credentials
+              </h3>
+              <div className="space-y-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    Encrypted Client Secret (AES-256 Storage)
+                  </label>
+                  <input
+                    type="password"
+                    value={localConfig.clientSecretMasked}
+                    readOnly
+                    className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs font-mono text-[#64748B] select-none"
+                  />
                 </div>
-              </div>
-            </div>
-
-            {/* Test Connection Result Box */}
-            {pingResult && (
-              <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-xs text-emerald-950 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
-                  <div>
-                    <span className="font-bold text-sm block">KRA Gateway Handshake Verified</span>
-                    <span className="text-[11px] text-emerald-800">{pingResult.message}</span>
-                  </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    PKI Client Certificate Path
+                  </label>
+                  <input
+                    type="text"
+                    readOnly
+                    value="/etc/ssl/innowit/etims-taxpayer-cert.p12"
+                    className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs font-mono text-[#64748B]"
+                  />
                 </div>
-                <span className="font-mono font-bold text-sm bg-white border border-emerald-200 px-3 py-1 rounded-md text-emerald-800 tabular-nums">
-                  {pingResult.latencyMs} ms
-                </span>
-              </div>
-            )}
-
-            {/* Footer Buttons */}
-            <div className="flex items-center justify-between pt-4 border-t border-[#D8E2EC]">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                isLoading={isTestingPing}
-                onClick={handleTestPing}
-                className="flex items-center gap-1.5 text-xs bg-white"
-              >
-                <RefreshCw size={14} /> Test KRA Gateway Connection
-              </Button>
-
-              <div className="flex items-center gap-3">
-                {configSaved && (
-                  <span className="text-xs text-emerald-700 font-semibold flex items-center gap-1">
-                    <Check size={14} /> Configuration Saved
+                <div className="p-3.5 bg-emerald-50 border border-emerald-200/70 rounded-xl text-emerald-900 text-[12px]">
+                  <span className="font-semibold flex items-center gap-1.5">
+                    <ShieldCheck size={14} className="text-emerald-700" /> Cryptographic Handshake Active
                   </span>
-                )}
-                {canAdmin && (
-                  <Button type="submit" variant="primary" size="sm" className="flex items-center gap-1.5 text-xs">
-                    <CheckCircle2 size={14} /> Save Taxpayer Configuration
-                  </Button>
-                )}
+                  <span className="text-[11.5px] text-emerald-800 block mt-0.5">
+                    RSA-2048 private key signing algorithm configured with sha256WithRSAEncryption.
+                  </span>
+                </div>
               </div>
+            </Surface>
+
+            <Surface padded className="space-y-4">
+              <h3 className="text-[14px] font-semibold text-[#0F172A] flex items-center gap-2">
+                <FileText size={16} className="text-[#141D2E]" />
+                General Ledger Tax Account Mappings
+              </h3>
+              <div className="space-y-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    VAT Output Liability Account (16% Sales)
+                  </label>
+                  <input
+                    type="text"
+                    readOnly
+                    value={localConfig.vatOutputAccount}
+                    className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    VAT Input Tax Account (Purchases)
+                  </label>
+                  <input
+                    type="text"
+                    readOnly
+                    value={localConfig.vatInputAccount}
+                    className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                    Withholding Tax Payable Account
+                  </label>
+                  <input
+                    type="text"
+                    readOnly
+                    value={localConfig.withholdingAccount}
+                    className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] font-medium"
+                  />
+                </div>
+              </div>
+            </Surface>
+          </div>
+
+          {pingResult && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
+                <div>
+                  <span className="font-semibold text-sm block">KRA Gateway Handshake Verified</span>
+                  <span className="text-[12px] text-emerald-800">{pingResult.message}</span>
+                </div>
+              </div>
+              <span className="font-mono font-semibold text-sm bg-white border border-emerald-200 px-3 py-1 rounded-lg text-emerald-800 tabular-nums">
+                {pingResult.latencyMs} ms
+              </span>
             </div>
-          </form>
-        </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E6ECF2]">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              isLoading={isTestingPing}
+              onClick={handleTestPing}
+              className="flex items-center gap-1.5"
+            >
+              <RefreshCw size={14} /> Test KRA Gateway Connection
+            </Button>
+
+            <div className="flex items-center gap-3">
+              {configSaved && (
+                <span className="text-xs text-emerald-700 font-semibold flex items-center gap-1">
+                  <Check size={14} /> Configuration Saved
+                </span>
+              )}
+              {canAdmin && (
+                <Button type="submit" variant="primary" size="sm" className="flex items-center gap-1.5">
+                  <CheckCircle2 size={14} /> Save Configuration
+                </Button>
+              )}
+            </div>
+          </div>
+        </form>
       )}
 
       {/* TAB 3: CREDIT NOTES & CORRECTION LIFECYCLE */}
       {activeTab === 'credit_notes' && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-bold text-[#0F172A]">KRA eTIMS Credit Notes Register</h3>
-              <p className="text-xs text-[#54657E]">
-                All credit notes reference accepted original KRA Control Numbers and trigger atomic General Ledger tax reversal entries.
-              </p>
-            </div>
-
-            {canTransmit && (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setIsCreditNoteModalOpen(true)}
-                className="flex items-center gap-1.5 text-xs"
-              >
-                <Plus size={14} /> Issue Credit Note
-              </Button>
-            )}
-          </div>
-
-          <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#D8E2EC] bg-[#E8EEF5] text-[11px] font-bold text-[#334155] uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3 px-4 w-32">Credit Note #</th>
-                    <th className="py-3 px-4 w-32">Original Invoice</th>
-                    <th className="py-3 px-4">Client & PIN</th>
-                    <th className="py-3 px-4 w-36">Reason Code</th>
-                    <th className="py-3 px-4 text-right w-32">Net Credit (KES)</th>
-                    <th className="py-3 px-4 text-right w-32">VAT Offset (16%)</th>
-                    <th className="py-3 px-4 text-right w-36">Total Credit (KES)</th>
-                    <th className="py-3 px-4 text-center w-28">Status</th>
+        <Surface>
+          <SurfaceHeader
+            title="KRA eTIMS credit notes register"
+            description="References accepted original KRA Control Numbers and posts reversing GL tax entries."
+            actions={
+              canTransmit ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setIsCreditNoteModalOpen(true)}
+                  className="flex items-center gap-1.5"
+                >
+                  <Plus size={14} /> Issue Credit Note
+                </Button>
+              ) : undefined
+            }
+          />
+          <div className="overflow-x-auto">
+            <table className="enterprise-table">
+              <thead>
+                <tr>
+                  <th className="w-32">Credit Note #</th>
+                  <th className="w-40">Original Invoice</th>
+                  <th>Client &amp; PIN</th>
+                  <th className="w-36">Reason Code</th>
+                  <th className="text-right w-32">Net Credit</th>
+                  <th className="text-right w-32">VAT Offset</th>
+                  <th className="text-right w-36">Total Credit</th>
+                  <th className="text-center w-28">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {creditNotes.map((cn) => (
+                  <tr key={cn.id}>
+                    <td className="font-mono font-semibold text-[#0F172A] whitespace-nowrap">
+                      {cn.creditNoteNumber}
+                    </td>
+                    <td>
+                      <div className="font-mono font-semibold text-[#0F172A]">
+                        {cn.originalInvoiceNumber}
+                      </div>
+                      <div className="text-[11px] text-[#64748B] font-mono">
+                        {cn.originalKraControlNumber}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="font-semibold text-[#0F172A]">{cn.customerName}</div>
+                      <div className="text-[11px] text-[#64748B] font-mono">{cn.customerPin}</div>
+                    </td>
+                    <td className="whitespace-nowrap">
+                      <Badge variant="frost">{cn.reasonCode}</Badge>
+                    </td>
+                    <td className="text-right font-mono tabular-nums text-[#475569] whitespace-nowrap">
+                      {formatKES(cn.subtotalKes)}
+                    </td>
+                    <td className="text-right font-mono tabular-nums text-[#C42B0F] whitespace-nowrap">
+                      {formatKES(cn.taxAmountKes)}
+                    </td>
+                    <td className="text-right font-mono tabular-nums font-semibold text-[#0F172A] whitespace-nowrap">
+                      {formatKES(cn.totalAmountKes)}
+                    </td>
+                    <td className="text-center whitespace-nowrap">
+                      <Badge variant="success">{cn.status}</Badge>
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-[#D8E2EC] text-[#334155]">
-                  {creditNotes.map((cn) => (
-                    <tr key={cn.id} className="hover:bg-[#F8FAFC]">
-                      <td className="py-3 px-4 font-mono font-bold text-[#0F172A]">
-                        {cn.creditNoteNumber}
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="font-mono font-semibold text-[#0F172A]">{cn.originalInvoiceNumber}</div>
-                        <div className="text-[10px] text-[#64748B] font-mono">{cn.originalKraControlNumber}</div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-[#0F172A]">{cn.customerName}</div>
-                        <div className="text-[10px] text-[#64748B] font-mono">{cn.customerPin}</div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <Badge variant="frost" className="text-[10px]">
-                          {cn.reasonCode}
-                        </Badge>
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#54657E]">
-                        {formatKES(cn.subtotalKes)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#E03616]">
-                        {formatKES(cn.taxAmountKes)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-[#0F172A] tabular-nums">
-                        {formatKES(cn.totalAmountKes)}
-                      </td>
-                      <td className="py-3 px-4 text-center">
-                        <Badge variant="success" className="text-[10px]">
-                          {cn.status}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </Surface>
       )}
 
       {/* TAB 4: 3-WAY RECONCILIATION AUDIT */}
       {activeTab === 'reconciliation' && (
-        <div className="space-y-6">
-          {/* Header Bar */}
+        <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-[#0F172A]">
-                3-Way Reconciliation Audit Engine
+              <h3 className="text-[15px] font-semibold text-[#0F172A]">
+                3-way reconciliation audit engine
               </h3>
-              <p className="text-xs text-[#54657E]">
-                Automated matching between Local ERP Invoices vs. eTIMS Queue Submissions vs. KRA Acknowledged Fiscal Control Codes.
+              <p className="text-[12.5px] text-[#64748B]">
+                Continuity check between Local ERP Invoices, eTIMS Queue Submissions, and KRA Acknowledged Control Codes.
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleExportReconciliationCsv}
-                className="flex items-center gap-1.5 text-xs bg-white"
+                className="flex items-center gap-1.5"
               >
-                <Download size={14} /> Export Audit Report (CSV)
+                <Download size={14} /> Export CSV
               </Button>
               <Button
                 variant="primary"
                 size="sm"
                 isLoading={isAuditing}
                 onClick={handleRunReconciliation}
-                className="flex items-center gap-1.5 text-xs"
+                className="flex items-center gap-1.5"
               >
-                <RefreshCw size={14} /> Run 3-Way Reconciliation Audit
+                <RefreshCw size={14} /> Run Reconciliation
               </Button>
             </div>
           </div>
 
-          {/* Variance Summary Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-              <span className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">
-                Total ERP Invoices
-              </span>
-              <div className="mt-1 text-lg font-bold text-[#0F172A] font-mono tabular-nums">
-                {invoices.length} Documents
-              </div>
-              <span className="text-[10px] text-[#64748B]">General Ledger Source</span>
-            </div>
-
-            <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-              <span className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">
-                KRA Acknowledged Control Codes
-              </span>
-              <div className="mt-1 text-lg font-bold text-emerald-800 font-mono tabular-nums">
-                {acceptedCount} Matched Receipts
-              </div>
-              <span className="text-[10px] text-emerald-700">100% Signature Verification</span>
-            </div>
-
-            <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-              <span className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">
-                Pending or In-Flight
-              </span>
-              <div className="mt-1 text-lg font-bold text-amber-700 font-mono tabular-nums">
-                {pendingCount + inFlightCount + retryCount} Queue Items
-              </div>
-              <span className="text-[10px] text-amber-800">Transmitting to gateway</span>
-            </div>
-
-            <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-              <span className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider block">
-                Net Discrepancy Value
-              </span>
-              <div className="mt-1 text-lg font-bold text-[#E03616] font-mono tabular-nums">
-                KES 0.00
-              </div>
-              <span className="text-[10px] text-emerald-700 font-semibold">Zero Unreconciled Variance</span>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <KpiCard
+              label="Total ERP invoices"
+              value={`${invoices.length} Docs`}
+              context="General ledger source records"
+            />
+            <KpiCard
+              label="KRA acknowledged"
+              value={`${acceptedCount} Matched`}
+              delta="Verified"
+              deltaTone="positive"
+              context="Digital signature confirmed"
+            />
+            <KpiCard
+              label="Pending or in-flight"
+              value={`${pendingCount + inFlightCount + retryCount} Items`}
+              context="Queued for gateway sync"
+            />
+            <KpiCard
+              emphasis="slate"
+              label="Net discrepancy value"
+              value="KES 0.00"
+              delta="Zero variance"
+              deltaTone="positive"
+              context={`Last run ${auditRunTimestamp || 'Pending'}`}
+            />
           </div>
 
-          {/* 3-Way Reconciliation Comparison Grid */}
-          <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
-            <div className="p-3.5 bg-[#E8EEF5] border-b border-[#D8E2EC] flex items-center justify-between text-xs">
-              <span className="font-bold text-[#1B2436] uppercase tracking-wider">
-                Audited Document Continuity (ERP ↔ eTIMS Queue ↔ KRA Server)
-              </span>
-              <span className="font-mono text-[10px] text-[#54657E]">
-                Last Audit: {auditRunTimestamp || 'Running initial audit'}
-              </span>
-            </div>
-
+          <Surface>
+            <SurfaceHeader
+              title="Audited document continuity"
+              description={`ERP ↔ eTIMS Queue ↔ KRA Server · Last audit ${auditRunTimestamp || 'Running initial audit'}`}
+            />
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#D8E2EC] bg-[#F8FAFC] text-[11px] font-semibold text-[#54657E]">
+              <table className="enterprise-table">
+                <thead>
                   <tr>
-                    <th className="py-3 px-4">Local Invoice #</th>
-                    <th className="py-3 px-4">Buyer Entity & PIN</th>
-                    <th className="py-3 px-4 text-right">ERP Value (KES)</th>
-                    <th className="py-3 px-4 text-right">VAT 16%</th>
-                    <th className="py-3 px-4">eTIMS Queue State</th>
-                    <th className="py-3 px-4">KRA Control Number</th>
-                    <th className="py-3 px-4 text-center">3-Way Audit Result</th>
+                    <th>Local Invoice #</th>
+                    <th>Buyer Entity &amp; PIN</th>
+                    <th className="text-right">ERP Value</th>
+                    <th className="text-right">VAT 16%</th>
+                    <th>eTIMS Queue State</th>
+                    <th>KRA Control Number</th>
+                    <th className="text-center">Audit Result</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D8E2EC]">
+                <tbody>
                   {invoices.map((inv) => {
                     const qItem = queueItems.find((q) => q.invoiceNumber === inv.invoiceNumber);
                     const isMatched = qItem && qItem.status === 'ACCEPTED';
 
                     return (
-                      <tr key={inv.id} className="hover:bg-[#F8FAFC]">
-                        <td className="py-3 px-4 font-mono font-bold text-[#0F172A]">
+                      <tr key={inv.id}>
+                        <td className="font-mono font-semibold text-[#0F172A] whitespace-nowrap">
                           {inv.invoiceNumber}
                         </td>
-                        <td className="py-3 px-4">
+                        <td>
                           <div className="font-semibold text-[#0F172A]">{inv.customerName}</div>
-                          <div className="text-[10px] text-[#64748B] font-mono">{inv.customerPin}</div>
+                          <div className="text-[11px] text-[#64748B] font-mono">
+                            {inv.customerPin}
+                          </div>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-[#0F172A]">
+                        <td className="text-right font-mono tabular-nums font-semibold text-[#0F172A] whitespace-nowrap">
                           {formatKES(inv.totalAmount)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums text-[#54657E]">
+                        <td className="text-right font-mono tabular-nums text-[#64748B] whitespace-nowrap">
                           {formatKES(inv.taxAmount)}
                         </td>
-                        <td className="py-3 px-4">
+                        <td className="whitespace-nowrap">
                           {qItem ? (
                             <Badge
                               variant={
@@ -1157,32 +1080,27 @@ export function EtimsView({
                                   ? 'warning'
                                   : 'bloodOrange'
                               }
-                              className="text-[10px]"
                             >
                               {qItem.status}
                             </Badge>
                           ) : (
-                            <Badge variant="neutral" className="text-[10px]">
-                              Local Draft
-                            </Badge>
+                            <Badge variant="neutral">Local Draft</Badge>
                           )}
                         </td>
-                        <td className="py-3 px-4 font-mono text-[11px]">
+                        <td className="font-mono text-[11.5px] whitespace-nowrap">
                           {qItem?.kraControlNumber ? (
-                            <span className="text-emerald-800 font-bold">{qItem.kraControlNumber}</span>
+                            <span className="text-emerald-700 font-semibold">
+                              {qItem.kraControlNumber}
+                            </span>
                           ) : (
-                            <span className="text-[#64748B] italic">Awaiting Sync</span>
+                            <span className="text-[#64748B] italic">Awaiting sync</span>
                           )}
                         </td>
-                        <td className="py-3 px-4 text-center">
+                        <td className="text-center whitespace-nowrap">
                           {isMatched ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
-                              <CheckCircle2 size={12} className="text-emerald-600" /> 3-Way Matched
-                            </span>
+                            <Badge variant="success">3-Way Matched</Badge>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
-                              <Clock size={12} className="text-amber-600" /> Pending Transmission
-                            </span>
+                            <Badge variant="warning">Pending Transmission</Badge>
                           )}
                         </td>
                       </tr>
@@ -1191,18 +1109,16 @@ export function EtimsView({
                 </tbody>
               </table>
             </div>
-          </div>
+          </Surface>
         </div>
       )}
 
-      {/* MODAL 1: RAW PAYLOAD / RESPONSE INSPECTOR */}
       <RawPayloadModal
         isOpen={!!selectedPayloadItem}
         onClose={() => setSelectedPayloadItem(null)}
         queueItem={selectedPayloadItem}
       />
 
-      {/* MODAL 2: CREATE CREDIT NOTE */}
       <CreateCreditNoteModal
         isOpen={isCreditNoteModalOpen}
         onClose={() => setIsCreditNoteModalOpen(false)}
@@ -1212,7 +1128,6 @@ export function EtimsView({
         onCreateCreditNote={onCreateCreditNote}
       />
 
-      {/* MODAL 3: PRODUCTION SWITCH AIR-GAP GATE */}
       <ProductionSwitchModal
         isOpen={isProductionSwitchOpen}
         onClose={() => setIsProductionSwitchOpen(false)}
@@ -1223,7 +1138,6 @@ export function EtimsView({
         taxpayerPin={config.kraPin}
       />
 
-      {/* MODAL 4: QR CODE DETAIL */}
       {selectedQueueItem && (
         <Modal
           isOpen={isQrModalOpen}
@@ -1233,15 +1147,14 @@ export function EtimsView({
           maxWidth="md"
         >
           <div className="flex flex-col items-center justify-center p-4 space-y-4 text-center">
-            {/* KRA QR Code Box */}
-            <div className="p-4 bg-white rounded-xl shadow-md border border-[#D8E2EC] inline-block">
-              <div className="h-44 w-44 bg-[#1B2436] flex flex-col items-center justify-center p-2 rounded-lg">
-                <div className="grid grid-cols-5 gap-1.5 w-full h-full p-2 bg-white rounded">
+            <div className="p-4 bg-white rounded-2xl shadow-md border border-[#E6ECF2] inline-block">
+              <div className="h-44 w-44 bg-[#141D2E] flex flex-col items-center justify-center p-2 rounded-xl">
+                <div className="grid grid-cols-5 gap-1.5 w-full h-full p-2 bg-white rounded-lg">
                   {Array.from({ length: 25 }).map((_, i) => (
                     <div
                       key={i}
                       className={`rounded-xs ${
-                        (i % 2 === 0 || i % 5 === 0) ? 'bg-[#1B2436]' : 'bg-transparent'
+                        i % 2 === 0 || i % 5 === 0 ? 'bg-[#141D2E]' : 'bg-transparent'
                       }`}
                     />
                   ))}
@@ -1251,18 +1164,18 @@ export function EtimsView({
 
             <div className="space-y-1 font-mono text-xs">
               <div className="font-bold text-[#0F172A]">{selectedQueueItem.invoiceNumber}</div>
-              <div className="text-[#54657E] text-[11px]">CU: {selectedQueueItem.cuNumber}</div>
-              <div className="text-[#E03616] font-bold">
+              <div className="text-[#64748B] text-[11.5px]">CU: {selectedQueueItem.cuNumber}</div>
+              <div className="text-[#C42B0F] font-bold">
                 KRA VERIFIED · {formatKES(selectedQueueItem.totalAmountKes)}
               </div>
               {selectedQueueItem.kraControlNumber && (
-                <div className="text-emerald-800 text-[11px] font-bold">
+                <div className="text-emerald-700 text-[11.5px] font-semibold">
                   Control #: {selectedQueueItem.kraControlNumber}
                 </div>
               )}
             </div>
 
-            <p className="text-[11px] text-[#64748B] max-w-xs">
+            <p className="text-[12px] text-[#64748B] max-w-xs">
               Cryptographic payload verified against the KRA eTIMS Gateway (Ack: 00).
             </p>
 

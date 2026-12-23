@@ -1,19 +1,9 @@
 import React, { useState } from 'react';
-import {
-  BookOpen,
-  Plus,
-  Search,
-  Pin,
-  Tag,
-  Clock,
-  Edit3,
-  Trash2,
-  ExternalLink,
-  CheckCircle2,
-} from 'lucide-react';
+import { Plus, Search, Pin, Tag, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { Surface } from '@/components/ui/Surface';
 import { SharedNoteRecord } from '@/types';
 
 interface SharedNotesViewProps {
@@ -38,7 +28,6 @@ export function SharedNotesView({
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [activeNote, setActiveNote] = useState<SharedNoteRecord | null>(notes[0] || null);
 
-  // Form State
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [category, setCategory] = useState<SharedNoteRecord['category']>('SALES');
@@ -50,8 +39,7 @@ export function SharedNotesView({
       n.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       n.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (n.linkedEntityName && n.linkedEntityName.toLowerCase().includes(searchQuery.toLowerCase()));
-    const matchesCategory =
-      selectedCategory === 'ALL' || n.category === selectedCategory;
+    const matchesCategory = selectedCategory === 'ALL' || n.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
@@ -75,7 +63,6 @@ export function SharedNotesView({
     onCreateNote(newNote);
     setActiveNote(newNote);
     setIsCreateModalOpen(false);
-
     setTitle('');
     setContent('');
     setLinkedEntityName('');
@@ -83,15 +70,11 @@ export function SharedNotesView({
 
   return (
     <div className="space-y-5">
-      {/* View Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-lg font-bold text-[#0F172A]">Shared Operational Notes</h2>
-            <Badge variant="slateBlue">Living Docs</Badge>
-          </div>
-          <p className="mt-0.5 text-xs text-[#54657E]">
-            Collaborative knowledge documents with bi-directional lineage to CRM accounts, deals, and ERP invoices.
+          <h2 className="text-[16px] font-semibold text-[#0F172A]">Shared Operational Notes</h2>
+          <p className="mt-0.5 text-[12.5px] text-[#64748B]">
+            Living knowledge documents linked directly to CRM accounts, deals, and ERP invoices.
           </p>
         </div>
 
@@ -99,78 +82,81 @@ export function SharedNotesView({
           variant="primary"
           size="sm"
           onClick={() => setIsCreateModalOpen(true)}
-          className="flex items-center gap-1.5 text-xs font-semibold"
+          className="flex items-center gap-1.5"
         >
           <Plus size={14} /> New Shared Note
         </Button>
       </div>
 
-      {/* Main 2-Column Split: Notes List + Editor/Viewer */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left Column: Notes List */}
-        <div className="lg:col-span-4 rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs flex flex-col">
-          {/* Search & Category Filter */}
-          <div className="p-3 border-b border-[#D8E2EC] bg-[#F8FAFC] space-y-2">
+        {/* Left List */}
+        <Surface className="lg:col-span-4">
+          <div className="p-3.5 border-b border-[#EEF2F6] space-y-2.5">
             <div className="relative">
-              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#64748B]" />
+              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
               <input
                 type="text"
                 placeholder="Search notes..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-white pl-8 pr-2.5 py-1.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#E03616] focus:outline-none"
+                className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] pl-8 pr-2.5 py-1.5 text-[12.5px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#E03616] focus:bg-white focus:outline-none"
               />
             </div>
 
-            <div className="flex items-center gap-1 overflow-x-auto pb-1 text-[10px]">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
               {(['ALL', 'SALES', 'FINANCE', 'COMPLIANCE', 'ENGINEERING'] as const).map((cat) => (
                 <button
                   key={cat}
+                  type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-2 py-0.5 rounded font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
                     selectedCategory === cat
-                      ? 'bg-[#1B2436] text-white'
-                      : 'text-[#54657E] hover:bg-[#E8EEF5]'
+                      ? 'bg-[#141D2E] text-white'
+                      : 'text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
                   }`}
                 >
-                  {cat}
+                  {cat.charAt(0) + cat.slice(1).toLowerCase()}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Notes Scrollable Stack */}
-          <div className="divide-y divide-[#D8E2EC] max-h-[560px] overflow-y-auto">
+          <div className="divide-y divide-[#EEF2F6] max-h-[560px] overflow-y-auto">
             {filteredNotes.map((note) => {
               const isSelected = activeNote?.id === note.id;
               return (
                 <button
                   key={note.id}
+                  type="button"
                   onClick={() => setActiveNote(note)}
-                  className={`w-full p-3.5 text-left transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#F0F4F8] border-l-3 border-[#E03616]'
-                      : 'hover:bg-[#F8FAFC]'
+                  className={`w-full p-4 text-left transition-colors cursor-pointer ${
+                    isSelected ? 'bg-[#F3F6FA]' : 'hover:bg-[#FAFBFD]'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-[#0F172A] truncate max-w-[200px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-[13px] truncate ${
+                        isSelected ? 'font-semibold text-[#0F172A]' : 'font-medium text-[#1E293B]'
+                      }`}
+                    >
                       {note.title}
                     </span>
                     {note.isPinned && (
-                      <Pin size={11} className="text-[#E03616] rotate-45 shrink-0" />
+                      <Pin size={12} className="text-[#E03616] rotate-45 shrink-0" />
                     )}
                   </div>
 
-                  <p className="mt-1 text-[11px] text-[#64748B] line-clamp-2 leading-relaxed">
+                  <p className="mt-1 text-[12px] text-[#64748B] line-clamp-2 leading-relaxed">
                     {note.content.replace(/[#*`-]/g, '')}
                   </p>
 
-                  <div className="mt-2.5 flex items-center justify-between text-[10px]">
-                    <span className="font-mono text-[#54657E]">{note.category}</span>
+                  <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px]">
+                    <span className="text-[#64748B] font-medium">
+                      {note.category.charAt(0) + note.category.slice(1).toLowerCase()}
+                    </span>
                     {note.linkedEntityName && (
-                      <span className="text-[#E03616] font-semibold truncate max-w-[130px]">
-                        🔗 {note.linkedEntityName}
+                      <span className="text-[#C42B0F] font-medium truncate max-w-[150px]">
+                        {note.linkedEntityName}
                       </span>
                     )}
                   </div>
@@ -178,39 +164,37 @@ export function SharedNotesView({
               );
             })}
           </div>
-        </div>
+        </Surface>
 
-        {/* Right Column: Note Detail Viewer */}
-        <div className="lg:col-span-8 rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-xs space-y-4 min-h-[580px] flex flex-col justify-between">
+        {/* Right Detail Viewer */}
+        <Surface padded className="lg:col-span-8 min-h-[540px] flex flex-col justify-between gap-6">
           {activeNote ? (
-            <div className="space-y-4">
-              {/* Note Header */}
-              <div className="flex items-start justify-between border-b border-[#D8E2EC] pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base font-bold text-[#0F172A]">
+            <div className="space-y-5">
+              <div className="flex items-start justify-between gap-3 border-b border-[#EEF2F6] pb-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#0F172A]">
                       {activeNote.title}
                     </h3>
-                    <Badge variant="frost" className="text-[10px] text-[#1B2436]">
-                      {activeNote.category}
-                    </Badge>
+                    <Badge variant="frost">{activeNote.category}</Badge>
                   </div>
-
-                  <div className="mt-1 text-xs text-[#64748B] flex items-center gap-2">
-                    <span>Authored by <strong className="text-[#0F172A]">{activeNote.authorName}</strong> ({activeNote.authorRole})</span>
-                    <span>·</span>
-                    <span className="font-mono">{activeNote.updatedAt}</span>
+                  <div className="mt-1 text-[12.5px] text-[#64748B] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span>
+                      Authored by <strong className="text-[#0F172A] font-medium">{activeNote.authorName}</strong> ({activeNote.authorRole})
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono text-[12px]">{activeNote.updatedAt}</span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => onUpdateNote(activeNote.id, { isPinned: !activeNote.isPinned })}
-                    className={`p-1.5 rounded border transition-colors cursor-pointer ${
+                    className={`p-2 rounded-lg border transition-colors cursor-pointer ${
                       activeNote.isPinned
-                        ? 'border-[#E03616] text-[#E03616] bg-[#E03616]/10'
-                        : 'border-[#D8E2EC] text-[#54657E] hover:bg-[#E8EEF5]'
+                        ? 'border-[#E03616]/30 text-[#E03616] bg-[#E03616]/[0.06]'
+                        : 'border-[#DCE4EE] text-[#64748B] hover:bg-[#F1F5F9]'
                     }`}
                     title={activeNote.isPinned ? 'Unpin note' : 'Pin note'}
                   >
@@ -219,7 +203,7 @@ export function SharedNotesView({
                   <button
                     type="button"
                     onClick={() => onDeleteNote(activeNote.id)}
-                    className="p-1.5 rounded border border-[#D8E2EC] text-[#64748B] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                    className="p-2 rounded-lg border border-[#DCE4EE] text-[#64748B] hover:text-[#C42B0F] hover:bg-rose-50 transition-colors cursor-pointer"
                     title="Delete note"
                   >
                     <Trash2 size={14} />
@@ -227,45 +211,36 @@ export function SharedNotesView({
                 </div>
               </div>
 
-              {/* Bi-Directional Lineage Banner */}
               {activeNote.linkedEntityName && (
-                <div className="flex items-center justify-between p-3 rounded-lg bg-[#F8FAFC] border border-[#D8E2EC] text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#EEF2F6] text-[12.5px]">
                   <div className="flex items-center gap-2">
                     <Tag size={13} className="text-[#E03616]" />
-                    <span className="text-[#54657E]">
-                      Bi-Directional Link to {activeNote.linkedEntityType}:
-                    </span>
-                    <strong className="text-[#0F172A] font-semibold">
-                      {activeNote.linkedEntityName}
-                    </strong>
+                    <span className="text-[#64748B]">Linked {activeNote.linkedEntityType}:</span>
+                    <span className="font-semibold text-[#0F172A]">{activeNote.linkedEntityName}</span>
                   </div>
-                  <span className="text-[10px] text-[#E03616] font-mono font-bold">
-                    CONNECTED IN AUDIT
-                  </span>
+                  <span className="text-[11px] font-mono text-[#64748B]">Audit lineage active</span>
                 </div>
               )}
 
-              {/* Note Content */}
-              <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#D8E2EC] text-xs text-[#1E293B] leading-relaxed whitespace-pre-wrap font-sans">
+              <div className="text-[13.5px] text-[#1E293B] leading-relaxed whitespace-pre-wrap">
                 {activeNote.content}
               </div>
             </div>
           ) : (
-            <div className="py-24 text-center text-xs text-[#64748B]">
-              Select a note on the left or create a new one to begin editing.
+            <div className="py-24 text-center text-[13px] text-[#64748B]">
+              Select a note on the left or create a new one to begin reviewing.
             </div>
           )}
 
           {activeNote && (
-            <div className="border-t border-[#D8E2EC] pt-3 text-[11px] text-[#64748B] flex items-center justify-between font-mono">
-              <span>Innowit One Shared Note Engine</span>
-              <span>All changes automatically saved to local store</span>
+            <div className="border-t border-[#EEF2F6] pt-3.5 text-[11.5px] text-[#64748B] flex flex-wrap items-center justify-between gap-2">
+              <span>Innowit One Shared Notes</span>
+              <span>Saved automatically in local browser store</span>
             </div>
           )}
-        </div>
+        </Surface>
       </div>
 
-      {/* Create Note Modal */}
       <Modal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
@@ -275,7 +250,7 @@ export function SharedNotesView({
       >
         <form onSubmit={handleCreateSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
               Note Title <span className="text-[#E03616]">*</span>
             </label>
             <input
@@ -284,36 +259,36 @@ export function SharedNotesView({
               placeholder="e.g. NCBA Corporate Treasury Transfer Checklist"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 Category
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as SharedNoteRecord['category'])}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
               >
                 <option value="SALES">Commercial / Sales</option>
-                <option value="FINANCE">Finance & Accounting</option>
-                <option value="COMPLIANCE">eTIMS & Tax Compliance</option>
-                <option value="ENGINEERING">Operations & Warehousing</option>
+                <option value="FINANCE">Finance &amp; Accounting</option>
+                <option value="COMPLIANCE">eTIMS &amp; Tax Compliance</option>
+                <option value="ENGINEERING">Operations &amp; Warehousing</option>
                 <option value="GENERAL">General Operational</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 Link to Entity Type
               </label>
               <select
                 value={linkedEntityType}
                 onChange={(e) => setLinkedEntityType(e.target.value as SharedNoteRecord['linkedEntityType'])}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
               >
                 <option value="CUSTOMER">Customer Account</option>
                 <option value="DEAL">Deals Pipeline</option>
@@ -324,7 +299,7 @@ export function SharedNotesView({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
               Linked Entity Name / Identifier
             </label>
             <input
@@ -332,24 +307,24 @@ export function SharedNotesView({
               placeholder="e.g. Safaricom Enterprise PLC or INV-2026-0189"
               value={linkedEntityName}
               onChange={(e) => setLinkedEntityName(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-              Note Markdown Content
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+              Note Content
             </label>
             <textarea
               rows={6}
               placeholder="Document executive decisions, meeting minutes, SLA guidelines..."
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] p-3 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] p-3 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#D8E2EC]">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#EEF2F6]">
             <Button type="button" variant="outline" size="sm" onClick={() => setIsCreateModalOpen(false)}>
               Cancel
             </Button>

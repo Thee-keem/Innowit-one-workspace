@@ -101,6 +101,7 @@ export default function App() {
   // Navigation State
   const [currentPath, setCurrentPath] = useState('/accounting/chart-of-accounts');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   // Shell Modals
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
@@ -1294,14 +1295,16 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#F0F4F8] text-[#0F172A]">
-      {/* Persistent Left Sidebar */}
+    <div className="flex h-dvh w-full overflow-hidden bg-[#F3F6FA] text-[#0F172A]">
+      {/* Persistent Left Sidebar (drawer on <lg, rail/full on lg+) */}
       <Sidebar
         currentPath={currentPath}
         onNavigate={(path: string) => setCurrentPath(path)}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
         userRole={currentUser.role}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
       />
 
       {/* Main Execution Viewport */}
@@ -1309,6 +1312,7 @@ export default function App() {
         <TopBar
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
           onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
+          onOpenMobileMenu={() => setMobileNavOpen(true)}
           branches={branches}
           activeBranch={activeBranch}
           onSelectBranch={(branch: Branch) => setActiveBranch(branch)}
@@ -1326,8 +1330,10 @@ export default function App() {
           onClearNotifications={handleClearNotifications}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F0F4F8]">
-          {renderActiveView()}
+        <main className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7 bg-[#F3F6FA] min-w-0">
+          <div className="mx-auto w-full max-w-[1600px] min-w-0">
+            {renderActiveView()}
+          </div>
         </main>
       </div>
 

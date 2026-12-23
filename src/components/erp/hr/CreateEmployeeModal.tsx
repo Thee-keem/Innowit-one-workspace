@@ -75,7 +75,7 @@ export function CreateEmployeeModal({
       maxWidth="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Full Legal Name <span className="text-[#E03616]">*</span>
@@ -105,7 +105,7 @@ export function CreateEmployeeModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Department <span className="text-[#E03616]">*</span>
@@ -156,7 +156,7 @@ export function CreateEmployeeModal({
             Kenya Statutory Identification
           </span>
 
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
                 KRA Tax PIN <span className="text-[#E03616]">*</span>
@@ -213,7 +213,7 @@ export function CreateEmployeeModal({
         </div>
 
         {/* Salary Structure */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Basic Salary (KES) <span className="text-[#E03616]">*</span>
@@ -252,7 +252,7 @@ export function CreateEmployeeModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Bank Name

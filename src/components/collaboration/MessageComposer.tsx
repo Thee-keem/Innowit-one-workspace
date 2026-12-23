@@ -191,7 +191,7 @@ export function MessageComposer({
               <Paperclip size={14} />
             </button>
             {showFilePicker && (
-              <div className="absolute bottom-8 left-0 z-30 w-72 rounded-xl bg-white border border-[#D8E2EC] shadow-2xl p-2 max-h-56 overflow-y-auto">
+              <div className="absolute bottom-8 left-0 z-30 w-[min(18rem,calc(100vw-2rem))] rounded-xl bg-white border border-[#D8E2EC] shadow-2xl p-2 max-h-56 overflow-y-auto">
                 <div className="px-2 py-1 text-[10px] font-bold text-[#54657E] uppercase border-b border-[#D8E2EC]">
                   Attach Workspace Asset
                 </div>

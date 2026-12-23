@@ -27,6 +27,8 @@ export function Modal({
   children,
   maxWidth = 'lg',
 }: ModalProps) {
+  const titleId = React.useId();
+
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -40,32 +42,42 @@ export function Modal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/70 backdrop-blur-xs animate-in fade-in duration-150">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#0F172A]/45 backdrop-blur-[2px]"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         className={cn(
-          'w-full rounded-xl border border-[#D8E2EC] bg-white shadow-2xl flex flex-col max-h-[90vh] overflow-hidden',
+          'w-full rounded-2xl border border-[#D8E2EC] bg-white shadow-[0_24px_60px_-12px_rgba(15,23,42,0.28)] flex flex-col max-h-[92dvh] overflow-hidden',
           maxWidthMap[maxWidth]
         )}
       >
-        {/* Header in Alpine Frost / Slate Blue */}
-        <div className="flex items-center justify-between border-b border-[#D8E2EC] px-6 py-4 bg-[#F8FAFC]">
-          <div>
-            <h2 className="text-sm font-bold text-[#0F172A] tracking-wide">{title}</h2>
+        <div className="flex items-start justify-between gap-3 border-b border-[#E6ECF2] px-5 py-4 sm:px-6 bg-white shrink-0">
+          <div className="min-w-0">
+            <h2 id={titleId} className="text-[15px] font-semibold text-[#0F172A] tracking-[-0.015em]">
+              {title}
+            </h2>
             {description && (
-              <p className="mt-0.5 text-xs text-[#54657E]">{description}</p>
+              <p className="mt-1 text-xs text-[#64748B] leading-relaxed">{description}</p>
             )}
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded p-1 text-[#54657E] hover:bg-[#E8EEF5] hover:text-[#0F172A] transition-colors cursor-pointer"
+            aria-label="Close modal"
+            className="rounded-lg p-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center shrink-0 text-[#64748B] hover:bg-[#EDF2F7] hover:text-[#0F172A] transition-colors cursor-pointer"
             title="Close (ESC)"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Content body */}
-        <div className="flex-1 overflow-y-auto p-6 bg-white">{children}</div>
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 bg-white">{children}</div>
       </div>
     </div>
   );

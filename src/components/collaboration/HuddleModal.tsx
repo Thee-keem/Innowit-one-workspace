@@ -43,40 +43,51 @@ export function HuddleModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/75 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-4xl rounded-2xl border border-[#2D3A52] bg-[#141B29] shadow-2xl flex flex-col max-h-[92vh] overflow-hidden text-slate-100">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#0F172A]/75 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Huddle demonstration in #${huddle.channelName}`}
+        className="w-full max-w-4xl rounded-2xl border border-[#2D3A52] bg-[#141B29] shadow-2xl flex flex-col max-h-[92dvh] overflow-hidden text-slate-100"
+      >
         {/* Header in 30% Slate Blue */}
-        <div className="flex items-center justify-between border-b border-[#243048] px-6 py-3.5 bg-[#1B2436]">
-          <div className="flex items-center gap-2.5">
-            <div className="h-3 w-3 rounded-full bg-[#E03616] animate-pulse" />
-            <h3 className="font-bold text-sm text-white flex items-center gap-2">
-              <span>Huddle in #{huddle.channelName}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#243048] px-4 py-3 sm:px-6 sm:py-3.5 bg-[#1B2436] shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="h-3 w-3 rounded-full bg-[#E03616] animate-pulse shrink-0" />
+            <h3 className="font-bold text-sm text-white truncate">
+              Huddle in #{huddle.channelName}
             </h3>
             <Badge variant="bloodOrange" className="text-[10px] font-bold font-mono">
-              LIVE SIGNAL
+              DEMO
             </Badge>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <span className="text-[11px] font-mono text-[#D8E2EC] bg-[#141B29] px-2.5 py-1 rounded border border-[#2D3A52] flex items-center gap-1.5">
               <Users size={12} className="text-[#E03616]" /> {huddle.participants.length} Active
             </span>
             <button
+              type="button"
               onClick={onClose}
-              className="text-xs text-slate-400 hover:text-white px-2 py-1 rounded hover:bg-[#243048] cursor-pointer"
+              className="text-xs text-slate-400 hover:text-white px-2.5 py-1.5 rounded hover:bg-[#243048] cursor-pointer"
             >
-              Minimize
+              Close
             </button>
           </div>
         </div>
 
         {/* Demo Mode Notice Banner */}
-        <div className="bg-[#1B2436] px-6 py-2 border-b border-[#243048] flex items-center justify-between text-[11px] text-slate-300 font-mono">
+        <div className="bg-[#1B2436] px-4 sm:px-6 py-2 border-b border-[#243048] flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-300 font-mono shrink-0">
           <span className="flex items-center gap-2">
-            <Radio size={13} className="text-[#E03616]" />
+            <Radio size={13} className="text-[#E03616] shrink-0" />
             [HUDDLE DEMONSTRATION MODE - WebRTC Signaling Abstraction]
           </span>
-          <span className="text-slate-400">Audio/Video presence verified</span>
+          <span className="text-slate-400">Live calls unavailable in preview</span>
         </div>
 
         {/* Center Grid: Video Tiles & Participants */}
@@ -167,8 +178,8 @@ export function HuddleModal({
         </div>
 
         {/* Bottom Control Bar in Slate Blue */}
-        <div className="flex items-center justify-between border-t border-[#243048] px-6 py-3.5 bg-[#1B2436]">
-          <div className="text-xs text-slate-400 font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#243048] px-4 py-3 sm:px-6 sm:py-3.5 bg-[#1B2436] shrink-0">
+          <div className="text-[11px] text-slate-400 font-mono hidden sm:block">
             Started: {huddle.startedAt}
           </div>
 

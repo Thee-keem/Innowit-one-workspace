@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   MessageSquare,
   Users,
@@ -21,6 +21,7 @@ import {
   Shield,
   FolderKanban,
   Zap,
+  X,
 } from 'lucide-react';
 import { UserRole, SystemModule } from '@/types';
 import { canViewModule } from '@/modules/auth/rbac';
@@ -57,6 +58,21 @@ export const NAVIGATION_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: 'ERP OPERATIONS',
+    items: [
+      { id: 'inventory', label: 'Inventory & Stock', href: '/inventory/products', icon: Package, module: 'INVENTORY' },
+      { id: 'procurement', label: 'Purchase Orders', href: '/procurement/purchase-orders', icon: ShoppingCart, module: 'PROCUREMENT' },
+      { id: 'hr-payroll', label: 'HR & Payroll', href: '/hr/payroll', icon: UserCheck, module: 'HR_PAYROLL' },
+    ],
+  },
+  {
+    title: 'BUSINESS INTELLIGENCE & AUTOMATIONS',
+    items: [
+      { id: 'bi-executive', label: 'Executive BI Dashboard', href: '/bi/executive', icon: TrendingUp, module: 'BI_REPORTS' },
+      { id: 'bi-automations', label: 'Workflow Automations', href: '/bi/automations', icon: Zap, module: 'BI_REPORTS' },
+    ],
+  },
+  {
     title: 'ACCOUNTING & FINANCE',
     items: [
       { id: 'chart-of-accounts', label: 'Chart of Accounts', href: '/accounting/chart-of-accounts', icon: Layers, module: 'ACCOUNTING' },
@@ -66,27 +82,12 @@ export const NAVIGATION_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'ERP OPERATIONS',
-    items: [
-      { id: 'inventory', label: 'Inventory & Stock', href: '/inventory/products', icon: Package, module: 'INVENTORY' },
-      { id: 'procurement', label: 'Purchase Orders', href: '/procurement/purchase-orders', icon: ShoppingCart, module: 'PROCUREMENT' },
-      { id: 'hr-payroll', label: 'HR & Payroll', href: '/hr/payroll', icon: UserCheck, module: 'HR_PAYROLL' },
-    ],
-  },
-  {
     title: 'TAX COMPLIANCE',
     items: [
       { id: 'etims-config', label: 'eTIMS Setup', href: '/etims/configuration', icon: ShieldCheck, module: 'ETIMS_COMPLIANCE' },
       { id: 'etims-queue', label: 'Submission Queue', href: '/etims/queue', icon: Building2, module: 'ETIMS_COMPLIANCE' },
       { id: 'etims-credit-notes', label: 'Credit Notes', href: '/etims/credit-notes', icon: FileText, module: 'ETIMS_COMPLIANCE' },
       { id: 'etims-reconciliation', label: '3-Way Reconciliation', href: '/etims/reconciliation', icon: CheckSquare, module: 'ETIMS_COMPLIANCE' },
-    ],
-  },
-  {
-    title: 'BUSINESS INTELLIGENCE & AUTOMATIONS',
-    items: [
-      { id: 'bi-executive', label: 'Executive BI Dashboard', href: '/bi/executive', icon: TrendingUp, module: 'BI_REPORTS' },
-      { id: 'bi-automations', label: 'Workflow Automations', href: '/bi/automations', icon: Zap, module: 'BI_REPORTS' },
     ],
   },
   {
@@ -105,6 +106,18 @@ interface SidebarProps {
   collapsed: boolean;
   onToggleCollapse: () => void;
   userRole: UserRole;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+function toSectionLabel(title: string): string {
+  if (title === 'BUSINESS INTELLIGENCE & AUTOMATIONS') return 'BI & Automations';
+  if (title === 'CRM & SALES') return 'CRM & Sales';
+  if (title === 'ERP OPERATIONS') return 'ERP Operations';
+  if (title === 'ACCOUNTING & FINANCE') return 'Accounting & Finance';
+  if (title === 'TAX COMPLIANCE') return 'Tax Compliance';
+  if (title === 'SYSTEM GOVERNANCE & AUDIT') return 'Governance & Audit';
+  return 'Collaboration';
 }
 
 export function Sidebar({
@@ -113,111 +126,158 @@ export function Sidebar({
   collapsed,
   onToggleCollapse,
   userRole,
+  mobileOpen = false,
+  onCloseMobile,
 }: SidebarProps) {
+  useEffect(() => {
+    if (!mobileOpen || !onCloseMobile) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen, onCloseMobile]);
+
+  const handleNavClick = (href: string) => {
+    onNavigate(href);
+    if (onCloseMobile) onCloseMobile();
+  };
+
   return (
-    <aside
-      className={`relative flex flex-col border-r border-[#243048] bg-[#1B2436] transition-all duration-200 select-none z-20 shrink-0 text-slate-200 ${
-        collapsed ? 'w-16' : 'w-64'
-      }`}
-    >
-      {/* Brand Header */}
-      <div className="flex h-14 items-center justify-between border-b border-[#243048] px-4 bg-[#141B29]">
-        {!collapsed && (
-          <div className="flex items-center space-x-2.5">
-            {/* Loud Blood Orange Logo Accent */}
-            <div className="h-7 w-7 rounded bg-[#E03616] flex items-center justify-center font-bold text-white text-xs shadow-sm">
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-[#0F172A]/50 backdrop-blur-[2px] lg:hidden"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        aria-label="Primary navigation"
+        className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-[#1F2A3F] bg-[#111827] transition-transform duration-200 select-none shrink-0 text-slate-200 w-[272px] max-w-[85vw] lg:static lg:z-20 lg:translate-x-0 lg:transition-all ${
+          mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+        } ${collapsed ? 'lg:w-[72px]' : 'lg:w-[258px]'}`}
+      >
+        {/* Brand Header */}
+        <div className="flex h-16 items-center justify-between px-4 border-b border-white/[0.07] shrink-0">
+          <div className={`flex items-center gap-3 min-w-0 ${collapsed ? 'lg:hidden' : ''}`}>
+            <div className="h-8 w-8 rounded-lg bg-[#E03616] flex items-center justify-center font-bold text-white text-xs shadow-[0_4px_12px_rgba(224,54,22,0.35)] shrink-0">
               IN
             </div>
-            <div className="flex flex-col">
-              <span className="font-semibold tracking-tight text-white text-[13px] leading-none">
-                Innowit <span className="text-[#E03616]">One</span>
+            <div className="flex flex-col min-w-0">
+              <span className="font-bold tracking-[-0.02em] text-white text-[14.5px] leading-none truncate">
+                Innowit <span className="text-[#F15A3B]">One</span>
               </span>
-              <span className="text-[10px] text-slate-400 font-mono tracking-wider mt-1">WORKSPACE OS</span>
+              <span className="text-[11px] text-slate-400 mt-1 truncate">
+                Enterprise Suite
+              </span>
             </div>
           </div>
-        )}
-        {collapsed && (
-          <div className="h-7 w-7 mx-auto rounded bg-[#E03616] flex items-center justify-center font-bold text-white text-xs">
-            IN
-          </div>
-        )}
-        <button
-          onClick={onToggleCollapse}
-          className="rounded p-1 text-slate-400 hover:bg-[#243048] hover:text-white transition-colors cursor-pointer"
-          title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-        >
-          {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-        </button>
-      </div>
 
-      {/* Nav Link Groups */}
-      <div className="flex-1 overflow-y-auto px-2 py-4 space-y-5">
-        {NAVIGATION_SECTIONS.map((section, idx) => (
-          <div key={idx} className="space-y-1">
-            {!collapsed && (
-              <h3 className="px-3 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                {section.title}
+          {collapsed && (
+            <div className="hidden lg:flex h-8 w-8 mx-auto rounded-lg bg-[#E03616] items-center justify-center font-bold text-white text-xs shadow-[0_4px_12px_rgba(224,54,22,0.35)] shrink-0">
+              IN
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="hidden lg:flex items-center justify-center rounded-lg h-7 w-7 text-slate-400 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer shrink-0"
+            title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+          </button>
+
+          {onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="flex lg:hidden items-center justify-center rounded-lg p-1.5 min-h-[36px] min-w-[36px] text-slate-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer"
+              aria-label="Close navigation menu"
+            >
+              <X size={18} />
+            </button>
+          )}
+        </div>
+
+        {/* Navigation Groups */}
+        <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6 no-scrollbar">
+          {NAVIGATION_SECTIONS.map((section) => (
+            <div key={section.title} className="space-y-1">
+              <h3
+                className={`px-2.5 pb-1 text-[11px] font-medium tracking-[0.01em] text-slate-500 ${
+                  collapsed ? 'lg:hidden' : ''
+                }`}
+              >
+                {toSectionLabel(section.title)}
               </h3>
-            )}
-            {section.items.map((item) => {
-              const Icon = item.icon;
-              const isActive = currentPath === item.href;
-              const isAllowed = canViewModule(userRole, item.module);
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentPath === item.href;
+                const isAllowed = canViewModule(userRole, item.module);
 
-              return (
-                <button
-                  key={item.href}
-                  onClick={() => onNavigate(item.href)}
-                  className={`flex h-9 w-full items-center justify-between rounded-md px-3 text-[13px] font-medium transition-colors text-left group cursor-pointer ${
-                    isActive
-                      ? 'bg-[#27334D] text-white border-l-3 border-[#E03616] font-semibold'
-                      : isAllowed
-                      ? 'text-slate-300 hover:bg-[#243048] hover:text-white'
-                      : 'text-slate-500 hover:bg-[#243048]/50 hover:text-slate-400 opacity-60'
-                  }`}
-                  title={
-                    collapsed
-                      ? `${item.label}${!isAllowed ? ' (Locked for ' + userRole + ')' : ''}`
-                      : !isAllowed
-                      ? `Access restricted for role: ${userRole}`
-                      : undefined
-                  }
-                >
-                  <div className="flex items-center min-w-0">
-                    <Icon
-                      size={17}
-                      className={
-                        collapsed
-                          ? 'mx-auto shrink-0'
-                          : `mr-3 shrink-0 ${isActive ? 'text-[#E03616]' : 'text-slate-400 group-hover:text-white'}`
-                      }
-                    />
-                    {!collapsed && <span className="truncate">{item.label}</span>}
-                  </div>
+                return (
+                  <button
+                    key={item.href}
+                    type="button"
+                    onClick={() => handleNavClick(item.href)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`flex h-10 lg:h-9 w-full items-center justify-between rounded-lg px-2.5 text-[13px] transition-all duration-150 text-left group cursor-pointer ${
+                      isActive
+                        ? 'bg-white/[0.11] text-white font-semibold shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]'
+                        : isAllowed
+                        ? 'text-slate-300/90 font-medium hover:bg-white/[0.06] hover:text-white'
+                        : 'text-slate-500 font-medium hover:bg-white/[0.04] hover:text-slate-400 opacity-65'
+                    }`}
+                    title={
+                      collapsed
+                        ? `${item.label}${!isAllowed ? ' (Locked for ' + userRole + ')' : ''}`
+                        : !isAllowed
+                        ? `Access restricted for role: ${userRole}`
+                        : undefined
+                    }
+                  >
+                    <div className="flex items-center min-w-0">
+                      <Icon
+                        size={16}
+                        className={`shrink-0 ${
+                          collapsed ? 'mr-3 lg:mx-auto lg:mr-0' : 'mr-2.5'
+                        } ${isActive ? 'text-[#F15A3B]' : 'text-slate-400 group-hover:text-slate-200'}`}
+                      />
+                      <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>
+                        {item.label}
+                      </span>
+                    </div>
 
-                  {!collapsed && !isAllowed && (
-                    <Lock
-                      size={12}
-                      className="text-slate-500 ml-1 shrink-0 group-hover:text-slate-400 transition-colors"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+                    {!isAllowed && (
+                      <Lock
+                        size={12}
+                        className={`text-slate-500 ml-1 shrink-0 ${collapsed ? 'lg:hidden' : ''}`}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
 
-      {/* Bottom Status / Organization in Slate Blue */}
-      {!collapsed && (
-        <div className="border-t border-[#243048] p-3 bg-[#141B29] text-[11px] text-slate-400">
-          <div className="font-medium text-slate-300 truncate">Innowit Technologies Ltd</div>
-          <div className="font-mono text-[10px] text-slate-400 flex items-center justify-between mt-0.5">
+        {/* Organization Footer */}
+        <div
+          className={`border-t border-white/[0.07] px-4 py-3.5 text-[11px] text-slate-400 shrink-0 ${
+            collapsed ? 'lg:hidden' : ''
+          }`}
+        >
+          <div className="font-medium text-slate-200 truncate">Innowit Technologies Ltd</div>
+          <div className="font-mono text-[10.5px] text-slate-400 flex items-center justify-between mt-1">
             <span>PIN: P051234567Z</span>
-            <span className="text-[#E03616] font-semibold">v1.0-KE</span>
+            <span className="text-slate-300">KE · KES</span>
           </div>
         </div>
-      )}
-    </aside>
+      </aside>
+    </>
   );
 }

@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  Package,
   Plus,
   AlertTriangle,
   CheckCircle2,
@@ -9,15 +8,17 @@ import {
   SlidersHorizontal,
   Landmark,
   Search,
-  Filter,
-  FileText,
   Boxes,
-  ArrowUpRight,
-  ArrowDownRight,
+  Package,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { Surface, SurfaceHeader } from '@/components/ui/Surface';
+import { SectionTabs } from '@/components/ui/SectionTabs';
+import { DonutChart, ProgressMeter, formatCompactNumber } from '@/components/ui/Charts';
 import {
   ProductRecord,
   UserRole,
@@ -53,6 +54,8 @@ interface InventoryViewProps {
 
 type InventoryTab = 'catalog' | 'warehouses' | 'movements' | 'assets';
 
+const CATEGORY_PALETTE = ['#141D2E', '#E03616', '#3B82F6', '#059669', '#D97706', '#64748B'];
+
 export function InventoryView({
   products,
   warehouses,
@@ -86,12 +89,44 @@ export function InventoryView({
   const [taxCode, setTaxCode] = useState<'A' | 'B' | 'E'>('A');
 
   const canCreate = hasPermission(userRole, 'INVENTORY', 'CREATE');
-  const canApprove = hasPermission(userRole, 'INVENTORY', 'APPROVE');
 
-  // Financial Metrics
+  // Financial Metrics (preserved verbatim)
   const totalValue = products.reduce((sum, p) => sum + p.unitPriceKes * p.stockOnHand, 0);
   const lowStockProducts = products.filter((p) => p.stockOnHand <= p.reorderLevel);
   const totalFixedAssetValue = fixedAssets.reduce((sum, a) => sum + a.netBookValueKes, 0);
+  const totalUnitsOnHand = products.reduce((sum, p) => sum + p.stockOnHand, 0);
+
+  const categoryValuationSegments = useMemo(() => {
+    const totals = new Map<string, { value: number; count: number }>();
+    products.forEach((p) => {
+      const key = p.category || 'Uncategorized';
+      const existing = totals.get(key) || { value: 0, count: 0 };
+      totals.set(key, {
+        value: existing.value + p.unitPriceKes * p.stockOnHand,
+        count: existing.count + 1,
+      });
+    });
+    return Array.from(totals.entries())
+      .sort((a, b) => b[1].value - a[1].value)
+      .slice(0, 6)
+      .map(([cat, info], idx) => ({
+        label: cat,
+        value: info.value,
+        sublabel: `${info.count} ${info.count === 1 ? 'SKU' : 'SKUs'}`,
+        color: CATEGORY_PALETTE[idx % CATEGORY_PALETTE.length],
+      }));
+  }, [products]);
+
+  const warehouseUtilization = useMemo(() => {
+    return warehouses.map((wh) => {
+      const allocatedUnits = warehouseStocks
+        .filter((ws) => ws.warehouseId === wh.id)
+        .reduce((sum, ws) => sum + ws.quantityOnHand, 0);
+      const binCount = warehouseStocks.filter((ws) => ws.warehouseId === wh.id).length;
+      const pct = wh.capacityUnits > 0 ? (allocatedUnits / wh.capacityUnits) * 100 : 0;
+      return { wh, allocatedUnits, binCount, pct };
+    });
+  }, [warehouses, warehouseStocks]);
 
   const filteredProducts = products.filter((p) => {
     const matchesSearch =
@@ -141,30 +176,19 @@ export function InventoryView({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
-              <Package className="text-[#E03616]" size={22} />
-              Inventory & Multi-Warehouse Operations
-            </h1>
-            <Badge variant="slateBlue">ERP Core</Badge>
-          </div>
-          <p className="mt-1 text-xs text-[#54657E]">
-            Multi-facility stock tracking, bin locations, immutable movements ledger, and KRA eTIMS tax classification mapping.
-          </p>
-        </div>
-
-        {/* Global Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          {canCreate && (
+      <PageHeader
+        kicker="ERP Operations"
+        meta={`${warehouses.length} facilities · ${products.length} SKUs`}
+        title="Inventory & Multi-Warehouse"
+        description="Multi-facility stock control, bin-level reservations, immutable movement ledger, fixed assets register, and KRA eTIMS tax classification."
+        actions={
+          canCreate ? (
             <>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setIsTransferModalOpen(true)}
-                className="flex items-center gap-1.5 text-xs bg-white"
+                className="flex items-center gap-1.5"
               >
                 <ArrowLeftRight size={14} /> Transfer Stock
               </Button>
@@ -172,7 +196,7 @@ export function InventoryView({
                 variant="outline"
                 size="sm"
                 onClick={() => setIsAdjustmentModalOpen(true)}
-                className="flex items-center gap-1.5 text-xs bg-white"
+                className="flex items-center gap-1.5"
               >
                 <SlidersHorizontal size={14} className="text-[#E03616]" /> Stock Adjustment
               </Button>
@@ -180,284 +204,290 @@ export function InventoryView({
                 variant="primary"
                 size="sm"
                 onClick={() => setIsAddProductModalOpen(true)}
-                className="flex items-center gap-1.5 text-xs"
+                className="flex items-center gap-1.5"
               >
-                <Plus size={14} /> Add Product / SKU
+                <Plus size={14} /> Add Product
               </Button>
             </>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
-      {/* KPI Cards in Alpine Frost / Slate Blue */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <span className="text-[11px] font-semibold text-[#54657E] uppercase tracking-wider">
-            Total Inventory Valuation
-          </span>
-          <div className="mt-1 text-lg font-bold text-[#0F172A] font-mono tabular-nums">
-            {formatKES(totalValue)}
-          </div>
-          <span className="text-[10px] text-[#64748B]">GL Asset Account 1300 Balance</span>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <span className="text-[11px] font-semibold text-[#54657E] uppercase tracking-wider">
-            Active Catalog SKUs
-          </span>
-          <div className="mt-1 text-lg font-bold text-[#1B2436] font-mono tabular-nums">
-            {products.length} Items across {warehouses.length} Facilities
-          </div>
-          <span className="text-[10px] text-[#64748B]">Nairobi, Mombasa, Kisumu</span>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <span className="text-[11px] font-semibold text-[#54657E] uppercase tracking-wider">
-            Replenishment Alerts
-          </span>
-          <div className="mt-1 text-lg font-bold font-mono tabular-nums flex items-center gap-2">
-            {lowStockProducts.length > 0 ? (
-              <span className="text-[#E03616] flex items-center gap-1.5">
-                <AlertTriangle size={16} /> {lowStockProducts.length} Below Threshold
-              </span>
+      {/* Executive KPI Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <KpiCard
+          emphasis="slate"
+          label="Total inventory valuation"
+          value={formatKES(totalValue)}
+          context="GL asset account 1300 balance"
+          icon={<Package size={16} />}
+        />
+        <KpiCard
+          label="Active catalog SKUs"
+          value={`${products.length} SKUs`}
+          delta={`${totalUnitsOnHand.toLocaleString()} units`}
+          deltaTone="neutral"
+          context={`Across ${warehouses.length} facilities`}
+          icon={<Boxes size={16} />}
+        />
+        <KpiCard
+          emphasis={lowStockProducts.length > 0 ? 'accent' : 'default'}
+          label="Replenishment alerts"
+          value={
+            lowStockProducts.length > 0
+              ? `${lowStockProducts.length} Low Stock`
+              : 'Optimal Stock'
+          }
+          delta={lowStockProducts.length > 0 ? 'Below reorder' : 'All healthy'}
+          deltaTone={lowStockProducts.length > 0 ? 'negative' : 'positive'}
+          context="Automatic reorder threshold monitor"
+          icon={
+            lowStockProducts.length > 0 ? (
+              <AlertTriangle size={16} />
             ) : (
-              <span className="text-emerald-700 flex items-center gap-1.5">
-                <CheckCircle2 size={16} className="text-emerald-600" /> Optimal Stock
-              </span>
-            )}
-          </div>
-          <span className="text-[10px] text-[#64748B]">Automatic Reorder Trigger</span>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <span className="text-[11px] font-semibold text-[#54657E] uppercase tracking-wider">
-            Fixed Assets Net Book Value
-          </span>
-          <div className="mt-1 text-lg font-bold text-[#1B2436] font-mono tabular-nums">
-            {formatKES(totalFixedAssetValue)}
-          </div>
-          <span className="text-[10px] text-[#64748B]">
-            {fixedAssets.length} Capital Assets Depreciated
-          </span>
-        </div>
+              <CheckCircle2 size={16} className="text-emerald-600" />
+            )
+          }
+        />
+        <KpiCard
+          label="Fixed assets net book value"
+          value={formatKES(totalFixedAssetValue)}
+          context={`${fixedAssets.length} capital assets depreciated`}
+          icon={<Landmark size={16} />}
+        />
       </div>
 
-      {/* Subtab Navigation Pills */}
-      <div className="flex border-b border-[#D8E2EC] gap-6 text-xs font-semibold">
-        <button
-          onClick={() => setActiveTab('catalog')}
-          className={`pb-3 transition-colors cursor-pointer flex items-center gap-2 ${
-            activeTab === 'catalog'
-              ? 'border-b-2 border-[#E03616] text-[#E03616] font-bold'
-              : 'text-[#54657E] hover:text-[#0F172A]'
-          }`}
-        >
-          <Boxes size={15} /> Product Catalog Master ({products.length})
-        </button>
+      {/* Analytical Overview */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <Surface className="lg:col-span-7">
+          <SurfaceHeader
+            title="Inventory valuation by category"
+            description="Current on-hand stock value across product classifications."
+          />
+          <div className="p-5 sm:p-6">
+            <DonutChart
+              segments={categoryValuationSegments}
+              centerLabel="Total value"
+              centerValue={`KES ${formatCompactNumber(totalValue)}`}
+              valueFormatter={(v) => formatKES(v)}
+            />
+          </div>
+        </Surface>
 
-        <button
-          onClick={() => setActiveTab('warehouses')}
-          className={`pb-3 transition-colors cursor-pointer flex items-center gap-2 ${
-            activeTab === 'warehouses'
-              ? 'border-b-2 border-[#E03616] text-[#E03616] font-bold'
-              : 'text-[#54657E] hover:text-[#0F172A]'
-          }`}
-        >
-          <Warehouse size={15} /> Multi-Warehouse Hubs & Bins ({warehouses.length})
-        </button>
-
-        <button
-          onClick={() => setActiveTab('movements')}
-          className={`pb-3 transition-colors cursor-pointer flex items-center gap-2 ${
-            activeTab === 'movements'
-              ? 'border-b-2 border-[#E03616] text-[#E03616] font-bold'
-              : 'text-[#54657E] hover:text-[#0F172A]'
-          }`}
-        >
-          <ArrowLeftRight size={15} /> Stock Movement Ledger ({stockMovements.length})
-        </button>
-
-        <button
-          onClick={() => setActiveTab('assets')}
-          className={`pb-3 transition-colors cursor-pointer flex items-center gap-2 ${
-            activeTab === 'assets'
-              ? 'border-b-2 border-[#E03616] text-[#E03616] font-bold'
-              : 'text-[#54657E] hover:text-[#0F172A]'
-          }`}
-        >
-          <Landmark size={15} /> Capital Fixed Assets Register ({fixedAssets.length})
-        </button>
+        <Surface className="lg:col-span-5">
+          <SurfaceHeader
+            title="Facility capacity utilization"
+            description="Allocated bin units relative to rated hub capacity."
+          />
+          <div className="p-5 sm:p-6 space-y-4">
+            {warehouseUtilization.map(({ wh, allocatedUnits, binCount, pct }) => (
+              <ProgressMeter
+                key={wh.id}
+                label={wh.name}
+                valueLabel={`${allocatedUnits.toLocaleString()} / ${wh.capacityUnits.toLocaleString()}`}
+                percent={Math.min(100, pct)}
+                color={wh.isCentral ? '#E03616' : '#1B2436'}
+                sublabel={`${wh.code} · ${binCount} active ${binCount === 1 ? 'bin' : 'bins'} · ${pct.toFixed(1)}% utilized`}
+              />
+            ))}
+          </div>
+        </Surface>
       </div>
+
+      {/* Scrollable Subtab Navigation */}
+      <SectionTabs<InventoryTab>
+        variant="underline"
+        activeId={activeTab}
+        onChange={setActiveTab}
+        items={[
+          { id: 'catalog', label: 'Product Catalog', count: products.length, icon: <Boxes size={15} /> },
+          { id: 'warehouses', label: 'Warehouses & Bins', count: warehouses.length, icon: <Warehouse size={15} /> },
+          { id: 'movements', label: 'Movement Ledger', count: stockMovements.length, icon: <ArrowLeftRight size={15} /> },
+          { id: 'assets', label: 'Fixed Assets', count: fixedAssets.length, icon: <Landmark size={15} /> },
+        ]}
+      />
 
       {/* TAB 1: PRODUCT CATALOG MASTER */}
       {activeTab === 'catalog' && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <Surface>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-[#EEF2F6]">
             <div className="relative w-full sm:w-80">
               <Search
                 size={14}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"
               />
               <input
                 type="text"
-                placeholder="Search products by SKU, name or category..."
+                placeholder="Search by SKU, product name, or category..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-white pl-9 pr-3 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:border-[#E03616] focus:outline-none"
+                className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] pl-9 pr-3 py-2 text-[12.5px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#E03616] focus:bg-white focus:outline-none transition-colors"
               />
             </div>
-            <span className="text-xs text-[#54657E]">
+            <span className="text-[12px] text-[#64748B] tabular-nums">
               Showing {filteredProducts.length} of {products.length} products
             </span>
           </div>
 
-          <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#D8E2EC] bg-[#E8EEF5] text-[11px] font-bold text-[#334155] uppercase tracking-wider">
+          <div className="overflow-x-auto">
+            <table className="enterprise-table">
+              <thead>
+                <tr>
+                  <th className="w-36">SKU Code</th>
+                  <th>Item Name &amp; Category</th>
+                  <th className="w-36">KRA Tax Code</th>
+                  <th className="text-right w-36">Unit Price</th>
+                  <th className="text-right w-28">On Hand</th>
+                  <th className="text-right w-40">Valuation</th>
+                  <th className="text-center w-28">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredProducts.map((prod) => {
+                  const isLow = prod.stockOnHand <= prod.reorderLevel;
+                  return (
+                    <tr key={prod.id}>
+                      <td className="font-mono font-semibold text-[#0F172A] whitespace-nowrap">
+                        {prod.sku}
+                      </td>
+                      <td>
+                        <div className="font-semibold text-[#0F172A]">{prod.name}</div>
+                        <div className="text-[11px] text-[#64748B] mt-0.5">{prod.category}</div>
+                      </td>
+                      <td className="whitespace-nowrap">
+                        <Badge variant="frost" className="font-mono">
+                          Code {prod.taxCode} · {prod.taxCode === 'A' ? '16%' : '0%'}
+                        </Badge>
+                      </td>
+                      <td className="text-right font-mono tabular-nums font-medium text-[#0F172A] whitespace-nowrap">
+                        {formatKES(prod.unitPriceKes)}
+                      </td>
+                      <td className="text-right font-mono tabular-nums whitespace-nowrap">
+                        <span className={isLow ? 'text-[#C42B0F] font-bold' : 'text-[#334155] font-medium'}>
+                          {prod.stockOnHand}
+                        </span>
+                      </td>
+                      <td className="text-right font-mono tabular-nums font-semibold text-[#0F172A] whitespace-nowrap">
+                        {formatKES(prod.unitPriceKes * prod.stockOnHand)}
+                      </td>
+                      <td className="text-center whitespace-nowrap">
+                        {isLow ? (
+                          <Badge variant="danger">Reorder</Badge>
+                        ) : (
+                          <Badge variant="success">Healthy</Badge>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+                {filteredProducts.length === 0 && (
                   <tr>
-                    <th className="py-3 px-4 w-36">SKU Code</th>
-                    <th className="py-3 px-4">Item Name & Category</th>
-                    <th className="py-3 px-4 w-32">KRA Tax Code</th>
-                    <th className="py-3 px-4 text-right w-36">Unit Price (KES)</th>
-                    <th className="py-3 px-4 text-right w-32">Stock On Hand</th>
-                    <th className="py-3 px-4 text-right w-40">Valuation (KES)</th>
-                    <th className="py-3 px-4 text-center w-28">Status</th>
+                    <td colSpan={7} className="text-center py-10 text-[#64748B]">
+                      No products match your search query.
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-[#D8E2EC] text-[#334155]">
-                  {filteredProducts.map((prod) => {
-                    const isLow = prod.stockOnHand <= prod.reorderLevel;
-                    return (
-                      <tr key={prod.id} className="hover:bg-[#F8FAFC] transition-colors">
-                        <td className="py-3 px-4 font-mono font-bold text-[#0F172A]">
-                          {prod.sku}
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="font-semibold text-[#0F172A]">{prod.name}</div>
-                          <div className="text-[10px] text-[#64748B] font-mono mt-0.5">
-                            {prod.category}
-                          </div>
-                        </td>
-                        <td className="py-3 px-4">
-                          <Badge variant="frost" className="font-mono text-[#1B2436]">
-                            Code {prod.taxCode} ({prod.taxCode === 'A' ? '16%' : '0%'})
-                          </Badge>
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono text-[#0F172A] tabular-nums font-semibold">
-                          {formatKES(prod.unitPriceKes)}
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums">
-                          <span className={isLow ? 'text-[#E03616] font-bold' : 'text-[#334155]'}>
-                            {prod.stockOnHand}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono font-bold text-[#1B2436] tabular-nums">
-                          {formatKES(prod.unitPriceKes * prod.stockOnHand)}
-                        </td>
-                        <td className="py-3 px-4 text-center">
-                          {isLow ? (
-                            <Badge variant="danger" className="text-[10px]">
-                              Reorder Low
-                            </Badge>
-                          ) : (
-                            <Badge variant="frost" className="text-emerald-800 bg-emerald-50 text-[10px]">
-                              Healthy
-                            </Badge>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                )}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </Surface>
       )}
 
       {/* TAB 2: MULTI-WAREHOUSE HUBS & BINS */}
       {activeTab === 'warehouses' && (
-        <div className="space-y-4">
+        <div className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {warehouses.map((wh) => (
-              <div
-                key={wh.id}
-                className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs space-y-3"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-lg bg-[#1B2436] text-white flex items-center justify-center font-bold text-xs">
-                      {wh.code.slice(-2)}
+            {warehouses.map((wh) => {
+              const binCount = warehouseStocks.filter((ws) => ws.warehouseId === wh.id).length;
+              return (
+                <Surface key={wh.id} padded className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="h-10 w-10 rounded-xl bg-[#141D2E] text-white flex items-center justify-center font-mono font-bold text-xs shrink-0">
+                        {wh.code.slice(-2)}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-semibold text-[14px] text-[#0F172A] truncate">
+                          {wh.name}
+                        </h3>
+                        <span className="text-[11.5px] font-mono text-[#64748B]">{wh.code}</span>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="font-bold text-sm text-[#0F172A]">{wh.name}</h3>
-                      <span className="text-[11px] font-mono text-[#64748B]">{wh.code}</span>
+                    {wh.isCentral && <Badge variant="bloodOrange">Central</Badge>}
+                  </div>
+
+                  <div className="text-[12.5px] text-[#475569] space-y-1.5 pt-3 border-t border-[#EEF2F6]">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[#64748B]">Location</span>
+                      <span className="font-medium text-[#0F172A] text-right">{wh.location}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[#64748B]">Manager</span>
+                      <span className="font-medium text-[#0F172A] text-right">{wh.managerName}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[#64748B]">Contact</span>
+                      <span className="font-mono text-[#334155] text-right">{wh.contactPhone}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-[#64748B]">Capacity</span>
+                      <span className="font-mono tabular-nums font-medium text-[#0F172A]">
+                        {wh.capacityUnits.toLocaleString()} units
+                      </span>
                     </div>
                   </div>
-                  {wh.isCentral && (
-                    <Badge variant="bloodOrange" className="text-[10px]">Central Master</Badge>
-                  )}
-                </div>
 
-                <div className="text-xs text-[#54657E] space-y-1 pt-2 border-t border-[#E8EEF5]">
-                  <div><span className="font-semibold text-[#0F172A]">Location:</span> {wh.location}</div>
-                  <div><span className="font-semibold text-[#0F172A]">Manager:</span> {wh.managerName} ({wh.contactPhone})</div>
-                  <div><span className="font-semibold text-[#0F172A]">Capacity:</span> {wh.capacityUnits.toLocaleString()} Storage Units</div>
-                </div>
-
-                <div className="pt-2 border-t border-[#E8EEF5] flex items-center justify-between text-xs">
-                  <span className="text-[#64748B]">Allocated Bins:</span>
-                  <span className="font-mono font-bold text-[#1B2436]">
-                    {warehouseStocks.filter((ws) => ws.warehouseId === wh.id).length} Active Bins
-                  </span>
-                </div>
-              </div>
-            ))}
+                  <div className="pt-3 border-t border-[#EEF2F6] flex items-center justify-between text-[12px]">
+                    <span className="text-[#64748B]">Allocated bins</span>
+                    <span className="font-mono font-semibold text-[#141D2E] tabular-nums">
+                      {binCount} active
+                    </span>
+                  </div>
+                </Surface>
+              );
+            })}
           </div>
 
-          {/* Warehouse Stocks Detail Grid */}
-          <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
-            <div className="p-3.5 bg-[#E8EEF5] border-b border-[#D8E2EC]">
-              <h3 className="text-xs font-bold text-[#1B2436] uppercase tracking-wider">
-                Multi-Warehouse Bin Stock Allocations & Reservation Holds
-              </h3>
-            </div>
+          <Surface>
+            <SurfaceHeader
+              title="Bin stock allocations & reservation holds"
+              description="Physical balances across facilities minus sales order reservations."
+            />
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#D8E2EC] bg-[#F8FAFC] text-[11px] font-semibold text-[#54657E]">
+              <table className="enterprise-table">
+                <thead>
                   <tr>
-                    <th className="py-3 px-4">Warehouse</th>
-                    <th className="py-3 px-4">SKU / Item</th>
-                    <th className="py-3 px-4">Bin Location</th>
-                    <th className="py-3 px-4 text-right">Physical On Hand</th>
-                    <th className="py-3 px-4 text-right">Reserved (Sales Orders)</th>
-                    <th className="py-3 px-4 text-right">Net Available to Sell</th>
+                    <th>Warehouse</th>
+                    <th>SKU / Item</th>
+                    <th>Bin Location</th>
+                    <th className="text-right">Physical On Hand</th>
+                    <th className="text-right">Reserved</th>
+                    <th className="text-right">Net Available</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D8E2EC]">
+                <tbody>
                   {warehouseStocks.map((ws) => {
                     const prod = products.find((p) => p.id === ws.productId);
                     const netAvailable = Math.max(0, ws.quantityOnHand - ws.quantityReserved);
                     return (
-                      <tr key={ws.id} className="hover:bg-[#F8FAFC]">
-                        <td className="py-3 px-4 font-semibold text-[#0F172A]">
+                      <tr key={ws.id}>
+                        <td className="font-semibold text-[#0F172A] whitespace-nowrap">
                           {ws.warehouseCode}
                         </td>
-                        <td className="py-3 px-4">
-                          <span className="font-mono font-bold text-[#0F172A]">{prod?.sku}</span>
-                          <span className="text-[10px] text-[#64748B] block">{prod?.name}</span>
+                        <td>
+                          <span className="font-mono font-semibold text-[#0F172A]">{prod?.sku}</span>
+                          <span className="text-[11px] text-[#64748B] block">{prod?.name}</span>
                         </td>
-                        <td className="py-3 px-4 font-mono text-[#54657E]">
+                        <td className="font-mono text-[#475569] whitespace-nowrap">
                           {ws.binLocation}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-bold text-[#0F172A]">
+                        <td className="text-right font-mono tabular-nums font-semibold text-[#0F172A]">
                           {ws.quantityOnHand}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums text-amber-600 font-semibold">
+                        <td className="text-right font-mono tabular-nums text-amber-700 font-medium">
                           {ws.quantityReserved}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-bold text-emerald-700">
+                        <td className="text-right font-mono tabular-nums font-semibold text-emerald-700">
                           {netAvailable}
                         </td>
                       </tr>
@@ -466,19 +496,19 @@ export function InventoryView({
                 </tbody>
               </table>
             </div>
-          </div>
+          </Surface>
         </div>
       )}
 
       {/* TAB 3: IMMUTABLE STOCK MOVEMENT LEDGER */}
       {activeTab === 'movements' && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+        <Surface>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-[#EEF2F6]">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto">
               <select
                 value={selectedWarehouseFilter}
                 onChange={(e) => setSelectedWarehouseFilter(e.target.value)}
-                className="rounded-lg border border-[#D8E2EC] bg-white px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:outline-none"
+                className="rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-[12.5px] text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
               >
                 <option value="ALL">All Warehouses</option>
                 {warehouses.map((w) => (
@@ -488,183 +518,167 @@ export function InventoryView({
                 ))}
               </select>
 
-              <div className="relative w-64">
+              <div className="relative w-full sm:w-64">
                 <Search
                   size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"
                 />
                 <input
                   type="text"
                   placeholder="Filter movement ledger..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full rounded-lg border border-[#D8E2EC] bg-white pl-9 pr-3 py-1.5 text-xs text-[#0F172A] placeholder:text-[#64748B] focus:border-[#E03616] focus:outline-none"
+                  className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] pl-9 pr-3 py-2 text-[12.5px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#E03616] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
-            <span className="text-xs text-[#54657E]">
-              Immutable audit ledger ({filteredMovements.length} entries)
+            <span className="text-[12px] text-[#64748B] tabular-nums">
+              Immutable ledger · {filteredMovements.length} entries
             </span>
           </div>
 
-          <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#D8E2EC] bg-[#E8EEF5] text-[11px] font-bold text-[#334155] uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3 px-4 w-32">Movement #</th>
-                    <th className="py-3 px-4 w-28">Timestamp</th>
-                    <th className="py-3 px-4 w-28">Type</th>
-                    <th className="py-3 px-4">Item & Facility</th>
-                    <th className="py-3 px-4 text-right w-24">Quantity</th>
-                    <th className="py-3 px-4 text-right w-32">Total Value</th>
-                    <th className="py-3 px-4">Ref Document & Reason</th>
-                    <th className="py-3 px-4 w-32">Officer</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#D8E2EC] text-[#334155]">
-                  {filteredMovements.map((m) => {
-                    const isPositive = m.quantity > 0;
-                    return (
-                      <tr key={m.id} className="hover:bg-[#F8FAFC]">
-                        <td className="py-3 px-4 font-mono font-bold text-[#0F172A]">
-                          {m.movementNumber}
-                        </td>
-                        <td className="py-3 px-4 font-mono text-[11px] text-[#64748B]">
-                          {m.timestamp}
-                        </td>
-                        <td className="py-3 px-4">
-                          <Badge
-                            variant={
-                              m.movementType === 'RECEIPT'
-                                ? 'frost'
-                                : m.movementType === 'ADJUSTMENT'
-                                ? 'bloodOrange'
-                                : 'slateBlue'
-                            }
-                            className="text-[10px]"
-                          >
-                            {m.movementType}
-                          </Badge>
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="font-semibold text-[#0F172A]">{m.productSku}</div>
-                          <div className="text-[10px] text-[#64748B]">
-                            {m.warehouseName}
-                            {m.targetWarehouseName ? ` → ${m.targetWarehouseName}` : ''}
-                          </div>
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-bold">
-                          <span
-                            className={
-                              isPositive ? 'text-emerald-700' : 'text-[#E03616]'
-                            }
-                          >
-                            {isPositive ? `+${m.quantity}` : m.quantity}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-[#1B2436]">
-                          {formatKES(m.totalValueKes)}
-                        </td>
-                        <td className="py-3 px-4">
-                          <div className="font-mono text-[#0F172A] font-semibold text-[11px]">
-                            {m.referenceDocument}
-                          </div>
-                          <div className="text-[10px] text-[#64748B] line-clamp-1">{m.reason}</div>
-                        </td>
-                        <td className="py-3 px-4 text-[#54657E] text-[11px]">
-                          {m.performedBy}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+          <div className="overflow-x-auto">
+            <table className="enterprise-table">
+              <thead>
+                <tr>
+                  <th className="w-32">Movement #</th>
+                  <th className="w-32">Timestamp</th>
+                  <th className="w-28">Type</th>
+                  <th>Item &amp; Facility</th>
+                  <th className="text-right w-24">Qty</th>
+                  <th className="text-right w-36">Total Value</th>
+                  <th>Ref Document &amp; Reason</th>
+                  <th className="w-32">Officer</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredMovements.map((m) => {
+                  const isPositive = m.quantity > 0;
+                  return (
+                    <tr key={m.id}>
+                      <td className="font-mono font-semibold text-[#0F172A] whitespace-nowrap">
+                        {m.movementNumber}
+                      </td>
+                      <td className="font-mono text-[11.5px] text-[#64748B] whitespace-nowrap">
+                        {m.timestamp}
+                      </td>
+                      <td className="whitespace-nowrap">
+                        <Badge
+                          variant={
+                            m.movementType === 'RECEIPT'
+                              ? 'success'
+                              : m.movementType === 'ADJUSTMENT'
+                              ? 'bloodOrange'
+                              : 'slateBlue'
+                          }
+                        >
+                          {m.movementType}
+                        </Badge>
+                      </td>
+                      <td>
+                        <div className="font-semibold text-[#0F172A]">{m.productSku}</div>
+                        <div className="text-[11px] text-[#64748B]">
+                          {m.warehouseName}
+                          {m.targetWarehouseName ? ` → ${m.targetWarehouseName}` : ''}
+                        </div>
+                      </td>
+                      <td className="text-right font-mono tabular-nums font-bold whitespace-nowrap">
+                        <span className={isPositive ? 'text-emerald-700' : 'text-[#C42B0F]'}>
+                          {isPositive ? `+${m.quantity}` : m.quantity}
+                        </span>
+                      </td>
+                      <td className="text-right font-mono tabular-nums font-semibold text-[#0F172A] whitespace-nowrap">
+                        {formatKES(m.totalValueKes)}
+                      </td>
+                      <td>
+                        <div className="font-mono text-[#0F172A] font-medium text-[11.5px]">
+                          {m.referenceDocument}
+                        </div>
+                        <div className="text-[11px] text-[#64748B] line-clamp-1">{m.reason}</div>
+                      </td>
+                      <td className="text-[#475569] text-[12px] whitespace-nowrap">
+                        {m.performedBy}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </Surface>
       )}
 
       {/* TAB 4: CAPITAL FIXED ASSETS REGISTER */}
       {activeTab === 'assets' && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-bold text-[#0F172A]">Fixed Asset Capital Register</h3>
-              <p className="text-xs text-[#54657E]">
-                Straight-line annual depreciation engine for computing equipment, servers, and logistics vehicles.
-              </p>
-            </div>
-            {canCreate && (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setIsAssetModalOpen(true)}
-                className="flex items-center gap-1.5 text-xs"
-              >
-                <Plus size={14} /> Capitalize Fixed Asset
-              </Button>
-            )}
-          </div>
-
-          <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#D8E2EC] bg-[#E8EEF5] text-[11px] font-bold text-[#334155] uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3 px-4 w-32">Asset Tag</th>
-                    <th className="py-3 px-4">Equipment Description</th>
-                    <th className="py-3 px-4 w-28">Category</th>
-                    <th className="py-3 px-4">Location & Custodian</th>
-                    <th className="py-3 px-4 text-right w-32">Acquisition Cost</th>
-                    <th className="py-3 px-4 text-right w-32">Accum. Deprec.</th>
-                    <th className="py-3 px-4 text-right w-32">Net Book Value</th>
-                    <th className="py-3 px-4 text-center w-24">Status</th>
+        <Surface>
+          <SurfaceHeader
+            title="Fixed asset capital register"
+            description="Straight-line annual depreciation schedule for computing hardware, servers, and vehicles."
+            actions={
+              canCreate ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setIsAssetModalOpen(true)}
+                  className="flex items-center gap-1.5"
+                >
+                  <Plus size={14} /> Capitalize Asset
+                </Button>
+              ) : undefined
+            }
+          />
+          <div className="overflow-x-auto">
+            <table className="enterprise-table">
+              <thead>
+                <tr>
+                  <th className="w-32">Asset Tag</th>
+                  <th>Equipment Description</th>
+                  <th className="w-28">Category</th>
+                  <th>Location &amp; Custodian</th>
+                  <th className="text-right w-36">Acquisition Cost</th>
+                  <th className="text-right w-36">Accum. Deprec.</th>
+                  <th className="text-right w-36">Net Book Value</th>
+                  <th className="text-center w-24">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fixedAssets.map((asset) => (
+                  <tr key={asset.id}>
+                    <td className="font-mono font-semibold text-[#0F172A] whitespace-nowrap">
+                      {asset.assetTag}
+                    </td>
+                    <td>
+                      <div className="font-semibold text-[#0F172A]">{asset.name}</div>
+                      <div className="text-[11px] text-[#64748B] font-mono">
+                        Purchased {asset.purchaseDate} · {(asset.depreciationRateAnnual * 100).toFixed(0)}%/yr
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap">
+                      <Badge variant="frost">{asset.category}</Badge>
+                    </td>
+                    <td>
+                      <div className="text-[#0F172A] font-medium">{asset.location}</div>
+                      <div className="text-[11px] text-[#64748B]">Custodian: {asset.custodian}</div>
+                    </td>
+                    <td className="text-right font-mono tabular-nums text-[#475569] whitespace-nowrap">
+                      {formatKES(asset.purchaseCostKes)}
+                    </td>
+                    <td className="text-right font-mono tabular-nums text-[#C42B0F] whitespace-nowrap">
+                      {formatKES(asset.accumulatedDepreciationKes)}
+                    </td>
+                    <td className="text-right font-mono tabular-nums font-semibold text-[#0F172A] whitespace-nowrap">
+                      {formatKES(asset.netBookValueKes)}
+                    </td>
+                    <td className="text-center whitespace-nowrap">
+                      <Badge variant="slateBlue">{asset.status}</Badge>
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-[#D8E2EC] text-[#334155]">
-                  {fixedAssets.map((asset) => (
-                    <tr key={asset.id} className="hover:bg-[#F8FAFC]">
-                      <td className="py-3 px-4 font-mono font-bold text-[#0F172A]">
-                        {asset.assetTag}
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-[#0F172A]">{asset.name}</div>
-                        <div className="text-[10px] text-[#64748B] font-mono">
-                          Purchased: {asset.purchaseDate} (Rate: {(asset.depreciationRateAnnual * 100).toFixed(0)}%/yr)
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <Badge variant="frost" className="text-[10px]">
-                          {asset.category}
-                        </Badge>
-                      </td>
-                      <td className="py-3 px-4 text-xs">
-                        <div className="text-[#0F172A]">{asset.location}</div>
-                        <div className="text-[10px] text-[#64748B]">Custodian: {asset.custodian}</div>
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#54657E]">
-                        {formatKES(asset.purchaseCostKes)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-[#E03616]">
-                        {formatKES(asset.accumulatedDepreciationKes)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-bold text-[#1B2436]">
-                        {formatKES(asset.netBookValueKes)}
-                      </td>
-                      <td className="py-3 px-4 text-center">
-                        <Badge variant="slateBlue" className="text-[10px]">
-                          {asset.status}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </Surface>
       )}
 
       {/* MODAL 1: ADD PRODUCT / SKU */}
@@ -676,9 +690,9 @@ export function InventoryView({
         maxWidth="md"
       >
         <form onSubmit={handleAddProductSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 SKU Code <span className="text-[#E03616]">*</span>
               </label>
               <input
@@ -687,24 +701,24 @@ export function InventoryView({
                 placeholder="e.g. INNO-DEVICE-01"
                 value={sku}
                 onChange={(e) => setSku(e.target.value.toUpperCase())}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono uppercase focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] font-mono uppercase focus:border-[#E03616] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 Category
               </label>
               <input
                 type="text"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
               Product Description / Title <span className="text-[#E03616]">*</span>
             </label>
             <input
@@ -713,13 +727,13 @@ export function InventoryView({
               placeholder="e.g. Cisco Business Switch 24-Port Gigabit"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 Price (KES) <span className="text-[#E03616]">*</span>
               </label>
               <input
@@ -728,11 +742,11 @@ export function InventoryView({
                 placeholder="0.00"
                 value={unitPrice}
                 onChange={(e) => setUnitPrice(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 Initial Stock
               </label>
               <input
@@ -740,30 +754,30 @@ export function InventoryView({
                 placeholder="0"
                 value={stockOnHand}
                 onChange={(e) => setStockOnHand(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
                 Reorder Level
               </label>
               <input
                 type="number"
                 value={reorderLevel}
                 onChange={(e) => setReorderLevel(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
               Kenya eTIMS Tax Classification Code
             </label>
             <select
               value={taxCode}
-              onChange={(e) => setTaxCode(e.target.value as any)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              onChange={(e) => setTaxCode(e.target.value as 'A' | 'B' | 'E')}
+              className="w-full rounded-lg border border-[#DCE4EE] bg-[#F8FAFC] px-3 py-2 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
             >
               <option value="A">Code A: Standard 16% VAT</option>
               <option value="B">Code B: Zero Rated 0% VAT</option>
@@ -771,7 +785,7 @@ export function InventoryView({
             </select>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#D8E2EC]">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#EEF2F6]">
             <Button
               type="button"
               variant="outline"
@@ -787,7 +801,6 @@ export function InventoryView({
         </form>
       </Modal>
 
-      {/* MODAL 2: STOCK ADJUSTMENT */}
       <StockAdjustmentModal
         isOpen={isAdjustmentModalOpen}
         onClose={() => setIsAdjustmentModalOpen(false)}
@@ -797,7 +810,6 @@ export function InventoryView({
         onPostAdjustment={onPostAdjustment}
       />
 
-      {/* MODAL 3: STOCK TRANSFER */}
       <StockTransferModal
         isOpen={isTransferModalOpen}
         onClose={() => setIsTransferModalOpen(false)}
@@ -807,7 +819,6 @@ export function InventoryView({
         onTransferStock={onTransferStock}
       />
 
-      {/* MODAL 4: FIXED ASSET */}
       <FixedAssetModal
         isOpen={isAssetModalOpen}
         onClose={() => setIsAssetModalOpen(false)}

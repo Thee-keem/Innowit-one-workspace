@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Layers,
   Plus,
   Search,
   Download,
@@ -10,6 +9,11 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { Surface, SurfaceHeader } from '@/components/ui/Surface';
+import { SectionTabs } from '@/components/ui/SectionTabs';
+import { DonutChart } from '@/components/ui/Charts';
 import { Account, AccountType, JournalEntry, UserRole } from '@/types';
 import { formatKES } from '@/lib/utils';
 import { hasPermission } from '@/modules/auth/rbac';
@@ -33,7 +37,6 @@ export function ChartOfAccountsView({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedAccountForDrawer, setSelectedAccountForDrawer] = useState<Account | null>(null);
 
-  // New account form state
   const [newAccNumber, setNewAccNumber] = useState('');
   const [newAccName, setNewAccName] = useState('');
   const [newAccType, setNewAccType] = useState<AccountType>('ASSET');
@@ -43,7 +46,6 @@ export function ChartOfAccountsView({
 
   const canCreate = hasPermission(userRole, 'ACCOUNTING', 'CREATE');
 
-  // Filter accounts
   const filteredAccounts = accounts.filter((acc) => {
     const matchesSearch =
       acc.accountNumber.includes(searchQuery) ||
@@ -53,23 +55,18 @@ export function ChartOfAccountsView({
     return matchesSearch && matchesType;
   });
 
-  // Calculate totals
   const totalAssets = accounts
     .filter((a) => a.type === 'ASSET')
     .reduce((sum, a) => sum + a.balance, 0);
-
   const totalLiabilities = accounts
     .filter((a) => a.type === 'LIABILITY')
     .reduce((sum, a) => sum + a.balance, 0);
-
   const totalEquity = accounts
     .filter((a) => a.type === 'EQUITY')
     .reduce((sum, a) => sum + a.balance, 0);
-
   const totalRevenue = accounts
     .filter((a) => a.type === 'REVENUE')
     .reduce((sum, a) => sum + a.balance, 0);
-
   const totalExpense = accounts
     .filter((a) => a.type === 'EXPENSE')
     .reduce((sum, a) => sum + a.balance, 0);
@@ -94,8 +91,6 @@ export function ChartOfAccountsView({
 
     onAddAccount(created);
     setIsAddModalOpen(false);
-
-    // Reset form
     setNewAccNumber('');
     setNewAccName('');
     setNewAccSubType('');
@@ -122,195 +117,175 @@ export function ChartOfAccountsView({
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
-              <Layers className="text-[#E03616]" size={22} />
-              Chart of Accounts
-            </h1>
-            <Badge variant="slateBlue">General Ledger</Badge>
-          </div>
-          <p className="mt-1 text-xs text-[#54657E]">
-            Hierarchical ledger architecture conforming to GAAP and Kenya Revenue Authority (KRA) reporting requirements.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportCSV}
-            className="flex items-center gap-1.5 text-xs"
-          >
-            <Download size={14} /> Export CSV
-          </Button>
-
-          {canCreate && (
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => setIsAddModalOpen(true)}
-              className="flex items-center gap-1.5 text-xs"
-            >
-              <Plus size={14} /> Add New Account
+      <PageHeader
+        kicker="Accounting & Finance"
+        meta={`${accounts.length} ledger accounts`}
+        title="Chart of Accounts"
+        description="Hierarchical general ledger architecture conforming to IFRS/GAAP and Kenya Revenue Authority reporting standards."
+        actions={
+          <>
+            <Button variant="outline" size="sm" onClick={handleExportCSV}>
+              <Download size={14} />
+              <span>Export CSV</span>
             </Button>
-          )}
-        </div>
-      </div>
+            {canCreate && (
+              <Button variant="primary" size="sm" onClick={() => setIsAddModalOpen(true)}>
+                <Plus size={14} />
+                <span>Add Account</span>
+              </Button>
+            )}
+          </>
+        }
+      />
 
-      {/* Summary KPI Strip in 60% Alpine Frost / 30% Slate Blue */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-3.5 shadow-xs">
-          <span className="text-[11px] font-semibold text-[#54657E] uppercase tracking-wider">
-            Total Assets
-          </span>
-          <div className="mt-1 text-base font-bold text-[#0F172A] font-mono tabular-nums">
-            {formatKES(totalAssets)}
-          </div>
-          <span className="text-[10px] text-[#64748B]">Cash, Bank, Receivables, Stock</span>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-3.5 shadow-xs">
-          <span className="text-[11px] font-semibold text-[#54657E] uppercase tracking-wider">
-            Total Liabilities
-          </span>
-          <div className="mt-1 text-base font-bold text-[#1B2436] font-mono tabular-nums">
-            {formatKES(totalLiabilities)}
-          </div>
-          <span className="text-[10px] text-[#64748B]">Trade Payables, VAT, PAYE</span>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-3.5 shadow-xs">
-          <span className="text-[11px] font-semibold text-[#54657E] uppercase tracking-wider">
-            Equity
-          </span>
-          <div className="mt-1 text-base font-bold text-[#1B2436] font-mono tabular-nums">
-            {formatKES(totalEquity)}
-          </div>
-          <span className="text-[10px] text-[#64748B]">Paid-in Share Capital</span>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-3.5 shadow-xs">
-          <span className="text-[11px] font-semibold text-[#54657E] uppercase tracking-wider">
-            Revenue YTD
-          </span>
-          <div className="mt-1 text-base font-bold text-[#0F172A] font-mono tabular-nums">
-            {formatKES(totalRevenue)}
-          </div>
-          <span className="text-[10px] text-[#64748B]">Standard 16% Taxed Revenue</span>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-3.5 shadow-xs">
-          <span className="text-[11px] font-semibold text-[#54657E] uppercase tracking-wider">
-            Operating Expenses
-          </span>
-          <div className="mt-1 text-base font-bold text-[#E03616] font-mono tabular-nums">
-            {formatKES(totalExpense)}
-          </div>
-          <span className="text-[10px] text-[#64748B]">COGS, Payroll & Overheads</span>
-        </div>
-      </div>
-
-      {/* Filter and Search Controls */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-[#D8E2EC] shadow-xs">
-        <div className="relative flex-1 max-w-md">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
-          <input
-            type="text"
-            placeholder="Search account number (e.g. 1010, 2020) or title..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] pl-9 pr-3 py-1.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#E03616] focus:bg-white focus:outline-none"
+      {/* Executive Summary KPI Strip + Composition Donut */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <div className="xl:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <KpiCard
+            emphasis="slate"
+            label="Total assets"
+            value={formatKES(totalAssets)}
+            context="Cash, bank, receivables & stock"
+          />
+          <KpiCard
+            label="Total liabilities"
+            value={formatKES(totalLiabilities)}
+            context="Trade payables, VAT & PAYE"
+          />
+          <KpiCard
+            label="Shareholders' equity"
+            value={formatKES(totalEquity)}
+            context="Paid-in share capital"
+          />
+          <KpiCard
+            label="Revenue YTD"
+            value={formatKES(totalRevenue)}
+            delta="16% VAT tracked"
+            deltaTone="positive"
+          />
+          <KpiCard
+            label="Operating expenses"
+            value={formatKES(totalExpense)}
+            context="COGS, payroll & overheads"
+          />
+          <KpiCard
+            label="Trial balance status"
+            value="Balanced"
+            delta="Zero variance"
+            deltaTone="positive"
+            icon={<CheckCircle2 size={16} />}
           />
         </div>
 
-        {/* Type Segments in 30% Slate Blue */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0">
-          {(['ALL', 'ASSET', 'LIABILITY', 'EQUITY', 'REVENUE', 'EXPENSE'] as const).map((type) => (
-            <button
-              key={type}
-              onClick={() => setSelectedType(type)}
-              className={`px-3 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                selectedType === type
-                  ? 'bg-[#1B2436] text-white shadow-xs'
-                  : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5]'
-              }`}
-            >
-              {type}
-            </button>
-          ))}
-        </div>
+        <Surface className="xl:col-span-4 flex flex-col">
+          <SurfaceHeader
+            title="Ledger composition"
+            description="Distribution across primary account classes."
+          />
+          <div className="p-5 flex-1 flex items-center">
+            <DonutChart
+              className="w-full"
+              size={140}
+              centerLabel="Accounts"
+              centerValue={String(accounts.length)}
+              valueFormatter={(v) => formatKES(v)}
+              segments={[
+                { label: 'Assets', value: Math.max(0, totalAssets), color: '#1B2436' },
+                { label: 'Liabilities', value: Math.max(0, totalLiabilities), color: '#64748B' },
+                { label: 'Equity', value: Math.max(0, totalEquity), color: '#0F766E' },
+                { label: 'Revenue', value: Math.max(0, totalRevenue), color: '#3B82F6' },
+                { label: 'Expenses', value: Math.max(0, totalExpense), color: '#E03616' },
+              ]}
+            />
+          </div>
+        </Surface>
       </div>
 
-      {/* Accounts Ledger Table */}
-      <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
+      {/* Filter Toolbar & Accounts Ledger Table */}
+      <Surface>
+        <div className="px-5 py-4 border-b border-[#EEF2F6] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-md">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8393A7]" />
+            <input
+              type="text"
+              placeholder="Search account code (e.g. 1010, 2020) or title..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full h-9 rounded-lg border border-[#E6ECF2] bg-[#F8FAFC] pl-9 pr-3 text-[12.5px] text-[#0F172A] placeholder-[#8393A7] focus:border-[#1B2436] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <SectionTabs
+            variant="segmented"
+            activeId={selectedType}
+            onChange={setSelectedType}
+            items={[
+              { id: 'ALL', label: 'All' },
+              { id: 'ASSET', label: 'Assets' },
+              { id: 'LIABILITY', label: 'Liabilities' },
+              { id: 'EQUITY', label: 'Equity' },
+              { id: 'REVENUE', label: 'Revenue' },
+              { id: 'EXPENSE', label: 'Expenses' },
+            ]}
+          />
+        </div>
+
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#D8E2EC] bg-[#E8EEF5] text-[11px] font-bold text-[#334155] uppercase tracking-wider">
+          <table className="enterprise-table">
+            <thead>
               <tr>
-                <th className="py-3 px-4 w-28">Acc Code</th>
-                <th className="py-3 px-4">Account Title & Sub-Classification</th>
-                <th className="py-3 px-4 w-32">Type</th>
-                <th className="py-3 px-4 text-right w-44">Balance (KES)</th>
-                <th className="py-3 px-4 text-center w-28">Status</th>
+                <th className="w-28">Code</th>
+                <th>Account title &amp; classification</th>
+                <th className="w-32">Type</th>
+                <th className="text-right w-48">Balance (KES)</th>
+                <th className="text-center w-28">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D8E2EC] text-[#334155]">
+            <tbody>
               {filteredAccounts.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-[#64748B]">
-                    <FileSpreadsheet size={32} className="mx-auto mb-2 text-[#94A3B8]" />
-                    No accounts matching query &quot;{searchQuery}&quot;
+                  <td colSpan={5} className="py-14 text-center text-[#64748B]">
+                    <FileSpreadsheet size={28} className="mx-auto mb-2 text-[#94A3B8]" />
+                    No accounts match &ldquo;{searchQuery}&rdquo;
                   </td>
                 </tr>
               ) : (
                 filteredAccounts.map((acc) => (
-                    <tr
+                  <tr
                     key={acc.id}
                     onClick={() => setSelectedAccountForDrawer(acc)}
-                    className="hover:bg-[#F8FAFC] transition-colors group cursor-pointer"
+                    className="group cursor-pointer"
                     title="Click to view historical ledger activity"
                   >
-                    <td className="py-3 px-4 font-mono font-bold text-[#0F172A] tracking-wider">
-                      {acc.accountNumber}
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-[#0F172A] group-hover:text-[#E03616] transition-colors flex items-center justify-between">
-                        <span>{acc.name}</span>
-                        <span className="text-[10px] text-[#54657E] opacity-0 group-hover:opacity-100 transition-opacity font-normal underline">
-                          View Ledger &rarr;
+                    <td className="font-mono font-semibold text-[#0F172A]">{acc.accountNumber}</td>
+                    <td>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-semibold text-[#0F172A] group-hover:text-[#E03616] transition-colors">
+                          {acc.name}
+                        </span>
+                        <span className="text-[11.5px] text-[#64748B] opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                          View ledger →
                         </span>
                       </div>
-                      {acc.description && (
-                        <div className="text-[11px] text-[#54657E] truncate max-w-lg mt-0.5">
+                      {(acc.subType || acc.description) && (
+                        <div className="text-[11.5px] text-[#8393A7] mt-0.5 truncate max-w-xl">
+                          {acc.subType}
+                          {acc.subType && acc.description ? ' · ' : ''}
                           {acc.description}
                         </div>
                       )}
-                      {acc.subType && (
-                        <div className="text-[10px] text-[#64748B] font-mono mt-0.5">
-                          {acc.subType}
-                        </div>
-                      )}
                     </td>
-                    <td className="py-3 px-4">
-                      <Badge variant="frost" className="border-[#D8E2EC] text-[#1B2436]">
-                        {acc.type}
-                      </Badge>
+                    <td>
+                      <Badge variant="frost">{acc.type}</Badge>
                     </td>
-                    <td className="py-3 px-4 text-right font-mono font-bold text-[#0F172A] tabular-nums">
+                    <td className="text-right tabular-nums font-semibold text-[#0F172A] whitespace-nowrap">
                       {formatKES(acc.balance)}
                     </td>
-                    <td className="py-3 px-4 text-center">
+                    <td className="text-center">
                       {acc.isActive ? (
-                        <span className="inline-flex items-center text-[11px] text-emerald-700 font-semibold">
-                          <CheckCircle2 size={12} className="mr-1 text-emerald-600" /> Active
-                        </span>
+                        <span className="text-[12px] font-medium text-emerald-700">Active</span>
                       ) : (
-                        <span className="inline-flex items-center text-[11px] text-[#64748B]">
-                          Inactive
-                        </span>
+                        <span className="text-[12px] text-[#8393A7]">Inactive</span>
                       )}
                     </td>
                   </tr>
@@ -320,16 +295,16 @@ export function ChartOfAccountsView({
           </table>
         </div>
 
-        {/* Ledger Footer */}
-        <div className="border-t border-[#D8E2EC] bg-[#F8FAFC] px-4 py-2.5 flex items-center justify-between text-[11px] text-[#54657E] font-mono">
-          <span>Showing {filteredAccounts.length} of {accounts.length} ledger accounts</span>
-          <span className="flex items-center gap-1 text-emerald-700 font-semibold">
-            <CheckCircle2 size={12} /> Double-Entry Trial Balance Balanced
+        <div className="border-t border-[#EEF2F6] bg-[#F8FAFC] px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#64748B]">
+          <span>
+            Showing {filteredAccounts.length} of {accounts.length} ledger accounts
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-emerald-700 font-medium">
+            <CheckCircle2 size={13} /> Double-entry trial balance balanced
           </span>
         </div>
-      </div>
+      </Surface>
 
-      {/* Add Account Modal */}
       <Modal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
@@ -338,10 +313,10 @@ export function ChartOfAccountsView({
         maxWidth="lg"
       >
         <form onSubmit={handleCreateAccount} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                Account Code <span className="text-[#E03616]">*</span>
+              <label className="block text-[12px] font-medium text-[#334155] mb-1">
+                Account code <span className="text-[#E03616]">*</span>
               </label>
               <input
                 required
@@ -349,17 +324,17 @@ export function ChartOfAccountsView({
                 placeholder="e.g. 1030 or 2040"
                 value={newAccNumber}
                 onChange={(e) => setNewAccNumber(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-[12.5px] text-[#0F172A] font-mono focus:border-[#1B2436] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                Account Type <span className="text-[#E03616]">*</span>
+              <label className="block text-[12px] font-medium text-[#334155] mb-1">
+                Account type <span className="text-[#E03616]">*</span>
               </label>
               <select
                 value={newAccType}
                 onChange={(e) => setNewAccType(e.target.value as AccountType)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-[12.5px] text-[#0F172A] focus:border-[#1B2436] focus:bg-white focus:outline-none"
               >
                 <option value="ASSET">ASSET</option>
                 <option value="LIABILITY">LIABILITY</option>
@@ -371,8 +346,8 @@ export function ChartOfAccountsView({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-              Account Title / Name <span className="text-[#E03616]">*</span>
+            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+              Account title <span className="text-[#E03616]">*</span>
             </label>
             <input
               required
@@ -380,67 +355,61 @@ export function ChartOfAccountsView({
               placeholder="e.g. Stanbic Operating Dollar Account"
               value={newAccName}
               onChange={(e) => setNewAccName(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-[12.5px] text-[#0F172A] focus:border-[#1B2436] focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                Sub-Classification
+              <label className="block text-[12px] font-medium text-[#334155] mb-1">
+                Sub-classification
               </label>
               <input
                 type="text"
-                placeholder="e.g. Current Asset / Cash Equivalent"
+                placeholder="e.g. Current Asset"
                 value={newAccSubType}
                 onChange={(e) => setNewAccSubType(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-[12.5px] text-[#0F172A] focus:border-[#1B2436] focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                Opening Balance (KES)
+              <label className="block text-[12px] font-medium text-[#334155] mb-1">
+                Opening balance (KES)
               </label>
               <input
                 type="number"
                 placeholder="0.00"
                 value={newAccBalance}
                 onChange={(e) => setNewAccBalance(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-[12.5px] text-[#0F172A] font-mono focus:border-[#1B2436] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-              Description & Audit Notes
+            <label className="block text-[12px] font-medium text-[#334155] mb-1">
+              Description &amp; audit notes
             </label>
             <textarea
               rows={2}
-              placeholder="Operational purpose, reconciliation branch or designated custodian..."
+              placeholder="Operational purpose, reconciliation branch or custodian..."
               value={newAccDesc}
               onChange={(e) => setNewAccDesc(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-[12.5px] text-[#0F172A] focus:border-[#1B2436] focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#D8E2EC]">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setIsAddModalOpen(false)}
-            >
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#EEF2F6]">
+            <Button type="button" variant="outline" size="sm" onClick={() => setIsAddModalOpen(false)}>
               Cancel
             </Button>
             <Button type="submit" variant="primary" size="sm">
-              Save Account to Ledger
+              Save Account
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Account Ledger Drawer */}
       <AccountLedgerDrawer
         account={selectedAccountForDrawer}
         isOpen={!!selectedAccountForDrawer}

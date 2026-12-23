@@ -19,22 +19,24 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  // 10% Loud Blood Orange for Primary Action
-  primary: 'bg-[#E03616] text-white font-semibold hover:bg-[#C72E14] shadow-sm',
-  // 30% Slate Blue for Secondary Action
-  secondary: 'bg-[#1B2436] text-white border border-[#2D3A52] hover:bg-[#27334D]',
-  // Loud Blood Orange for destructive/critical
-  destructive: 'bg-[#E03616] text-white font-semibold hover:bg-[#C72E14] shadow-sm',
-  // Alpine Frost Outline
-  outline: 'border border-[#D8E2EC] bg-white text-[#334155] hover:bg-[#E8EEF5] hover:text-[#0F172A]',
-  ghost: 'bg-transparent text-[#475569] hover:bg-[#E8EEF5] hover:text-[#0F172A]',
-  brandOrange: 'bg-[#E03616] text-white font-semibold hover:bg-[#C72E14] shadow-sm',
+  primary:
+    'bg-[#E03616] text-white font-semibold hover:bg-[#C42B0F] shadow-[0_1px_2px_rgba(224,54,22,0.28)]',
+  secondary:
+    'bg-[#1B2436] text-white font-medium hover:bg-[#243048] shadow-[0_1px_2px_rgba(15,23,42,0.18)]',
+  destructive:
+    'bg-[#B91C1C] text-white font-semibold hover:bg-[#991B1B] shadow-[0_1px_2px_rgba(185,28,28,0.25)]',
+  outline:
+    'border border-[#D8E2EC] bg-white text-[#1E293B] font-medium hover:bg-[#F8FAFC] hover:border-[#C2D0DE] shadow-[0_1px_2px_rgba(15,23,42,0.03)]',
+  ghost:
+    'bg-transparent text-[#475569] font-medium hover:bg-[#EDF2F7] hover:text-[#0F172A]',
+  brandOrange:
+    'bg-[#E03616] text-white font-semibold hover:bg-[#C42B0F] shadow-[0_1px_2px_rgba(224,54,22,0.28)]',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs',
-  md: 'h-9 px-4 text-[13px]',
-  lg: 'h-11 px-6 text-sm',
+  sm: 'h-8 px-3 text-xs gap-1.5',
+  md: 'h-9 px-4 text-[13px] gap-1.5',
+  lg: 'h-11 px-6 text-sm gap-2',
   icon: 'h-9 w-9 p-0 flex items-center justify-center',
 };
 
@@ -45,14 +47,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || isLoading}
         className={cn(
-          'inline-flex items-center justify-center rounded-md font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E03616] disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98] cursor-pointer whitespace-nowrap',
+          'inline-flex items-center justify-center rounded-lg transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E03616] focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-45 active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0',
           variantStyles[variant],
           sizeStyles[size],
           className
         )}
         {...props}
       >
-        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin shrink-0" />}
+        {isLoading && <Loader2 className="h-4 w-4 animate-spin shrink-0" />}
         {children}
       </button>
     );

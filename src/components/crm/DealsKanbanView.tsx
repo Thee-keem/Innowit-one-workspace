@@ -1,20 +1,8 @@
 import React, { useState } from 'react';
-import {
-  Briefcase,
-  Plus,
-  Search,
-  Filter,
-  DollarSign,
-  ArrowRight,
-  ArrowLeft,
-  Trophy,
-  XCircle,
-  Clock,
-  User,
-  ChevronRight,
-} from 'lucide-react';
+import { Plus, Search, ArrowRight, ArrowLeft, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Surface } from '@/components/ui/Surface';
 import {
   DealRecord,
   CustomerRecord,
@@ -40,13 +28,13 @@ interface DealsKanbanViewProps {
   onSelectCustomer?: (customer: CustomerRecord) => void;
 }
 
-const STAGES: { id: DealStage; label: string; prob: number }[] = [
-  { id: 'NEW_LEAD', label: '1. New Lead', prob: 20 },
-  { id: 'CONTACTED', label: '2. Contacted', prob: 40 },
-  { id: 'QUALIFIED', label: '3. Qualified', prob: 60 },
-  { id: 'PROPOSAL', label: '4. Proposal', prob: 75 },
-  { id: 'NEGOTIATION', label: '5. Negotiation', prob: 90 },
-  { id: 'CLOSED_WON', label: '6. Closed', prob: 100 },
+const STAGES: { id: DealStage; label: string; prob: number; tone: string }[] = [
+  { id: 'NEW_LEAD', label: 'New Lead', prob: 20, tone: '#64748B' },
+  { id: 'CONTACTED', label: 'Contacted', prob: 40, tone: '#475569' },
+  { id: 'QUALIFIED', label: 'Qualified', prob: 60, tone: '#334155' },
+  { id: 'PROPOSAL', label: 'Proposal', prob: 75, tone: '#1B2436' },
+  { id: 'NEGOTIATION', label: 'Negotiation', prob: 90, tone: '#E03616' },
+  { id: 'CLOSED_WON', label: 'Closed', prob: 100, tone: '#0F766E' },
 ];
 
 export function DealsKanbanView({
@@ -60,8 +48,6 @@ export function DealsKanbanView({
   const [searchQuery, setSearchQuery] = useState('');
   const [repFilter, setRepFilter] = useState('ALL');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-
-  // Outcome modal state
   const [outcomeDeal, setOutcomeDeal] = useState<DealRecord | null>(null);
 
   const filteredDeals = deals.filter((d) => {
@@ -75,7 +61,6 @@ export function DealsKanbanView({
 
   const getStageDeals = (stageId: DealStage) => {
     if (stageId === 'CLOSED_WON') {
-      // Stage 6 contains both CLOSED_WON and CLOSED_LOST
       return filteredDeals.filter(
         (d) => d.stage === 'CLOSED_WON' || d.stage === 'CLOSED_LOST'
       );
@@ -95,11 +80,9 @@ export function DealsKanbanView({
     const currentIndex = order.indexOf(
       deal.stage === 'CLOSED_LOST' ? 'CLOSED_WON' : deal.stage
     );
-
     if (currentIndex < order.length - 1) {
       const nextStage = order[currentIndex + 1];
       if (nextStage === 'CLOSED_WON') {
-        // Trigger outcome modal for Closed Won / Lost
         setOutcomeDeal(deal);
       } else {
         onUpdateDealStage(deal.id, nextStage);
@@ -119,10 +102,8 @@ export function DealsKanbanView({
     const currentIndex = order.indexOf(
       deal.stage === 'CLOSED_LOST' ? 'CLOSED_WON' : deal.stage
     );
-
     if (currentIndex > 0) {
-      const prevStage = order[currentIndex - 1];
-      onUpdateDealStage(deal.id, prevStage);
+      onUpdateDealStage(deal.id, order[currentIndex - 1]);
     }
   };
 
@@ -131,90 +112,93 @@ export function DealsKanbanView({
     .reduce((sum, d) => sum + d.value, 0);
 
   return (
-    <div className="space-y-4">
-      {/* Top Controls Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-3 rounded-xl border border-[#D8E2EC] shadow-xs">
-        <div className="flex items-center gap-2 flex-1 max-w-md">
-          <div className="relative w-full">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
+    <div className="space-y-5">
+      <Surface padded className="p-4 sm:p-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-md">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8393A7]" />
             <input
               type="text"
               placeholder="Search deals by title, customer, or sales rep..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] pl-9 pr-3 py-1.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#E03616] focus:outline-none"
+              className="w-full h-9 rounded-lg border border-[#E6ECF2] bg-[#F8FAFC] pl-9 pr-3 text-[12.5px] text-[#0F172A] placeholder-[#8393A7] focus:border-[#1B2436] focus:bg-white focus:outline-none"
             />
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
-          {/* Sales Rep Filter */}
-          <select
-            value={repFilter}
-            onChange={(e) => setRepFilter(e.target.value)}
-            className="rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:outline-none"
-          >
-            <option value="ALL">All Sales Representatives</option>
-            {salesReps.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={repFilter}
+              onChange={(e) => setRepFilter(e.target.value)}
+              className="h-9 flex-1 sm:flex-none rounded-lg border border-[#E6ECF2] bg-[#F8FAFC] px-3 text-[12.5px] text-[#0F172A] focus:border-[#1B2436] focus:outline-none min-w-0"
+            >
+              <option value="ALL">All Sales Reps</option>
+              {salesReps.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
 
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap"
-          >
-            <Plus size={14} /> New Deal
-          </Button>
+            <Button variant="primary" size="sm" onClick={() => setIsCreateModalOpen(true)}>
+              <Plus size={14} />
+              <span>New Deal</span>
+            </Button>
+          </div>
         </div>
+      </Surface>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[12.5px] text-[#64748B]">
+        <span>
+          <strong className="text-[#0F172A]">{filteredDeals.length}</strong> opportunities across 6 stages
+        </span>
+        <span>
+          Active pipeline:{' '}
+          <strong className="text-[#0F172A] tabular-nums">{formatKES(totalPipelineKes)}</strong>
+        </span>
       </div>
 
-      {/* Pipeline Summary Strip */}
-      <div className="flex items-center justify-between px-2 text-xs text-[#54657E]">
-        <div>
-          Showing <strong className="text-[#0F172A]">{filteredDeals.length} deals</strong> across 6 pipeline stages
-        </div>
-        <div>
-          Active Pipeline Value: <strong className="text-[#E03616] font-mono text-sm">{formatKES(totalPipelineKes)}</strong>
-        </div>
-      </div>
-
-      {/* 6-Column Kanban Board with horizontal scroll if needed */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3 min-h-[580px] overflow-x-auto pb-4">
-        {STAGES.map((col) => {
+      {/* 6-Stage Responsive Board */}
+      <div className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory pb-4 min-h-[540px] 2xl:grid 2xl:grid-cols-6 2xl:overflow-x-visible">
+        {STAGES.map((col, colIdx) => {
           const colDeals = getStageDeals(col.id);
           const colValue = colDeals.reduce((sum, d) => sum + d.value, 0);
 
           return (
             <div
               key={col.id}
-              className="rounded-xl border border-[#D8E2EC] bg-[#F8FAFC] flex flex-col min-w-[220px]"
+              className="rounded-2xl border border-[#E6ECF2] bg-[#EDF2F7]/65 flex flex-col w-[270px] sm:w-[282px] shrink-0 snap-start 2xl:w-auto 2xl:min-w-0"
             >
-              {/* Column Header in 30% Slate Blue style */}
-              <div className="p-3 border-b border-[#D8E2EC] bg-[#1B2436] text-white rounded-t-xl">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-xs truncate">{col.label}</span>
-                  <span className="text-[10px] bg-[#27334D] text-[#D8E2EC] px-1.5 py-0.2 rounded-full font-mono">
+              <div className="p-3.5 border-b border-[#E2E8F0]">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[11px] font-mono text-[#8393A7]">0{colIdx + 1}</span>
+                    <span className="font-semibold text-[13px] text-[#0F172A] truncate">
+                      {col.label}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-mono font-semibold text-[#475569] shrink-0">
                     {colDeals.length}
                   </span>
                 </div>
-                <div className="mt-1 flex items-center justify-between text-[10px] text-slate-300 font-mono">
+                <div className="mt-2 h-1 w-full rounded-full bg-[#DCE4EE] overflow-hidden">
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${col.prob}%`, backgroundColor: col.tone }}
+                  />
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-[#64748B]">
                   <span>{col.prob}% prob</span>
-                  <span className="font-bold text-[#E03616] truncate max-w-[100px]">
+                  <span className="font-semibold text-[#0F172A] tabular-nums whitespace-nowrap">
                     {formatKES(colValue)}
                   </span>
                 </div>
               </div>
 
-              {/* Cards Container */}
-              <div className="flex-1 p-2 space-y-2.5 overflow-y-auto max-h-[640px]">
+              <div className="flex-1 p-2.5 space-y-2.5 overflow-y-auto max-h-[640px]">
                 {colDeals.length === 0 ? (
-                  <div className="py-10 text-center text-[11px] text-[#64748B]">
-                    No deals in this stage
+                  <div className="py-12 text-center text-[12px] text-[#8393A7]">
+                    No deals here
                   </div>
                 ) : (
                   colDeals.map((deal) => {
@@ -224,82 +208,73 @@ export function DealsKanbanView({
                     return (
                       <div
                         key={deal.id}
-                        className={`rounded-xl border p-3 bg-white shadow-xs transition-all hover:border-[#CAD6E2] space-y-2.5 ${
+                        className={`rounded-xl border p-3.5 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all hover:shadow-[0_6px_16px_-6px_rgba(15,23,42,0.12)] hover:border-[#C2D0DE] space-y-3 ${
                           isWon
-                            ? 'border-emerald-300 bg-emerald-50/20'
+                            ? 'border-emerald-200'
                             : isLost
-                            ? 'border-red-200 bg-red-50/20 opacity-80'
-                            : 'border-[#D8E2EC]'
+                            ? 'border-rose-200 opacity-80'
+                            : 'border-[#E6ECF2]'
                         }`}
                       >
-                        {/* Customer & Value */}
                         <div>
-                          <div className="flex items-center justify-between">
-                            <span
+                          <div className="flex items-center justify-between gap-2">
+                            <button
+                              type="button"
                               onClick={() => {
-                                const matchedCust = customers.find((c) => c.id === deal.customerId);
-                                if (matchedCust && onSelectCustomer) onSelectCustomer(matchedCust);
+                                const matchedCust = customers.find(
+                                  (c) => c.id === deal.customerId
+                                );
+                                if (matchedCust && onSelectCustomer)
+                                  onSelectCustomer(matchedCust);
                               }}
-                              className="text-[11px] font-bold text-[#1B2436] hover:text-[#E03616] cursor-pointer truncate max-w-[130px]"
+                              className="text-[11.5px] font-medium text-[#64748B] hover:text-[#E03616] cursor-pointer truncate max-w-[140px] text-left"
                               title={deal.customerName}
                             >
                               {deal.customerName}
-                            </span>
-                            {isWon && (
-                              <Badge variant="success" className="text-[9px] py-0">
-                                Won
-                              </Badge>
-                            )}
-                            {isLost && (
-                              <Badge variant="neutral" className="text-[9px] py-0">
-                                Lost
-                              </Badge>
-                            )}
+                            </button>
+                            {isWon && <Badge variant="success">Won</Badge>}
+                            {isLost && <Badge variant="danger">Lost</Badge>}
                           </div>
-
-                          <h4 className="text-xs font-semibold text-[#0F172A] line-clamp-2 mt-1 leading-snug">
+                          <h4 className="text-[13px] font-semibold text-[#0F172A] line-clamp-2 mt-1 leading-snug">
                             {deal.title}
                           </h4>
                         </div>
 
-                        {/* Value & Probability */}
-                        <div className="flex items-center justify-between pt-1 border-t border-[#F0F4F8] text-xs">
-                          <span className="font-mono font-bold text-[#E03616] tabular-nums">
+                        <div className="flex items-baseline justify-between gap-2 text-[12.5px]">
+                          <span className="font-bold text-[#0F172A] tabular-nums">
                             {formatKES(deal.value)}
                           </span>
-                          <span className="text-[10px] font-mono text-[#54657E]">
+                          <span className="text-[11px] font-mono text-[#64748B]">
                             {deal.winProbability}%
                           </span>
                         </div>
 
-                        {/* Rep & Date */}
-                        <div className="flex items-center justify-between text-[10px] text-[#64748B]">
-                          <div className="flex items-center gap-1.5 truncate">
-                            <div className="h-5 w-5 rounded-full bg-[#1B2436] text-white flex items-center justify-center font-bold text-[9px] shrink-0">
+                        <div className="flex items-center justify-between text-[11px] text-[#64748B]">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <div className="h-5 w-5 rounded-full bg-[#1B2436] text-white flex items-center justify-center font-semibold text-[9px] shrink-0">
                               {deal.assignedToAvatar}
                             </div>
-                            <span className="truncate max-w-[85px]">{deal.assignedToName}</span>
+                            <span className="truncate">{deal.assignedToName}</span>
                           </div>
-                          <span className="font-mono text-[9px] flex items-center gap-0.5">
+                          <span className="font-mono text-[10.5px] flex items-center gap-1 shrink-0">
                             <Clock size={10} /> {deal.expectedCloseDate.slice(5)}
                           </span>
                         </div>
 
-                        {/* Lost Reason Banner if Lost */}
                         {isLost && deal.lostReason && (
-                          <div className="text-[10px] text-red-700 bg-red-100/60 p-1.5 rounded border border-red-200">
-                            Reason: {deal.lostReason}
+                          <div className="text-[11px] text-rose-700 bg-rose-50 px-2.5 py-1.5 rounded-lg">
+                            {deal.lostReason}
                           </div>
                         )}
 
-                        {/* Stage Transition Toolbar */}
-                        <div className="flex items-center justify-between pt-2 border-t border-[#F0F4F8]">
+                        <div className="flex items-center justify-between pt-2.5 border-t border-[#F1F5F9]">
                           {col.id !== 'NEW_LEAD' ? (
                             <button
                               type="button"
                               onClick={() => rollbackStage(deal)}
-                              className="p-1 rounded text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5] transition-colors cursor-pointer text-xs"
+                              className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors cursor-pointer"
                               title="Move back a stage"
+                              aria-label="Move deal back a stage"
                             >
                               <ArrowLeft size={13} />
                             </button>
@@ -311,8 +286,7 @@ export function DealsKanbanView({
                             <button
                               type="button"
                               onClick={() => advanceStage(deal)}
-                              className="px-2 py-0.5 rounded bg-[#1B2436] text-white hover:bg-[#27334D] transition-colors text-[10px] font-bold flex items-center gap-1 cursor-pointer"
-                              title="Advance to next stage"
+                              className="px-2.5 py-1 rounded-lg bg-[#1B2436] text-white hover:bg-[#273552] transition-colors text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
                             >
                               <span>Next</span>
                               <ArrowRight size={11} />
@@ -321,9 +295,9 @@ export function DealsKanbanView({
                             <button
                               type="button"
                               onClick={() => setOutcomeDeal(deal)}
-                              className="text-[10px] text-[#54657E] hover:text-[#0F172A] hover:underline cursor-pointer"
+                              className="text-[11px] font-medium text-[#64748B] hover:text-[#0F172A] cursor-pointer"
                             >
-                              Change Outcome
+                              Change outcome
                             </button>
                           )}
                         </div>
@@ -337,7 +311,6 @@ export function DealsKanbanView({
         })}
       </div>
 
-      {/* Create Deal Modal */}
       <CreateDealModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
@@ -346,7 +319,6 @@ export function DealsKanbanView({
         salesReps={salesReps}
       />
 
-      {/* Deal Outcome Modal (Won / Lost Dialog) */}
       <DealOutcomeModal
         isOpen={!!outcomeDeal}
         onClose={() => setOutcomeDeal(null)}

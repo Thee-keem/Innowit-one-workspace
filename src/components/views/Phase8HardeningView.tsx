@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
   ShieldCheck,
-  ShieldAlert,
   Play,
   Download,
   RotateCcw,
@@ -13,9 +12,14 @@ import {
   ChevronDown,
   ChevronRight,
   KeyRound,
+  Activity,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { Surface, SurfaceHeader } from '@/components/ui/Surface';
+import { SectionTabs } from '@/components/ui/SectionTabs';
 import {
   Account,
   JournalEntry,
@@ -27,7 +31,6 @@ import {
   WarehouseStockRecord,
   EtimsQueueItem,
   CreditNoteRecord,
-  UserRole,
   UserSessionPayload,
 } from '@/types';
 import { runAllAcceptanceGates, TestSuiteSummary } from '@/tests/acceptanceGates';
@@ -197,142 +200,95 @@ export function Phase8HardeningView({
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#D8E2EC] pb-5">
-        <div>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2">
-              <ShieldCheck className="text-[#E03616]" size={22} />
-              Production Hardening &amp; Acceptance Verification
-            </h1>
-            <Badge variant={suiteResult.allPassed ? 'success' : 'danger'}>
-              {suiteResult.allPassed
-                ? `${suiteResult.passedGates}/${suiteResult.totalGates} GATES PASSED`
-                : `${suiteResult.failedGates} GATE(S) FAILED`}
-            </Badge>
-          </div>
-          <p className="mt-1 text-xs text-[#54657E]">
-            Live verification of the 5 Mandatory Acceptance Gates, Kenya eTIMS Air-Gap isolation, and 12-role demo provisioning.
-          </p>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        kicker="System Governance & Audit"
+        meta={
+          suiteResult.allPassed
+            ? `${suiteResult.passedGates}/${suiteResult.totalGates} gates passing`
+            : `${suiteResult.failedGates} gate(s) failed`
+        }
+        title="Hardening & Acceptance Gates"
+        description="Live verification of the 5 mandatory acceptance gates, Kenya eTIMS air-gap isolation, and 12-role demo provisioning."
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportReport}
+              className="flex items-center gap-1.5"
+            >
+              <Download size={14} /> Export JSON
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleRunGates}
+              className="flex items-center gap-1.5"
+            >
+              <Play size={14} /> Run All 5 Gates
+            </Button>
+          </>
+        }
+      />
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportReport}
-            className="flex items-center gap-1.5 text-xs bg-white whitespace-nowrap shrink-0"
-          >
-            <Download size={14} /> Export JSON Report
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleRunGates}
-            className="flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0"
-          >
-            <Play size={14} /> Run All 5 Gates
-          </Button>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <KpiCard
+          emphasis="slate"
+          label="Acceptance gates"
+          value={`${suiteResult.passedGates} / ${suiteResult.totalGates}`}
+          delta={`${suiteResult.passedAssertions}/${suiteResult.totalAssertions} checks`}
+          deltaTone={suiteResult.allPassed ? 'positive' : 'negative'}
+          context="Automated integrity suite"
+          icon={<ShieldCheck size={16} />}
+        />
+        <KpiCard
+          label="Execution latency"
+          value={`${suiteResult.totalDurationMs} ms`}
+          context={`Last run ${suiteResult.timestamp}`}
+          icon={<Activity size={16} />}
+        />
+        <KpiCard
+          label="eTIMS air-gap status"
+          value={isSandbox ? 'Sandbox Locked' : 'Production Active'}
+          context={
+            isSandbox
+              ? 'Production KRA traffic blocked'
+              : `Certified by ${airGapStatus.certifiedBy || 'Super Admin'}`
+          }
+          icon={<Lock size={16} className="text-[#E03616]" />}
+        />
+        <KpiCard
+          label="RBAC demo identities"
+          value={`${allUsers.length} Roles`}
+          context={`Active · ${ROLE_METADATA[currentUser.role]?.label || currentUser.role}`}
+          icon={<Users size={16} />}
+        />
       </div>
 
-      {/* Summary KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4">
-          <div className="text-xs font-semibold text-[#54657E]">Acceptance Gates</div>
-          <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-[#0F172A]">
-            {suiteResult.passedGates} / {suiteResult.totalGates}
-          </div>
-          <div className="mt-1 text-xs text-[#64748B] font-mono tabular-nums">
-            {suiteResult.passedAssertions}/{suiteResult.totalAssertions} assertions passing
-          </div>
-        </div>
+      <SectionTabs<HardeningTab>
+        variant="underline"
+        activeId={activeTab}
+        onChange={setActiveTab}
+        items={[
+          { id: 'gates', label: 'Acceptance Gates', count: suiteResult.totalGates, icon: <ShieldCheck size={15} /> },
+          { id: 'airgap', label: 'Air-Gap Probes', icon: <Lock size={15} /> },
+          { id: 'seeding', label: 'Seeding & Accounts', count: allUsers.length, icon: <Database size={15} /> },
+        ]}
+      />
 
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4">
-          <div className="text-xs font-semibold text-[#54657E]">Execution Latency</div>
-          <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-[#0F172A]">
-            {suiteResult.totalDurationMs} ms
-          </div>
-          <div className="mt-1 text-xs text-[#64748B]">
-            Last run · {suiteResult.timestamp}
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4">
-          <div className="text-xs font-semibold text-[#54657E]">eTIMS Air-Gap Status</div>
-          <div className="mt-1 text-base font-bold font-mono text-[#0F172A]">
-            {isSandbox ? 'SANDBOX LOCKED' : 'PRODUCTION CERTIFIED'}
-          </div>
-          <div className="mt-1 text-xs text-[#64748B]">
-            {isSandbox ? 'Production KRA traffic blocked' : `Certified by ${airGapStatus.certifiedBy || 'Super Admin'}`}
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4">
-          <div className="text-xs font-semibold text-[#54657E]">RBAC Demo Identities</div>
-          <div className="mt-1 text-2xl font-bold font-mono tabular-nums text-[#0F172A]">
-            {allUsers.length} Roles
-          </div>
-          <div className="mt-1 text-xs text-[#64748B]">
-            Active · {ROLE_METADATA[currentUser.role]?.label || currentUser.role}
-          </div>
-        </div>
-      </div>
-
-      {/* Sub-navigation tabs */}
-      <div className="flex items-center gap-1 p-1 bg-white border border-[#D8E2EC] rounded-xl w-fit">
-        <button
-          type="button"
-          onClick={() => setActiveTab('gates')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'gates'
-              ? 'bg-[#1B2436] text-white'
-              : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-          }`}
-        >
-          Mandatory Acceptance Gates (5)
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('airgap')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'airgap'
-              ? 'bg-[#1B2436] text-white'
-              : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-          }`}
-        >
-          Production Air-Gap Verification
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('seeding')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'seeding'
-              ? 'bg-[#1B2436] text-white'
-              : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-          }`}
-        >
-          Seeding &amp; 12 Demo Accounts
-        </button>
-      </div>
-
-      {/* TAB 1: 5 MANDATORY ACCEPTANCE GATES */}
       {activeTab === 'gates' && (
         <div className="space-y-3">
           {suiteResult.gates.map((gate) => {
             const isExpanded = Boolean(expandedGates[gate.id]);
             return (
-              <div
-                key={gate.id}
-                className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden"
-              >
+              <Surface key={gate.id}>
                 <button
                   type="button"
                   onClick={() =>
                     setExpandedGates((prev) => ({ ...prev, [gate.id]: !prev[gate.id] }))
                   }
-                  className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                  className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-[#FAFBFD] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {gate.passed ? (
@@ -341,13 +297,15 @@ export function Phase8HardeningView({
                       <XCircle size={18} className="text-[#E03616] shrink-0" />
                     )}
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-[#0F172A] truncate">
+                      <div className="text-[14px] font-semibold text-[#0F172A] truncate">
                         {gate.name}
                       </div>
-                      <div className="text-xs text-[#64748B] mt-0.5 flex items-center gap-2 flex-wrap">
+                      <div className="text-[12px] text-[#64748B] mt-0.5 flex items-center gap-2 flex-wrap">
                         <span>{gate.category}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{gate.assertions.filter((a) => a.passed).length}/{gate.assertions.length} assertions passed</span>
+                        <span>
+                          {gate.assertions.filter((a) => a.passed).length}/{gate.assertions.length} assertions passed
+                        </span>
                         <span aria-hidden="true">·</span>
                         <span className="font-mono tabular-nums">{gate.durationMs} ms</span>
                       </div>
@@ -367,11 +325,11 @@ export function Phase8HardeningView({
                 </button>
 
                 {isExpanded && (
-                  <div className="border-t border-[#D8E2EC] divide-y divide-[#E8EEF5] bg-[#F8FAFC]">
+                  <div className="border-t border-[#EEF2F6] divide-y divide-[#EEF2F6] bg-[#FAFBFD]">
                     {gate.assertions.map((assertion, idx) => (
                       <div
                         key={idx}
-                        className="px-5 py-3 flex items-start justify-between gap-4 text-xs"
+                        className="px-5 py-3.5 flex items-start justify-between gap-4 text-[12.5px]"
                       >
                         <div className="flex items-start gap-2.5 min-w-0">
                           {assertion.passed ? (
@@ -381,12 +339,12 @@ export function Phase8HardeningView({
                           )}
                           <div className="min-w-0">
                             <div className="font-semibold text-[#0F172A]">{assertion.check}</div>
-                            <div className="text-[#54657E] mt-0.5">{assertion.message}</div>
+                            <div className="text-[#64748B] mt-0.5">{assertion.message}</div>
                           </div>
                         </div>
                         <span
                           className={`font-mono text-[11px] font-bold shrink-0 ${
-                            assertion.passed ? 'text-emerald-700' : 'text-[#E03616]'
+                            assertion.passed ? 'text-emerald-700' : 'text-[#C42B0F]'
                           }`}
                         >
                           {assertion.passed ? 'PASS' : 'FAIL'}
@@ -395,118 +353,111 @@ export function Phase8HardeningView({
                     ))}
                   </div>
                 )}
-              </div>
+              </Surface>
             );
           })}
         </div>
       )}
 
-      {/* TAB 2: PRODUCTION AIR-GAP VERIFICATION */}
       {activeTab === 'airgap' && (
-        <div className="space-y-5">
-          <div className="rounded-xl border border-[#D8E2EC] bg-white p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E8EEF5] pb-4">
-              <div>
-                <h2 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                  <Lock size={16} className="text-[#E03616]" />
-                  eTIMS Air-Gap Environment &amp; Dual-Step Certification Control
-                </h2>
-                <p className="text-xs text-[#54657E] mt-1">
-                  Verifies that Sandbox mode and non-production deployments cannot dispatch traffic to <span className="font-mono">{KRA_ENDPOINTS.PRODUCTION}</span>.
-                </p>
-              </div>
+        <Surface padded className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF2F6] pb-4">
+            <div>
+              <h2 className="text-[15px] font-semibold text-[#0F172A] flex items-center gap-2">
+                <Lock size={16} className="text-[#E03616]" />
+                eTIMS Air-Gap Environment &amp; Certification Control
+              </h2>
+              <p className="text-[12.5px] text-[#64748B] mt-1">
+                Verifies that Sandbox mode and non-production deployments cannot dispatch traffic to{' '}
+                <span className="font-mono text-[#0F172A]">{KRA_ENDPOINTS.PRODUCTION}</span>.
+              </p>
+            </div>
 
-              <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Button variant="outline" size="sm" onClick={handleRunAirGapProbe}>
+                Run Network Probes
+              </Button>
+              {isSandbox ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setIsProductionModalOpen(true)}
+                  className="flex items-center gap-1.5"
+                >
+                  <KeyRound size={14} /> Dual-Step Unlock...
+                </Button>
+              ) : (
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={handleRunAirGapProbe}
-                  className="text-xs bg-white whitespace-nowrap shrink-0"
+                  onClick={onLockSandbox}
+                  className="flex items-center gap-1.5"
                 >
-                  Run Network Lock Probes
+                  <ShieldCheck size={14} className="text-emerald-700" /> Re-Engage Lock
                 </Button>
-                {isSandbox ? (
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => setIsProductionModalOpen(true)}
-                    className="flex items-center gap-1.5 text-xs whitespace-nowrap shrink-0"
-                  >
-                    <KeyRound size={14} /> Dual-Step Unlock...
-                  </Button>
-                ) : (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onLockSandbox}
-                    className="flex items-center gap-1.5 text-xs bg-white whitespace-nowrap shrink-0"
-                  >
-                    <ShieldCheck size={14} className="text-emerald-700" /> Re-Engage Sandbox Lock
-                  </Button>
-                )}
-              </div>
+              )}
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div className="p-3.5 rounded-lg border border-[#D8E2EC] bg-[#F8FAFC]">
-                <div className="text-[#64748B]">Current Mode</div>
-                <div className="mt-1 font-mono font-bold text-[#0F172A]">
-                  {isSandbox ? 'SANDBOX (ISOLATED)' : 'PRODUCTION (LIVE)'}
-                </div>
-              </div>
-              <div className="p-3.5 rounded-lg border border-[#D8E2EC] bg-[#F8FAFC]">
-                <div className="text-[#64748B]">Super Admin Certified</div>
-                <div className="mt-1 font-mono font-bold text-[#0F172A]">
-                  {airGapStatus.superAdminCertified ? 'TRUE (VERIFIED)' : 'FALSE (LOCKED)'}
-                </div>
-              </div>
-              <div className="p-3.5 rounded-lg border border-[#D8E2EC] bg-[#F8FAFC]">
-                <div className="text-[#64748B]">Active Endpoint Target</div>
-                <div className="mt-1 font-mono text-[11px] text-[#0F172A] truncate">
-                  {isSandbox ? KRA_ENDPOINTS.SANDBOX : airGapStatus.activeEndpointUrl}
-                </div>
-              </div>
-            </div>
-
-            {probeResults && (
-              <div className="border-t border-[#E8EEF5] pt-4 space-y-2">
-                <div className="text-xs font-bold text-[#0F172A]">
-                  Outbound Endpoint Validation Probe Results
-                </div>
-                <div className="divide-y divide-[#E8EEF5] rounded-lg border border-[#D8E2EC] overflow-hidden">
-                  {probeResults.map((probe, idx) => (
-                    <div key={idx} className="p-3 bg-white flex items-start justify-between gap-4 text-xs">
-                      <div className="min-w-0">
-                        <div className="font-semibold text-[#0F172A]">{probe.label}</div>
-                        <div className="text-[11px] text-[#54657E] mt-0.5">{probe.reason}</div>
-                      </div>
-                      <Badge
-                        variant={probe.allowed ? 'success' : 'sandbox'}
-                        className="shrink-0"
-                      >
-                        {probe.allowed ? 'PERMITTED' : 'BLOCKED'}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
-        </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[12.5px]">
+            <div className="p-4 rounded-xl border border-[#EEF2F6] bg-[#F8FAFC]">
+              <div className="text-[#64748B]">Current Mode</div>
+              <div className="mt-1 font-mono font-semibold text-[#0F172A]">
+                {isSandbox ? 'SANDBOX (ISOLATED)' : 'PRODUCTION (LIVE)'}
+              </div>
+            </div>
+            <div className="p-4 rounded-xl border border-[#EEF2F6] bg-[#F8FAFC]">
+              <div className="text-[#64748B]">Super Admin Certified</div>
+              <div className="mt-1 font-mono font-semibold text-[#0F172A]">
+                {airGapStatus.superAdminCertified ? 'TRUE (VERIFIED)' : 'FALSE (LOCKED)'}
+              </div>
+            </div>
+            <div className="p-4 rounded-xl border border-[#EEF2F6] bg-[#F8FAFC]">
+              <div className="text-[#64748B]">Active Endpoint Target</div>
+              <div className="mt-1 font-mono text-[11.5px] text-[#0F172A] truncate">
+                {isSandbox ? KRA_ENDPOINTS.SANDBOX : airGapStatus.activeEndpointUrl}
+              </div>
+            </div>
+          </div>
+
+          {probeResults && (
+            <div className="border-t border-[#EEF2F6] pt-4 space-y-2.5">
+              <div className="text-[13px] font-semibold text-[#0F172A]">
+                Outbound endpoint validation probe results
+              </div>
+              <div className="divide-y divide-[#EEF2F6] rounded-xl border border-[#EEF2F6] overflow-hidden">
+                {probeResults.map((probe, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3.5 bg-white flex flex-wrap items-start justify-between gap-3 text-[12.5px]"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[#0F172A]">{probe.label}</div>
+                      <div className="text-[12px] text-[#64748B] mt-0.5">{probe.reason}</div>
+                    </div>
+                    <Badge variant={probe.allowed ? 'success' : 'sandbox'} className="shrink-0">
+                      {probe.allowed ? 'PERMITTED' : 'BLOCKED'}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Surface>
       )}
 
-      {/* TAB 3: DEMO SEEDING & 12-ROLE ACCOUNT DIRECTORY */}
       {activeTab === 'seeding' && (
         <div className="space-y-5">
-          <div className="rounded-xl border border-[#D8E2EC] bg-white p-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E8EEF5] pb-4">
+          <Surface padded className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EEF2F6] pb-4">
               <div>
-                <h2 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
+                <h2 className="text-[15px] font-semibold text-[#0F172A] flex items-center gap-2">
                   <Database size={16} className="text-[#E03616]" />
                   Workspace Seed Manifest &amp; Clean Reset
                 </h2>
-                <p className="text-xs text-[#54657E] mt-1">
-                  {seedManifest.organization} · KRA PIN {seedManifest.kraPin} · CLI command: <span className="font-mono font-semibold">npm run db:seed</span>
+                <p className="text-[12.5px] text-[#64748B] mt-1">
+                  {seedManifest.organization} · KRA PIN {seedManifest.kraPin} · CLI:{' '}
+                  <span className="font-mono font-medium text-[#0F172A]">npm run db:seed</span>
                 </p>
               </div>
 
@@ -516,40 +467,30 @@ export function Phase8HardeningView({
                     variant="outline"
                     size="sm"
                     onClick={() => setConfirmReset(true)}
-                    className="flex items-center gap-1.5 text-xs bg-white whitespace-nowrap shrink-0"
+                    className="flex items-center gap-1.5"
                   >
                     <RotateCcw size={14} /> Reset Demo Workspace
                   </Button>
                 ) : (
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={handleExecuteReset}
-                      className="text-xs bg-[#E03616] whitespace-nowrap shrink-0"
-                    >
-                      Confirm Reset All Stores
+                  <>
+                    <Button variant="primary" size="sm" onClick={handleExecuteReset}>
+                      Confirm Reset
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setConfirmReset(false)}
-                      className="text-xs bg-white whitespace-nowrap shrink-0"
-                    >
+                    <Button variant="outline" size="sm" onClick={() => setConfirmReset(false)}>
                       Cancel
                     </Button>
-                  </div>
+                  </>
                 )}
               </div>
             </div>
 
             {resetNotice && (
-              <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900 font-medium">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[12.5px] text-emerald-900 font-medium">
                 {resetNotice}
               </div>
             )}
 
-            <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {[
                 { label: 'Branches', val: seedManifest.counts.branches },
                 { label: 'RBAC Users', val: seedManifest.counts.users },
@@ -564,50 +505,49 @@ export function Phase8HardeningView({
                 { label: 'eTIMS Queue', val: seedManifest.counts.etimsQueueItems },
                 { label: 'Automation Rules', val: seedManifest.counts.automationRules },
               ].map((stat) => (
-                <div key={stat.label} className="p-3 rounded-lg border border-[#E8EEF5] bg-[#F8FAFC]">
-                  <div className="text-[11px] text-[#64748B]">{stat.label}</div>
-                  <div className="mt-0.5 text-lg font-bold font-mono tabular-nums text-[#0F172A]">
+                <div
+                  key={stat.label}
+                  className="p-3.5 rounded-xl border border-[#EEF2F6] bg-[#F8FAFC]"
+                >
+                  <div className="text-[11.5px] text-[#64748B]">{stat.label}</div>
+                  <div className="mt-0.5 text-[18px] font-bold font-mono tabular-nums text-[#0F172A]">
                     {stat.val}
                   </div>
                 </div>
               ))}
             </div>
-          </div>
+          </Surface>
 
-          <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#D8E2EC] bg-[#F8FAFC] flex items-center justify-between">
-              <div className="text-xs font-bold text-[#0F172A] flex items-center gap-2">
-                <Users size={15} className="text-[#E03616]" />
-                12 Provisioned RBAC Demo Personas
-              </div>
-              <span className="text-xs text-[#64748B]">Click Simulate Role to switch active session</span>
-            </div>
-
+          <Surface>
+            <SurfaceHeader
+              title="12 provisioned RBAC demo personas"
+              description="Select Simulate Role to switch the active session perspective."
+            />
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#D8E2EC] bg-[#F8FAFC] text-[11px] font-bold text-[#334155]">
+              <table className="enterprise-table">
+                <thead>
                   <tr>
-                    <th className="py-2.5 px-4">Role</th>
-                    <th className="py-2.5 px-4">Full Name</th>
-                    <th className="py-2.5 px-4">Email</th>
-                    <th className="py-2.5 px-4">Title</th>
-                    <th className="py-2.5 px-4 text-right">Session Action</th>
+                    <th>Role</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Title</th>
+                    <th className="text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E8EEF5]">
+                <tbody>
                   {allUsers.map((u) => {
                     const isCurrent = u.userId === currentUser.userId;
                     return (
-                      <tr key={u.userId} className="hover:bg-[#F8FAFC] transition-colors">
-                        <td className="py-2.5 px-4 font-mono font-bold text-[#0F172A]">
+                      <tr key={u.userId}>
+                        <td className="font-mono font-semibold text-[#0F172A] whitespace-nowrap">
                           {u.role}
                         </td>
-                        <td className="py-2.5 px-4 font-semibold text-[#0F172A]">
+                        <td className="font-semibold text-[#0F172A] whitespace-nowrap">
                           {u.fullName}
                         </td>
-                        <td className="py-2.5 px-4 font-mono text-[#54657E]">{u.email}</td>
-                        <td className="py-2.5 px-4 text-[#54657E]">{u.title}</td>
-                        <td className="py-2.5 px-4 text-right">
+                        <td className="font-mono text-[#64748B] whitespace-nowrap">{u.email}</td>
+                        <td className="text-[#475569]">{u.title}</td>
+                        <td className="text-right whitespace-nowrap">
                           {isCurrent ? (
                             <Badge variant="bloodOrange">Active Session</Badge>
                           ) : (
@@ -615,7 +555,7 @@ export function Phase8HardeningView({
                               variant="outline"
                               size="sm"
                               onClick={() => onSwitchUser(u)}
-                              className="text-xs py-1 px-2.5 bg-white whitespace-nowrap shrink-0"
+                              className="h-7 px-2.5 text-[11.5px]"
                             >
                               Simulate Role
                             </Button>
@@ -627,7 +567,7 @@ export function Phase8HardeningView({
                 </tbody>
               </table>
             </div>
-          </div>
+          </Surface>
         </div>
       )}
 

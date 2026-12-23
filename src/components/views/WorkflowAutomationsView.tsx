@@ -4,24 +4,22 @@ import {
   Play,
   CheckCircle2,
   AlertTriangle,
-  Clock,
   Plus,
   Shield,
-  Layers,
   Search,
-  Filter,
   Eye,
   RefreshCw,
   Bell,
   Mail,
   FileText,
-  Sliders,
-  Check,
-  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { Surface } from '@/components/ui/Surface';
+import { SectionTabs } from '@/components/ui/SectionTabs';
 import {
   AutomationRule,
   AutomationExecutionLog,
@@ -48,7 +46,6 @@ export function WorkflowAutomationsView({
   onRunEngine,
   onCreateRule,
   onRunSingleRule,
-  userRole,
   userFullName,
 }: WorkflowAutomationsViewProps) {
   const [activeTab, setActiveTab] = useState<'RULES' | 'LOGS'>('RULES');
@@ -58,13 +55,12 @@ export function WorkflowAutomationsView({
   const [searchQuery, setSearchQuery] = useState('');
   const [isScanning, setIsScanning] = useState(false);
 
-  // Form State for New Rule
   const [ruleName, setRuleName] = useState('');
   const [ruleDesc, setRuleDesc] = useState('');
   const [ruleTrigger, setRuleTrigger] = useState<AutomationTrigger>('STOCK_BELOW_REORDER');
-  const [conditionField, setConditionField] = useState('quantityOnHand');
-  const [conditionOp, setConditionOp] = useState<'EQUALS' | 'LESS_EQUAL' | 'GREATER_THAN'>('LESS_EQUAL');
-  const [conditionVal, setConditionVal] = useState('reorderLevel');
+  const [conditionField] = useState('quantityOnHand');
+  const [conditionOp] = useState<'EQUALS' | 'LESS_EQUAL' | 'GREATER_THAN'>('LESS_EQUAL');
+  const [conditionVal] = useState('reorderLevel');
   const [ruleAction, setRuleAction] = useState<AutomationActionType>('IN_APP_NOTIFICATION');
   const [targetRole, setTargetRole] = useState<UserRole | 'ALL'>('ALL');
 
@@ -120,261 +116,205 @@ export function WorkflowAutomationsView({
   const totalExecutions = rules.reduce((sum, r) => sum + r.executionCount, 0);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Header & Global Action Trigger */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#D8E2EC] pb-4">
-        <div>
-          <div className="flex items-center space-x-2">
-            <span className="h-2 w-2 rounded-full bg-[#E03616]" />
-            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl">
-              Event-Driven Workflow Automation
-            </h1>
-            <Badge variant="bloodOrange" className="text-[10px]">
-              ENGINE ACTIVE
-            </Badge>
-          </div>
-          <p className="text-xs text-[#64748B] mt-1">
-            Trigger-condition-action workflow engine continuously orchestrating inventory replenishment, debt escalation, and executive gatekeeping.
-          </p>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        kicker="Business Intelligence"
+        meta={`${activeRulesCount} active rules`}
+        title="Workflow Automations"
+        description="Trigger-condition-action rules orchestrating inventory replenishment, debt escalation, and executive approvals."
+        actions={
+          <>
+            <Button variant="outline" size="sm" onClick={() => setIsCreateModalOpen(true)}>
+              <Plus size={14} />
+              <span>Create Rule</span>
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleManualScan}
+              disabled={isScanning}
+            >
+              <RefreshCw size={13} className={isScanning ? 'animate-spin' : ''} />
+              <span>{isScanning ? 'Evaluating...' : 'Run All Rules'}</span>
+            </Button>
+          </>
+        }
+      />
 
-        {/* Action Buttons */}
-        <div className="flex items-center space-x-2.5">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center space-x-1.5 text-xs text-[#1B2436] border-[#D8E2EC] hover:bg-[#F0F4F8]"
-          >
-            <Plus size={14} className="text-[#E03616]" />
-            <span>Create Rule</span>
-          </Button>
-
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleManualScan}
-            disabled={isScanning}
-            className="flex items-center space-x-1.5 text-xs bg-[#1B2436] text-white hover:bg-[#243048]"
-          >
-            <RefreshCw size={13} className={`text-[#E03616] ${isScanning ? 'animate-spin' : ''}`} />
-            <span>{isScanning ? 'Evaluating Rules...' : 'Run All Rules Now'}</span>
-          </Button>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <KpiCard
+          emphasis="slate"
+          label="Active rules"
+          value={activeRulesCount}
+          context={`of ${rules.length} configured`}
+          icon={<Zap size={16} />}
+        />
+        <KpiCard
+          label="Total rule executions"
+          value={totalExecutions}
+          context="Evaluated across modules"
+          icon={<Play size={16} />}
+        />
+        <KpiCard
+          label="Execution logs"
+          value={logs.length}
+          context="Recorded audit entries"
+          icon={<FileText size={16} />}
+        />
+        <KpiCard
+          label="Runner status"
+          value="Ready"
+          delta="Local event engine"
+          deltaTone="positive"
+          icon={<CheckCircle2 size={16} />}
+        />
       </div>
 
-      {/* Metric Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Active Rules</div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-slate-900">{activeRulesCount}</span>
-            <span className="text-xs text-slate-500">of {rules.length} total</span>
-          </div>
-        </div>
+      <SectionTabs
+        variant="underline"
+        activeId={activeTab}
+        onChange={setActiveTab}
+        items={[
+          { id: 'RULES', label: 'Automation Rules', count: rules.length },
+          { id: 'LOGS', label: 'Execution History', count: logs.length },
+        ]}
+      />
 
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Rule Executions</div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-slate-900">{totalExecutions}</span>
-            <span className="text-xs text-[#10B981] font-semibold">Live Event Bus</span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Execution Logs Captured</div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-slate-900">{logs.length}</span>
-            <span className="text-xs text-slate-500">events logged</span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Engine Status</div>
-          <div className="mt-1 flex items-center gap-1.5 text-xs text-[#10B981] font-bold">
-            <CheckCircle2 size={16} />
-            <span>CRON RUNNER READY</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="flex border-b border-[#D8E2EC]">
-        <button
-          onClick={() => setActiveTab('RULES')}
-          className={`pb-3 px-4 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-b-2 ${
-            activeTab === 'RULES'
-              ? 'border-[#E03616] text-[#0F172A]'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          Active Automation Rules ({rules.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('LOGS')}
-          className={`pb-3 px-4 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-b-2 ${
-            activeTab === 'LOGS'
-              ? 'border-[#E03616] text-[#0F172A]'
-              : 'border-transparent text-slate-500 hover:text-slate-900'
-          }`}
-        >
-          Execution History & Logs ({logs.length})
-        </button>
-      </div>
-
-      {/* TAB 1: RULES GRID */}
       {activeTab === 'RULES' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {rules.map((rule) => {
-            return (
-              <div
-                key={rule.id}
-                className={`rounded-xl border p-5 bg-white shadow-xs transition-all flex flex-col justify-between ${
-                  rule.isActive ? 'border-[#D8E2EC]' : 'border-[#E2E8F0] opacity-60 bg-[#FAFAFA]'
-                }`}
-              >
-                <div>
-                  {/* Top Bar: Trigger Badge & Toggle */}
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1 rounded bg-[#F0F4F8] px-2 py-0.5 text-[10px] font-mono font-bold text-[#1B2436] border border-[#D8E2EC]">
-                      <Zap size={11} className="text-[#E03616]" />
-                      {rule.trigger}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {rules.map((rule) => (
+            <Surface
+              key={rule.id}
+              padded
+              className={`flex flex-col justify-between transition-all ${
+                rule.isActive ? '' : 'opacity-65 bg-[#F8FAFC]'
+              }`}
+            >
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-mono text-[#64748B]">
+                      {rule.trigger.replace(/_/g, ' ')}
                     </span>
-
-                    {/* Active Toggle Switch */}
-                    <button
-                      onClick={() => onToggleRule(rule.id)}
-                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        rule.isActive ? 'bg-[#1B2436]' : 'bg-slate-300'
-                      }`}
-                      title={rule.isActive ? 'Click to Pause Rule' : 'Click to Activate Rule'}
-                    >
-                      <span
-                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                          rule.isActive ? 'translate-x-4' : 'translate-x-0'
-                        }`}
-                      />
-                    </button>
+                    <h3 className="mt-1 text-[15px] font-semibold text-[#0F172A] leading-snug">
+                      {rule.name}
+                    </h3>
                   </div>
 
-                  {/* Title & Description */}
-                  <h3 className="mt-3 text-sm font-bold text-[#0F172A]">
-                    {rule.name}
-                  </h3>
-                  <p className="mt-1 text-xs text-[#64748B] line-clamp-2 leading-relaxed">
-                    {rule.description}
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onToggleRule(rule.id)}
+                    aria-label={rule.isActive ? `Pause ${rule.name}` : `Activate ${rule.name}`}
+                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
+                      rule.isActive ? 'bg-[#1B2436]' : 'bg-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition duration-200 ${
+                        rule.isActive ? 'translate-x-4' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
 
-                  {/* Trigger Condition Pill */}
-                  <div className="mt-3.5 space-y-2">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Condition Logic
-                    </div>
-                    <div className="rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-2 font-mono text-[11px] text-slate-700">
+                <p className="text-[12.5px] text-[#64748B] leading-relaxed">
+                  {rule.description}
+                </p>
+
+                <div className="space-y-2.5 pt-3 border-t border-[#F1F5F9]">
+                  <div>
+                    <div className="text-[11px] text-[#8393A7] mb-1">Condition</div>
+                    <div className="font-mono text-[11.5px] text-[#1E293B] bg-[#F8FAFC] rounded-lg px-2.5 py-1.5 border border-[#EEF2F6]">
                       {rule.triggerLabel}
                     </div>
-
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-2">
-                      Target Action & Role
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 rounded bg-orange-50 px-2 py-0.5 text-[10px] font-medium text-orange-800 border border-orange-200">
-                        {rule.actionType === 'DRAFT_PURCHASE_REQUISITION' && <FileText size={10} />}
-                        {rule.actionType === 'IN_APP_NOTIFICATION' && <Bell size={10} />}
-                        {rule.actionType === 'EMAIL_DISPATCH' && <Mail size={10} />}
-                        {rule.actionType === 'ESCALATE_TO_EXECUTIVE' && <Shield size={10} />}
-                        {rule.actionType === 'FLAG_HIGH_PRIORITY_TASK' && <AlertTriangle size={10} />}
-                        {rule.actionType}
-                      </span>
-                      <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-mono text-slate-600">
-                        → {rule.targetRole}
-                      </span>
-                    </div>
                   </div>
-                </div>
-
-                {/* Footer Metadata & Run Button */}
-                <div className="mt-5 pt-3 border-t border-[#E8EEF5] flex items-center justify-between text-xs text-[#64748B]">
-                  <div className="text-[10px] font-mono">
-                    <span>Executions: <strong>{rule.executionCount}</strong></span>
-                    {rule.lastExecutedAt && (
-                      <div className="text-slate-400 mt-0.5">Last: {rule.lastExecutedAt.slice(11, 16)}</div>
-                    )}
+                  <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-[#475569]">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#C42B0F]">
+                      {rule.actionType === 'DRAFT_PURCHASE_REQUISITION' && <FileText size={12} />}
+                      {rule.actionType === 'IN_APP_NOTIFICATION' && <Bell size={12} />}
+                      {rule.actionType === 'EMAIL_DISPATCH' && <Mail size={12} />}
+                      {rule.actionType === 'ESCALATE_TO_EXECUTIVE' && <Shield size={12} />}
+                      {rule.actionType === 'FLAG_HIGH_PRIORITY_TASK' && <AlertTriangle size={12} />}
+                      {rule.actionType.replace(/_/g, ' ')}
+                    </span>
+                    <span aria-hidden="true" className="text-[#CBD5E1]">
+                      →
+                    </span>
+                    <span className="font-mono text-[11px] text-[#64748B]">{rule.targetRole}</span>
                   </div>
-
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => onRunSingleRule ? onRunSingleRule(rule) : onRunEngine()}
-                    className="text-xs text-[#1B2436] hover:bg-[#F0F4F8] flex items-center gap-1 px-2 py-1"
-                  >
-                    <Play size={11} className="text-[#E03616]" />
-                    <span>Test Trigger</span>
-                  </Button>
                 </div>
               </div>
-            );
-          })}
+
+              <div className="mt-5 pt-3 border-t border-[#F1F5F9] flex items-center justify-between gap-2 text-[12px]">
+                <span className="text-[#64748B] tabular-nums">
+                  {rule.executionCount} runs
+                  {rule.lastExecutedAt ? ` · Last ${rule.lastExecutedAt.slice(11, 16)}` : ''}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => (onRunSingleRule ? onRunSingleRule(rule) : onRunEngine())}
+                >
+                  <Play size={12} className="text-[#E03616]" />
+                  <span>Test Trigger</span>
+                </Button>
+              </div>
+            </Surface>
+          ))}
         </div>
       )}
 
-      {/* TAB 2: EXECUTION LOGS TABLE */}
       {activeTab === 'LOGS' && (
-        <div className="rounded-xl border border-[#D8E2EC] bg-white shadow-xs overflow-hidden">
-          {/* Filter Bar */}
-          <div className="p-4 border-b border-[#D8E2EC] bg-[#F8FAFC] flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="relative w-full sm:w-72">
-              <Search size={14} className="absolute left-3 top-2.5 text-slate-400" />
+        <Surface>
+          <div className="px-5 py-4 border-b border-[#EEF2F6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="relative w-full sm:w-80">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8393A7]" />
               <input
                 type="text"
                 placeholder="Search log entries, triggers, outputs..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 bg-white border border-[#D8E2EC] rounded-md text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#1B2436]"
+                className="w-full h-9 pl-9 pr-3 bg-[#F8FAFC] border border-[#E6ECF2] rounded-lg text-[12.5px] text-[#0F172A] placeholder-[#8393A7] focus:outline-none focus:border-[#1B2436] focus:bg-white"
               />
             </div>
 
-            <div className="flex items-center space-x-1.5 text-xs w-full sm:w-auto">
-              {(['ALL', 'SUCCESS', 'WARNING', 'SKIPPED'] as const).map((st) => (
-                <button
-                  key={st}
-                  onClick={() => setLogFilter(st)}
-                  className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
-                    logFilter === st
-                      ? 'bg-[#1B2436] text-white'
-                      : 'bg-white border border-[#D8E2EC] text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {st}
-                </button>
-              ))}
-            </div>
+            <SectionTabs
+              variant="segmented"
+              activeId={logFilter}
+              onChange={setLogFilter}
+              items={[
+                { id: 'ALL', label: 'All' },
+                { id: 'SUCCESS', label: 'Success' },
+                { id: 'WARNING', label: 'Warning' },
+                { id: 'SKIPPED', label: 'Skipped' },
+              ]}
+            />
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#D8E2EC] text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-[#F8FAFC]">
+            <table className="enterprise-table">
+              <thead>
                 <tr>
-                  <th className="py-2.5 px-4">Status</th>
-                  <th className="py-2.5 px-4">Rule / Event</th>
-                  <th className="py-2.5 px-4">Trigger Evaluated</th>
-                  <th className="py-2.5 px-4">Execution Summary</th>
-                  <th className="py-2.5 px-4">Triggered By</th>
-                  <th className="py-2.5 px-4 text-right">Timestamp</th>
-                  <th className="py-2.5 px-4 text-center">Inspect</th>
+                  <th>Status</th>
+                  <th>Rule / Event</th>
+                  <th>Trigger</th>
+                  <th>Execution Summary</th>
+                  <th>Initiator</th>
+                  <th className="text-right">Timestamp</th>
+                  <th className="text-center">Inspect</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8EEF5]">
+              <tbody>
                 {filteredLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-400 text-xs">
-                      No automation logs matching filter criteria.
+                    <td colSpan={7} className="py-12 text-center text-[#64748B]">
+                      No automation logs match your filter criteria.
                     </td>
                   </tr>
                 ) : (
                   filteredLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="py-2.5 px-4">
+                    <tr key={log.id}>
+                      <td>
                         <Badge
                           variant={
                             log.status === 'SUCCESS'
@@ -385,33 +325,30 @@ export function WorkflowAutomationsView({
                               ? 'neutral'
                               : 'danger'
                           }
-                          className="text-[10px]"
                         >
                           {log.status}
                         </Badge>
                       </td>
-                      <td className="py-2.5 px-4 font-semibold text-slate-900">
-                        {log.ruleName}
-                      </td>
-                      <td className="py-2.5 px-4 font-mono text-[11px] text-[#1B2436]">
-                        {log.trigger}
-                      </td>
-                      <td className="py-2.5 px-4 text-slate-600 max-w-xs truncate" title={log.details}>
+                      <td className="font-semibold text-[#0F172A]">{log.ruleName}</td>
+                      <td className="font-mono text-[11.5px] text-[#475569]">{log.trigger}</td>
+                      <td
+                        className="text-[#475569] max-w-xs truncate"
+                        title={log.details}
+                      >
                         {log.actionSummary}
                       </td>
-                      <td className="py-2.5 px-4 text-slate-500 text-[11px]">
-                        {log.executedBy}
-                      </td>
-                      <td className="py-2.5 px-4 font-mono text-slate-500 text-right text-[11px]">
+                      <td className="text-[#64748B]">{log.executedBy}</td>
+                      <td className="font-mono text-[11.5px] text-[#64748B] text-right whitespace-nowrap">
                         {log.executedAt}
                       </td>
-                      <td className="py-2.5 px-4 text-center">
+                      <td className="text-center">
                         <button
+                          type="button"
                           onClick={() => setSelectedLog(log)}
-                          className="p-1 rounded text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
-                          title="View Execution Details"
+                          aria-label={`Inspect ${log.ruleName}`}
+                          className="p-1.5 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#EDF2F7] transition-colors cursor-pointer"
                         >
-                          <Eye size={14} />
+                          <Eye size={15} />
                         </button>
                       </td>
                     </tr>
@@ -420,46 +357,46 @@ export function WorkflowAutomationsView({
               </tbody>
             </table>
           </div>
-        </div>
+        </Surface>
       )}
 
-      {/* CREATE NEW RULE MODAL */}
       <Modal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         title="Create New Automation Rule"
+        description="Configure a trigger event, target action, and recipient role."
       >
         <form onSubmit={handleCreateSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Rule Name</label>
+            <label className="block text-[12px] font-medium text-[#334155]">Rule name</label>
             <input
               type="text"
               required
               placeholder="e.g. VIP Client High-Balance Warning"
               value={ruleName}
               onChange={(e) => setRuleName(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D8E2EC] px-3 py-2 text-xs focus:outline-none focus:border-[#1B2436]"
+              className="mt-1.5 w-full rounded-lg border border-[#D8E2EC] px-3 py-2 text-[13px] focus:outline-none focus:border-[#1B2436]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Description</label>
+            <label className="block text-[12px] font-medium text-[#334155]">Description</label>
             <textarea
               rows={2}
               placeholder="Brief explanation of when this rule fires and what action it takes..."
               value={ruleDesc}
               onChange={(e) => setRuleDesc(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#D8E2EC] px-3 py-2 text-xs focus:outline-none focus:border-[#1B2436]"
+              className="mt-1.5 w-full rounded-lg border border-[#D8E2EC] px-3 py-2 text-[13px] focus:outline-none focus:border-[#1B2436]"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Trigger Event</label>
+              <label className="block text-[12px] font-medium text-[#334155]">Trigger event</label>
               <select
                 value={ruleTrigger}
                 onChange={(e) => setRuleTrigger(e.target.value as AutomationTrigger)}
-                className="mt-1 w-full rounded-md border border-[#D8E2EC] px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:border-[#1B2436]"
+                className="mt-1.5 w-full rounded-lg border border-[#D8E2EC] px-3 py-2 text-[12.5px] bg-white focus:outline-none focus:border-[#1B2436]"
               >
                 <option value="STOCK_BELOW_REORDER">Inventory Stock &lt;= Reorder Level</option>
                 <option value="INVOICE_OVERDUE_15D">Invoice Overdue &gt; 15 Days</option>
@@ -471,11 +408,11 @@ export function WorkflowAutomationsView({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Action Type</label>
+              <label className="block text-[12px] font-medium text-[#334155]">Action type</label>
               <select
                 value={ruleAction}
                 onChange={(e) => setRuleAction(e.target.value as AutomationActionType)}
-                className="mt-1 w-full rounded-md border border-[#D8E2EC] px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:border-[#1B2436]"
+                className="mt-1.5 w-full rounded-lg border border-[#D8E2EC] px-3 py-2 text-[12.5px] bg-white focus:outline-none focus:border-[#1B2436]"
               >
                 <option value="IN_APP_NOTIFICATION">In-App Banner Notification</option>
                 <option value="EMAIL_DISPATCH">Email Notification Dispatch</option>
@@ -487,11 +424,11 @@ export function WorkflowAutomationsView({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Target Role</label>
+            <label className="block text-[12px] font-medium text-[#334155]">Target role</label>
             <select
               value={targetRole}
               onChange={(e) => setTargetRole(e.target.value as UserRole | 'ALL')}
-              className="mt-1 w-full rounded-md border border-[#D8E2EC] px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:border-[#1B2436]"
+              className="mt-1.5 w-full rounded-lg border border-[#D8E2EC] px-3 py-2 text-[12.5px] bg-white focus:outline-none focus:border-[#1B2436]"
             >
               <option value="ALL">All Authorized Users</option>
               <option value="SUPER_ADMIN">SUPER_ADMIN (CEO / Director)</option>
@@ -503,32 +440,26 @@ export function WorkflowAutomationsView({
             </select>
           </div>
 
-          <div className="flex justify-end space-x-2 pt-3 border-t border-[#E8EEF5]">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setIsCreateModalOpen(false)}
-            >
+          <div className="flex justify-end gap-2 pt-4 border-t border-[#EEF2F6]">
+            <Button type="button" variant="outline" size="sm" onClick={() => setIsCreateModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" size="sm" className="bg-[#1B2436] text-white">
-              Save & Activate Rule
+            <Button type="submit" variant="primary" size="sm">
+              Save &amp; Activate Rule
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* INSPECT LOG MODAL */}
       {selectedLog && (
         <Modal
           isOpen={true}
           onClose={() => setSelectedLog(null)}
           title={`Execution Details: ${selectedLog.ruleName}`}
         >
-          <div className="space-y-3 text-xs">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E8EEF5]">
-              <span className="font-semibold text-slate-500">Status</span>
+          <div className="space-y-3.5 text-[12.5px]">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[#F1F5F9]">
+              <span className="text-[#64748B]">Status</span>
               <Badge
                 variant={
                   selectedLog.status === 'SUCCESS'
@@ -541,42 +472,32 @@ export function WorkflowAutomationsView({
                 {selectedLog.status}
               </Badge>
             </div>
-
-            <div className="flex items-center justify-between pb-2 border-b border-[#E8EEF5]">
-              <span className="font-semibold text-slate-500">Trigger Evaluated</span>
-              <span className="font-mono font-bold text-slate-900">{selectedLog.trigger}</span>
+            <div className="flex items-center justify-between pb-2.5 border-b border-[#F1F5F9]">
+              <span className="text-[#64748B]">Trigger</span>
+              <span className="font-mono font-semibold text-[#0F172A]">{selectedLog.trigger}</span>
             </div>
-
-            <div className="flex items-center justify-between pb-2 border-b border-[#E8EEF5]">
-              <span className="font-semibold text-slate-500">Execution Time</span>
-              <span className="font-mono text-slate-800">{selectedLog.executedAt}</span>
+            <div className="flex items-center justify-between pb-2.5 border-b border-[#F1F5F9]">
+              <span className="text-[#64748B]">Executed at</span>
+              <span className="font-mono text-[#334155]">{selectedLog.executedAt}</span>
             </div>
-
-            <div className="flex items-center justify-between pb-2 border-b border-[#E8EEF5]">
-              <span className="font-semibold text-slate-500">Initiator</span>
-              <span className="text-slate-800">{selectedLog.executedBy}</span>
+            <div className="flex items-center justify-between pb-2.5 border-b border-[#F1F5F9]">
+              <span className="text-[#64748B]">Initiator</span>
+              <span className="text-[#334155]">{selectedLog.executedBy}</span>
             </div>
-
-            <div className="space-y-1 pt-1">
-              <span className="font-semibold text-slate-700">Detailed Findings</span>
-              <div className="rounded-md border border-[#D8E2EC] bg-[#F8FAFC] p-3 text-slate-800 leading-relaxed font-sans">
+            <div className="space-y-1.5 pt-1">
+              <span className="font-medium text-[#334155]">Findings</span>
+              <div className="rounded-xl border border-[#E6ECF2] bg-[#F8FAFC] p-3.5 text-[#334155] leading-relaxed">
                 {selectedLog.details}
               </div>
             </div>
-
-            <div className="space-y-1 pt-1">
-              <span className="font-semibold text-slate-700">Action Dispatched</span>
-              <div className="rounded-md border border-orange-200 bg-orange-50/50 p-2.5 text-orange-950 font-medium">
+            <div className="space-y-1.5 pt-1">
+              <span className="font-medium text-[#334155]">Action dispatched</span>
+              <div className="rounded-xl border border-[#E03616]/20 bg-[#E03616]/[0.05] p-3 text-[#7C2D12] font-medium">
                 {selectedLog.actionSummary}
               </div>
             </div>
-
             <div className="flex justify-end pt-3">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setSelectedLog(null)}
-              >
+              <Button variant="outline" size="sm" onClick={() => setSelectedLog(null)}>
                 Close
               </Button>
             </div>

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Shield, Check, X, UserCheck } from 'lucide-react';
+import { Check, Minus, UserCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Surface } from '@/components/ui/Surface';
 import { UserRole, SystemModule, ActionType } from '@/types';
 import { ROLE_PERMISSIONS, ROLE_METADATA } from '@/modules/auth/rbac';
 
@@ -51,77 +53,70 @@ export function RbacMatrixView({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
-              <Shield className="text-[#E03616]" size={22} />
-              12-Role RBAC Specification & Governance Matrix
-            </h1>
-            <Badge variant="slateBlue">Security Architecture</Badge>
-          </div>
-          <p className="mt-1 text-xs text-[#54657E]">
-            Authoritative operational access boundaries spanning 12 standardized enterprise roles and 10 ERP subsystems.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
+      <PageHeader
+        kicker="System Governance & Audit"
+        meta="12 roles · 10 subsystems"
+        title="RBAC Permissions Matrix"
+        description="Authoritative operational access boundaries across all standardized enterprise roles and functional subsystems."
+        actions={
           <Button
             variant="primary"
             size="sm"
             onClick={onOpenRoleSwitcher}
-            className="flex items-center gap-1.5 text-xs font-semibold"
+            className="flex items-center gap-1.5"
           >
-            <UserCheck size={14} /> Switch Active Test Role ({currentRole})
+            <UserCheck size={14} /> Switch Role ({ROLE_METADATA[currentRole]?.label || currentRole})
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Role filter segmented control in 30% Slate Blue */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 bg-white p-2 rounded-xl border border-[#D8E2EC] shadow-xs">
+      <Surface className="p-2.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
         <button
+          type="button"
           onClick={() => setSelectedRoleFilter('ALL')}
-          className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+          className={`px-3 py-1.5 text-[12px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             selectedRoleFilter === 'ALL'
-              ? 'bg-[#1B2436] text-white'
-              : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5]'
+              ? 'bg-[#141D2E] text-white'
+              : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9]'
           }`}
         >
-          All 12 Roles Matrix
+          All 12 Roles
         </button>
         {ALL_ROLES.map((role) => (
           <button
             key={role}
+            type="button"
             onClick={() => setSelectedRoleFilter(role)}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`px-3 py-1.5 text-[12px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               selectedRoleFilter === role
-                ? 'bg-[#1B2436] text-white'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5]'
+                ? 'bg-[#141D2E] text-white'
+                : 'text-[#64748B] hover:text-[#0F172A] hover:bg-[#F1F5F9]'
             }`}
           >
             {ROLE_METADATA[role].label}
           </button>
         ))}
-      </div>
+      </Surface>
 
-      {/* Matrix Table */}
-      <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
+      <Surface>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#1B2436] border-b border-[#2D3A52] text-[11px] font-bold text-white uppercase tracking-wider sticky top-0">
+          <table className="w-full text-left text-[12.5px] border-collapse">
+            <thead className="bg-[#111827] text-[11px] font-semibold text-slate-200 uppercase tracking-wider">
               <tr>
-                <th className="py-3 px-4 w-52 bg-[#1B2436] border-r border-[#2D3A52]">
+                <th className="py-3.5 px-4 min-w-[190px] bg-[#111827] border-r border-white/[0.08] sticky left-0 z-10">
                   Enterprise Role
                 </th>
                 {ALL_MODULES.map((mod) => (
-                  <th key={mod} className="py-3 px-3 text-center whitespace-nowrap min-w-28 text-slate-200">
+                  <th
+                    key={mod}
+                    className="py-3.5 px-3 text-center whitespace-nowrap min-w-[116px] text-slate-300"
+                  >
                     {mod.replace('_', ' ')}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D8E2EC] text-[#334155]">
+            <tbody className="divide-y divide-[#EEF2F6]">
               {displayedRoles.map((role) => {
                 const meta = ROLE_METADATA[role];
                 const isCurrent = role === currentRole;
@@ -130,23 +125,21 @@ export function RbacMatrixView({
                   <tr
                     key={role}
                     className={`transition-colors ${
-                      isCurrent
-                        ? 'bg-[#F0F4F8] border-l-3 border-[#E03616]'
-                        : 'hover:bg-[#F8FAFC]'
+                      isCurrent ? 'bg-[#F3F6FA]' : 'hover:bg-[#FAFBFD]'
                     }`}
                   >
-                    <td className="py-3 px-4 font-medium border-r border-[#D8E2EC] bg-white">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#0F172A] text-xs">{meta.label}</span>
-                        {isCurrent && (
-                          <Badge variant="bloodOrange" className="text-[9px] py-0 px-1 font-bold">
-                            Current
-                          </Badge>
-                        )}
+                    <td
+                      className={`py-3 px-4 border-r border-[#EEF2F6] sticky left-0 z-10 ${
+                        isCurrent ? 'bg-[#F3F6FA]' : 'bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-[#0F172A] text-[12.5px]">
+                          {meta.label}
+                        </span>
+                        {isCurrent && <Badge variant="bloodOrange">Active</Badge>}
                       </div>
-                      <div className="text-[10px] text-[#64748B] font-mono mt-0.5">
-                        {role}
-                      </div>
+                      <div className="text-[11px] text-[#64748B] font-mono mt-0.5">{role}</div>
                     </td>
 
                     {ALL_MODULES.map((mod) => {
@@ -157,34 +150,31 @@ export function RbacMatrixView({
                       const hasApprove = actions.includes('APPROVE');
 
                       return (
-                        <td
-                          key={mod}
-                          className="py-2.5 px-2 text-center align-middle"
-                        >
+                        <td key={mod} className="py-3 px-2 text-center align-middle">
                           {hasAccess ? (
                             <div className="inline-flex flex-col items-center gap-1">
-                              <span className="inline-flex items-center text-[#1B2436] text-[10px] font-mono font-bold bg-[#E8EEF5] px-1.5 py-0.5 rounded border border-[#D8E2EC]">
-                                <Check size={11} className="mr-0.5" /> VIEW
+                              <span className="inline-flex items-center gap-0.5 text-[#141D2E] text-[10.5px] font-mono font-semibold">
+                                <Check size={12} className="text-emerald-600" /> VIEW
                               </span>
                               {hasGl && (
-                                <span className="text-[9px] font-mono text-white bg-[#1B2436] px-1 py-0.2 rounded font-semibold">
+                                <span className="text-[10px] font-mono text-white bg-[#141D2E] px-1.5 py-0.5 rounded font-medium">
                                   POST_GL
                                 </span>
                               )}
                               {hasTax && (
-                                <span className="text-[9px] font-mono text-[#E03616] bg-[#E03616]/10 border border-[#E03616]/30 px-1 py-0.2 rounded font-bold">
+                                <span className="text-[10px] font-mono text-[#C42B0F] bg-[#E03616]/[0.09] px-1.5 py-0.5 rounded font-semibold">
                                   TRANSMIT
                                 </span>
                               )}
                               {hasApprove && !hasGl && !hasTax && (
-                                <span className="text-[9px] font-mono text-[#334155] bg-[#F1F5F9] border border-[#D8E2EC] px-1 py-0.2 rounded font-semibold">
+                                <span className="text-[10px] font-mono text-[#475569] bg-[#EDF2F7] px-1.5 py-0.5 rounded font-medium">
                                   APPROVE
                                 </span>
                               )}
                             </div>
                           ) : (
-                            <span className="inline-flex items-center text-[#94A3B8]">
-                              <X size={13} />
+                            <span className="inline-flex items-center text-[#CBD5E1]">
+                              <Minus size={14} />
                             </span>
                           )}
                         </td>
@@ -197,20 +187,20 @@ export function RbacMatrixView({
           </table>
         </div>
 
-        <div className="p-3 bg-[#F8FAFC] border-t border-[#D8E2EC] text-xs text-[#54657E] flex flex-wrap items-center justify-between gap-3 font-mono">
+        <div className="px-5 py-3.5 bg-[#FAFBFD] border-t border-[#EEF2F6] text-[12px] text-[#64748B] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1 text-[#1B2436] font-semibold">
-              <Check size={12} /> Authorized Access Scope
+            <span className="inline-flex items-center gap-1 text-[#141D2E] font-medium">
+              <Check size={13} className="text-emerald-600" /> Authorized scope
             </span>
-            <span className="flex items-center gap-1 text-[#94A3B8]">
-              <X size={12} /> Air-Gapped Forbidden Access
+            <span className="inline-flex items-center gap-1 text-[#94A3B8]">
+              <Minus size={13} /> Restricted
             </span>
           </div>
-          <div>
-            12 Roles × 10 Subsystems × 7 Granular Action Scopes
-          </div>
+          <span className="font-mono text-[11.5px]">
+            12 roles × 10 subsystems × 7 granular actions
+          </span>
         </div>
-      </div>
+      </Surface>
     </div>
   );
 }

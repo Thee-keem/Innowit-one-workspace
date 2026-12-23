@@ -214,7 +214,7 @@ export function CreateInvoiceModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Issue / Invoice Date <span className="text-[#E03616]">*</span>

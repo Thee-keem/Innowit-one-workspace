@@ -9,16 +9,14 @@ import {
   Search,
   Pin,
   Lock,
-  Globe,
   Users,
-  Radio,
-  Download,
-  Tag,
-  Paperclip,
-  Share2,
+  CheckCircle2,
+  X,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { SectionTabs } from '@/components/ui/SectionTabs';
+import { Surface } from '@/components/ui/Surface';
 import {
   UserRole,
   ChannelRecord,
@@ -26,7 +24,6 @@ import {
   ThreadReplyRecord,
   WorkspaceFile,
   SharedNoteRecord,
-  HuddleSessionRecord,
 } from '@/types';
 import {
   loadCollaborationState,
@@ -59,12 +56,10 @@ export function CollaborationView({
   currentPath = '/collaboration',
   onNavigate,
 }: CollaborationViewProps) {
-  // Global hydrated collaboration state from LocalStorage
   const [collabState, setCollabState] = useState<CollaborationState>(() =>
     loadCollaborationState()
   );
 
-  // Active sub-tab derived from URL or state
   const getTabFromPath = (path: string): CollaborationTab => {
     if (path.includes('/notes')) return 'notes';
     if (path.includes('/files')) return 'files';
@@ -75,12 +70,10 @@ export function CollaborationView({
     getTabFromPath(currentPath)
   );
 
-  // Sync tab with external currentPath changes
   useEffect(() => {
     setActiveTab(getTabFromPath(currentPath));
   }, [currentPath]);
 
-  // Handle Tab Switch
   const handleTabChange = (tab: CollaborationTab) => {
     setActiveTab(tab);
     if (onNavigate) {
@@ -90,19 +83,17 @@ export function CollaborationView({
     }
   };
 
-  // Channels & Messages State
   const [activeChannelId, setActiveChannelId] = useState<string>(() => {
     return collabState.channels[0]?.id || 'ch_general';
   });
   const [channelSearch, setChannelSearch] = useState('');
   const [filterPinnedOnly, setFilterPinnedOnly] = useState(false);
+  const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
 
-  // Modals & Drawers
   const [isCreateChannelOpen, setIsCreateChannelOpen] = useState(false);
   const [activeThreadMessage, setActiveThreadMessage] = useState<MessageRecord | null>(null);
   const [isHuddleOpen, setIsHuddleOpen] = useState(false);
 
-  // Save to localStorage whenever collabState changes
   const updateStateAndPersist = (updater: (prev: CollaborationState) => CollaborationState) => {
     setCollabState((prev) => {
       const updated = updater(prev);
@@ -111,7 +102,6 @@ export function CollaborationView({
     });
   };
 
-  // Channel Operations
   const activeChannel =
     collabState.channels.find((c) => c.id === activeChannelId) ||
     collabState.channels[0];
@@ -124,7 +114,6 @@ export function CollaborationView({
     setActiveChannelId(newChannel.id);
   };
 
-  // Message Operations
   const handleSendMessage = (content: string, attachments?: WorkspaceFile[]) => {
     const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const newMsg: MessageRecord = {
@@ -153,7 +142,6 @@ export function CollaborationView({
     }));
   };
 
-  // Emoji Reactions Toggle
   const handleToggleReaction = (messageId: string, emoji: string) => {
     updateStateAndPersist((prev) => {
       const updatedMessages = prev.messages.map((msg) => {
@@ -164,7 +152,6 @@ export function CollaborationView({
 
         if (existingReaction) {
           if (existingReaction.users.includes(userFullName)) {
-            // Remove user reaction
             const newUsers = existingReaction.users.filter((u) => u !== userFullName);
             if (newUsers.length === 0) {
               newReactions = newReactions.filter((r) => r.emoji !== emoji);
@@ -174,7 +161,6 @@ export function CollaborationView({
               );
             }
           } else {
-            // Add user reaction
             newReactions = newReactions.map((r) =>
               r.emoji === emoji
                 ? { ...r, count: r.count + 1, users: [...r.users, userFullName] }
@@ -182,7 +168,6 @@ export function CollaborationView({
             );
           }
         } else {
-          // New reaction emoji
           newReactions.push({
             emoji,
             count: 1,
@@ -197,7 +182,6 @@ export function CollaborationView({
     });
   };
 
-  // Message Pin Toggle
   const handleTogglePin = (messageId: string) => {
     updateStateAndPersist((prev) => ({
       ...prev,
@@ -207,7 +191,6 @@ export function CollaborationView({
     }));
   };
 
-  // Thread Replies Operations
   const handleOpenThread = (message: MessageRecord) => {
     setActiveThreadMessage(message);
   };
@@ -239,7 +222,6 @@ export function CollaborationView({
         [activeThreadMessage.id]: [...existingReplies, reply],
       };
 
-      // Also increment parent message replyCount and lastReplyAt
       const updatedMessages = prev.messages.map((m) =>
         m.id === activeThreadMessage.id
           ? {
@@ -257,7 +239,6 @@ export function CollaborationView({
       };
     });
 
-    // Update active thread message instance
     setActiveThreadMessage((prev) =>
       prev
         ? {
@@ -269,7 +250,6 @@ export function CollaborationView({
     );
   };
 
-  // Workspace Files Operations
   const handleUploadFile = (newFile: WorkspaceFile) => {
     updateStateAndPersist((prev) => ({
       ...prev,
@@ -284,7 +264,6 @@ export function CollaborationView({
     }));
   };
 
-  // Shared Notes Operations
   const handleCreateNote = (newNote: SharedNoteRecord) => {
     updateStateAndPersist((prev) => ({
       ...prev,
@@ -306,7 +285,6 @@ export function CollaborationView({
     }));
   };
 
-  // Huddle Notes Sync
   const handleUpdateHuddleNotes = (notesText: string) => {
     updateStateAndPersist((prev) => ({
       ...prev,
@@ -317,7 +295,11 @@ export function CollaborationView({
     }));
   };
 
-  // Filter messages for current channel
+  const handleFileDownloadNotice = (file: WorkspaceFile) => {
+    setDownloadNotice(`Prepared "${file.fileName}" (${(file.fileSize / 1024).toFixed(0)} KB) — local preview mode.`);
+    setTimeout(() => setDownloadNotice(null), 4000);
+  };
+
   const currentChannelMessages = collabState.messages.filter((m) => {
     const isChannel = m.channelId === activeChannelId;
     if (filterPinnedOnly) return isChannel && m.isPinned;
@@ -333,139 +315,84 @@ export function CollaborationView({
   );
 
   return (
-    <div className="space-y-5">
-      {/* Top Workspace Collaboration Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2">
-              <MessageSquare className="text-[#E03616]" size={22} />
-              Team Collaboration Engine
-            </h1>
-            <Badge variant="slateBlue">Phase 2 Core</Badge>
-          </div>
-          <p className="mt-0.5 text-xs text-[#54657E]">
-            Channels, real-time message threads, Living Notes with CRM/ERP lineage, encrypted files vault, and demonstration huddles.
-          </p>
-        </div>
-
-        {/* Global Action Pill: Demonstration Huddle Launcher */}
-        <div className="flex items-center gap-2">
+    <div className="space-y-6">
+      <PageHeader
+        kicker="Collaboration"
+        meta={`${collabState.channels.length} channels · ${collabState.notes.length} notes · ${collabState.files.length} files`}
+        title="Team Collaboration Hub"
+        description="Channel messaging, threaded discussions, living operational notes with CRM/ERP lineage, encrypted workspace files, and interactive huddle demo."
+        actions={
           <button
             type="button"
             onClick={() => setIsHuddleOpen(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#E03616] text-white hover:bg-[#C72E14] text-xs font-bold transition-all shadow-xs cursor-pointer group"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#E03616] text-white hover:bg-[#C42B0F] text-[13px] font-semibold transition-colors shadow-[0_1px_2px_rgba(224,54,22,0.28)] cursor-pointer"
           >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
-            </span>
-            <Video size={14} />
-            <span>Join Huddle (#{activeChannel?.name || 'general'})</span>
+            <Video size={15} />
+            <span>Demo Huddle (#{activeChannel?.name || 'general'})</span>
           </button>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Primary Sub-Tabs Navigation (Channels & Chat, Living Notes, Workspace Files Vault) */}
-      <div className="flex items-center justify-between border-b border-[#D8E2EC] bg-white px-2 py-1.5 rounded-xl shadow-xs">
-        <div className="flex items-center space-x-1">
+      {downloadNotice && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[#DCE4EE] bg-white px-4 py-3 text-[12.5px] text-[#0F172A] shadow-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+            <span className="truncate">{downloadNotice}</span>
+          </div>
           <button
             type="button"
-            onClick={() => handleTabChange('chat')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === 'chat'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
+            onClick={() => setDownloadNotice(null)}
+            className="text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+            aria-label="Dismiss notification"
           >
-            <MessageSquare size={14} className={activeTab === 'chat' ? 'text-[#E03616]' : ''} />
-            <span>Channels & Messages</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-              activeTab === 'chat' ? 'bg-[#27334D] text-white' : 'bg-[#E8EEF5] text-[#1B2436]'
-            }`}>
-              {collabState.channels.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('notes')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === 'notes'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <BookOpen size={14} className={activeTab === 'notes' ? 'text-[#E03616]' : ''} />
-            <span>Living Notes & Docs</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-              activeTab === 'notes' ? 'bg-[#27334D] text-white' : 'bg-[#E8EEF5] text-[#1B2436]'
-            }`}>
-              {collabState.notes.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('files')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              activeTab === 'files'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <FolderKanban size={14} className={activeTab === 'files' ? 'text-[#E03616]' : ''} />
-            <span>Workspace Files & Vault</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-              activeTab === 'files' ? 'bg-[#27334D] text-white' : 'bg-[#E8EEF5] text-[#1B2436]'
-            }`}>
-              {collabState.files.length}
-            </span>
+            <X size={14} />
           </button>
         </div>
+      )}
 
-        {/* Status indicator */}
-        <div className="hidden md:flex items-center gap-2 text-[11px] text-[#54657E] font-mono pr-2">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          <span>Real-time State: Synced (Local V2)</span>
-        </div>
-      </div>
+      <SectionTabs<CollaborationTab>
+        variant="underline"
+        activeId={activeTab}
+        onChange={handleTabChange}
+        items={[
+          { id: 'chat', label: 'Channels & Messages', count: collabState.channels.length, icon: <MessageSquare size={15} /> },
+          { id: 'notes', label: 'Living Notes', count: collabState.notes.length, icon: <BookOpen size={15} /> },
+          { id: 'files', label: 'Workspace Files', count: collabState.files.length, icon: <FolderKanban size={15} /> },
+        ]}
+      />
 
       {/* Tab 1: Channels & Messages Core */}
       {activeTab === 'chat' && (
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-0 rounded-2xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs min-h-[620px]">
-          {/* Left Column (30% Slate Blue Channel Sidebar) */}
-          <div className="md:col-span-4 lg:col-span-3 border-r border-[#243048] bg-[#1B2436] p-3 flex flex-col justify-between text-slate-200">
+        <Surface className="grid grid-cols-1 md:grid-cols-12 min-h-[600px]">
+          {/* Left Rail: Slate Blue Channel Directory */}
+          <div className="md:col-span-4 lg:col-span-3 bg-[#111827] text-slate-200 p-3.5 flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#1F2937]">
             <div className="space-y-3">
-              {/* Channel Header + Create Button */}
               <div className="flex items-center justify-between px-2 pt-1">
-                <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                  Workspace Channels
+                <span className="text-[11px] font-semibold tracking-wide text-slate-400">
+                  Channels
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsCreateChannelOpen(true)}
-                  className="p-1 rounded text-slate-300 hover:text-white hover:bg-[#27334D] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
                   title="Create Channel"
                 >
                   <Plus size={15} />
                 </button>
               </div>
 
-              {/* Quick Channel Search */}
-              <div className="relative px-1">
-                <Search size={12} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <div className="relative">
+                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
-                  placeholder="Jump to channel..."
+                  placeholder="Filter channels..."
                   value={channelSearch}
                   onChange={(e) => setChannelSearch(e.target.value)}
-                  className="w-full rounded-lg border border-[#2D3A52] bg-[#141B29] pl-7 pr-2.5 py-1 text-[11px] text-white placeholder-slate-400 focus:border-[#E03616] focus:outline-none"
+                  className="w-full rounded-lg border border-white/[0.08] bg-white/[0.05] pl-8 pr-2.5 py-1.5 text-[12px] text-white placeholder-slate-400 focus:border-[#E03616] focus:outline-none"
                 />
               </div>
 
-              {/* Channel List */}
-              <div className="space-y-1 max-h-[420px] overflow-y-auto px-1">
+              <div className="space-y-0.5 max-h-[200px] md:max-h-[430px] overflow-y-auto">
                 {filteredChannels.map((ch) => {
                   const isActive = activeChannelId === ch.id;
                   const channelMsgCount = collabState.messages.filter(
@@ -475,32 +402,33 @@ export function CollaborationView({
                   return (
                     <button
                       key={ch.id}
+                      type="button"
                       onClick={() => {
                         setActiveChannelId(ch.id);
                         setFilterPinnedOnly(false);
                       }}
-                      className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-xs transition-all cursor-pointer group ${
+                      className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-left text-[13px] transition-colors cursor-pointer ${
                         isActive
-                          ? 'bg-[#27334D] text-white font-bold border-l-2 border-[#E03616]'
-                          : 'text-slate-300 hover:bg-[#243048] hover:text-white'
+                          ? 'bg-white/[0.11] text-white font-semibold'
+                          : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
                       }`}
                     >
-                      <div className="flex items-center gap-2 truncate">
+                      <div className="flex items-center gap-2 truncate min-w-0">
                         {ch.isPrivate ? (
-                          <Lock size={13} className={isActive ? 'text-[#E03616]' : 'text-slate-400'} />
+                          <Lock size={13} className={isActive ? 'text-[#F15A3B] shrink-0' : 'text-slate-400 shrink-0'} />
                         ) : (
-                          <Hash size={13} className={isActive ? 'text-[#E03616]' : 'text-slate-400'} />
+                          <Hash size={13} className={isActive ? 'text-[#F15A3B] shrink-0' : 'text-slate-400 shrink-0'} />
                         )}
                         <span className="truncate">{ch.name}</span>
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="shrink-0 ml-2">
                         {ch.unreadCount && ch.unreadCount > 0 ? (
-                          <span className="bg-[#E03616] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full font-mono">
+                          <span className="bg-[#E03616] text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums">
                             {ch.unreadCount}
                           </span>
                         ) : (
-                          <span className="text-[10px] text-slate-400 font-mono group-hover:text-slate-200">
+                          <span className="text-[11px] text-slate-400 tabular-nums">
                             {channelMsgCount}
                           </span>
                         )}
@@ -511,100 +439,88 @@ export function CollaborationView({
               </div>
             </div>
 
-            {/* Bottom Channel Status / Huddle Info */}
-            <div className="pt-3 border-t border-[#2D3A52] text-[11px] text-slate-300 px-2 space-y-2 bg-[#161E2E] -mx-3 -mb-3 p-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#E03616] animate-ping" />
-                  <span className="text-white font-semibold text-xs">Live Audio Huddle</span>
-                </div>
+            <div className="mt-4 pt-3.5 border-t border-white/[0.08] px-2 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-medium text-white">Audio Huddle (Demo)</span>
                 <button
                   type="button"
                   onClick={() => setIsHuddleOpen(true)}
-                  className="text-[10px] text-[#E03616] hover:underline font-bold cursor-pointer"
+                  className="text-[11.5px] text-[#F15A3B] hover:text-white font-semibold transition-colors cursor-pointer"
                 >
-                  Join (4 Active)
+                  Open
                 </button>
               </div>
-              <div className="text-[10px] text-slate-400">
-                Encrypted in-browser WebRTC signaling simulation.
-              </div>
+              <p className="text-[11px] text-slate-400 leading-snug">
+                Simulated in-browser signaling preview. No live WebRTC call server.
+              </p>
             </div>
           </div>
 
-          {/* Right Column (60% Alpine Frost / Main Chat Room) */}
-          <div className="md:col-span-8 lg:col-span-9 flex flex-col justify-between p-4 bg-white relative">
-            {/* Channel Header Bar */}
-            <div className="border-b border-[#D8E2EC] pb-3 mb-2 flex items-center justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-base font-bold text-[#0F172A] flex items-center gap-1 font-mono">
+          {/* Right Column: Main Message Stream */}
+          <div className="md:col-span-8 lg:col-span-9 flex flex-col justify-between p-4 sm:p-5 bg-white min-w-0">
+            <div className="border-b border-[#EEF2F6] pb-3.5 mb-3 flex flex-wrap items-start sm:items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[16px] font-semibold text-[#0F172A] flex items-center gap-1.5">
                     {activeChannel.isPrivate ? (
-                      <Lock size={16} className="text-[#E03616]" />
+                      <Lock size={15} className="text-[#E03616] shrink-0" />
                     ) : (
-                      <Hash size={16} className="text-[#E03616]" />
+                      <Hash size={15} className="text-[#E03616] shrink-0" />
                     )}
                     {activeChannel.name}
                   </span>
-                  <Badge variant="frost" className="text-[10px] text-[#1B2436] font-mono">
-                    <Users size={11} className="mr-1 inline text-[#54657E]" />
+                  <Badge variant="frost" className="tabular-nums">
+                    <Users size={11} className="mr-1 inline" />
                     {activeChannel.memberCount} members
                   </Badge>
                 </div>
-                <div className="mt-0.5 text-xs text-[#54657E] max-w-xl truncate">
+                <p className="mt-1 text-[12.5px] text-[#64748B] truncate">
                   {activeChannel.description}
-                  {activeChannel.topic && (
-                    <span className="ml-2 font-mono text-[11px] text-[#1B2436] font-medium border-l border-[#D8E2EC] pl-2">
-                      Topic: {activeChannel.topic}
-                    </span>
-                  )}
-                </div>
+                  {activeChannel.topic ? ` · Topic: ${activeChannel.topic}` : ''}
+                </p>
               </div>
 
-              {/* Action Bar */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setFilterPinnedOnly(!filterPinnedOnly)}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium border transition-colors cursor-pointer ${
                     filterPinnedOnly
-                      ? 'bg-[#E03616]/10 text-[#E03616] border-[#E03616]/30 font-semibold'
-                      : 'border-[#D8E2EC] text-[#54657E] hover:bg-[#F0F4F8]'
+                      ? 'bg-[#E03616]/[0.08] text-[#C42B0F] border-[#E03616]/30 font-semibold'
+                      : 'border-[#DCE4EE] text-[#475569] hover:bg-[#F5F8FC]'
                   }`}
                   title="Filter Pinned Messages"
                 >
-                  <Pin size={12} className={filterPinnedOnly ? 'rotate-45' : ''} />
+                  <Pin size={13} className={filterPinnedOnly ? 'rotate-45' : ''} />
                   <span>Pinned</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setIsHuddleOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#1B2436] text-white hover:bg-[#27334D] text-xs font-semibold transition-colors cursor-pointer shadow-xs"
-                  title="Start Huddle in this Channel"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141D2E] text-white hover:bg-[#1E2B44] text-[12px] font-semibold transition-colors cursor-pointer"
                 >
-                  <Video size={13} className="text-[#E03616]" />
+                  <Video size={13} className="text-[#F15A3B]" />
                   <span>Huddle</span>
                 </button>
               </div>
             </div>
 
-            {/* Messages Scroll Area */}
-            <div className="flex-1 overflow-y-auto max-h-[420px] pr-2 space-y-2">
+            <div className="flex-1 overflow-y-auto max-h-[420px] pr-1 space-y-2">
               {currentChannelMessages.length === 0 ? (
                 <div className="py-20 text-center space-y-2">
-                  <div className="h-10 w-10 mx-auto rounded-full bg-[#F0F4F8] flex items-center justify-center text-[#54657E]">
+                  <div className="h-11 w-11 mx-auto rounded-xl bg-[#F1F5F9] flex items-center justify-center text-[#64748B]">
                     <MessageSquare size={18} />
                   </div>
-                  <h4 className="text-sm font-bold text-[#0F172A]">
+                  <h4 className="text-[14px] font-semibold text-[#0F172A]">
                     {filterPinnedOnly
                       ? 'No pinned messages in this channel'
                       : `Welcome to #${activeChannel.name}`}
                   </h4>
-                  <p className="text-xs text-[#64748B] max-w-sm mx-auto">
+                  <p className="text-[12.5px] text-[#64748B] max-w-sm mx-auto">
                     {filterPinnedOnly
-                      ? 'Hover over any message and click the pin icon to pin important operational guidelines.'
-                      : 'This is the start of this channel. Send the first message or attach workspace documents.'}
+                      ? 'Hover over any message and select Pin to keep key operational decisions easy to find.'
+                      : 'Start the conversation below or attach documents from the workspace files vault.'}
                   </p>
                 </div>
               ) : (
@@ -614,15 +530,12 @@ export function CollaborationView({
                   onOpenThread={handleOpenThread}
                   onToggleReaction={handleToggleReaction}
                   onTogglePin={handleTogglePin}
-                  onDownloadFile={(f) => {
-                    alert(`Downloading "${f.fileName}"...`);
-                  }}
+                  onDownloadFile={handleFileDownloadNotice}
                 />
               )}
             </div>
 
-            {/* Rich Message Composer */}
-            <div className="mt-3">
+            <div className="mt-4 pt-3 border-t border-[#EEF2F6]">
               <MessageComposer
                 onSendMessage={handleSendMessage}
                 placeholder={`Message #${activeChannel.name}...`}
@@ -630,10 +543,9 @@ export function CollaborationView({
               />
             </div>
           </div>
-        </div>
+        </Surface>
       )}
 
-      {/* Tab 2: Living Notes & Knowledge Docs */}
       {activeTab === 'notes' && (
         <SharedNotesView
           notes={collabState.notes}
@@ -645,7 +557,6 @@ export function CollaborationView({
         />
       )}
 
-      {/* Tab 3: Workspace Files Vault */}
       {activeTab === 'files' && (
         <WorkspaceFilesView
           files={collabState.files}
@@ -655,7 +566,6 @@ export function CollaborationView({
         />
       )}
 
-      {/* Slide-Out Thread Drawer */}
       <ThreadDrawer
         isOpen={!!activeThreadMessage}
         onClose={() => setActiveThreadMessage(null)}
@@ -664,7 +574,6 @@ export function CollaborationView({
         onSendReply={handleSendThreadReply}
       />
 
-      {/* Create Channel Modal */}
       <CreateChannelModal
         isOpen={isCreateChannelOpen}
         onClose={() => setIsCreateChannelOpen(false)}
@@ -672,7 +581,6 @@ export function CollaborationView({
         currentUserId={userId}
       />
 
-      {/* Huddle Demonstration Modal */}
       <HuddleModal
         isOpen={isHuddleOpen}
         onClose={() => setIsHuddleOpen(false)}

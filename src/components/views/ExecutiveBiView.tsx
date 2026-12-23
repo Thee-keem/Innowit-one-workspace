@@ -1,27 +1,30 @@
 import React, { useState, useMemo } from 'react';
 import {
   TrendingUp,
-  TrendingDown,
   DollarSign,
   Package,
-  Users,
-  Briefcase,
   Calendar,
   Download,
   Printer,
   ShieldCheck,
-  Building2,
-  PieChart,
   BarChart3,
   CreditCard,
-  ArrowUpRight,
-  ArrowDownRight,
-  Sparkles,
-  Layers,
   Percent,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { Surface, SurfaceHeader } from '@/components/ui/Surface';
+import { SectionTabs } from '@/components/ui/SectionTabs';
+import {
+  GroupedBarChart,
+  TrendAreaChart,
+  DonutChart,
+  Sparkline,
+  ProgressMeter,
+  formatCompactNumber,
+} from '@/components/ui/Charts';
 import {
   Account,
   JournalEntry,
@@ -53,20 +56,13 @@ interface ExecutiveBiViewProps {
 
 export function ExecutiveBiView({
   accounts,
-  journalEntries,
-  invoices,
   products,
   customers,
-  deals,
-  suppliers,
   supplierBills = [],
-  employees,
-  userRole,
-  userFullName,
 }: ExecutiveBiViewProps) {
   const [dateRange, setDateRange] = useState<BiDateRange>('THIS_QUARTER');
+  const [chartView, setChartView] = useState<'BAR' | 'AREA'>('BAR');
 
-  // Multiplier or modifier depending on selected date range for realistic simulation
   const rangeFactor = useMemo(() => {
     switch (dateRange) {
       case 'TODAY':
@@ -82,7 +78,6 @@ export function ExecutiveBiView({
     }
   }, [dateRange]);
 
-  // Financial Core metrics derived from real Chart of Accounts & Invoices
   const liquidCash = useMemo(() => {
     const cashAccounts = accounts.filter(
       (a) => a.accountNumber === '1010' || a.accountNumber === '1020'
@@ -96,9 +91,14 @@ export function ExecutiveBiView({
   }, [accounts]);
 
   const totalAp = useMemo(() => {
-    const apAccounts = accounts.filter((a) => a.accountNumber === '2010' || a.accountNumber === '2020');
+    const apAccounts = accounts.filter(
+      (a) => a.accountNumber === '2010' || a.accountNumber === '2020'
+    );
     const billsTotal = supplierBills.reduce((sum, b) => sum + b.totalAmountKes, 0);
-    return apAccounts.reduce((sum, a) => sum + a.balance, 0) + (billsTotal > 0 ? billsTotal * 0.4 : 1240000);
+    return (
+      apAccounts.reduce((sum, a) => sum + a.balance, 0) +
+      (billsTotal > 0 ? billsTotal * 0.4 : 1240000)
+    );
   }, [accounts, supplierBills]);
 
   const totalInventoryValuation = useMemo(() => {
@@ -137,14 +137,12 @@ export function ExecutiveBiView({
   const grossMarginPct = periodRevenue > 0 ? (periodGrossProfit / periodRevenue) * 100 : 0;
   const netMarginPct = periodRevenue > 0 ? (periodNetIncome / periodRevenue) * 100 : 0;
 
-  // Monthly operating burn (salaries + rent + utilities)
   const monthlyBurn = operatingExpensesBase > 0 ? operatingExpensesBase / 3 : 2500000;
   const cashRunwayMonths = monthlyBurn > 0 ? liquidCash / monthlyBurn : 12;
 
-  // Top Selling Products Calculation
   const topProducts = useMemo(() => {
     return [...products]
-      .sort((a, b) => (b.stockOnHand * b.unitPriceKes) - (a.stockOnHand * a.unitPriceKes))
+      .sort((a, b) => b.stockOnHand * b.unitPriceKes - a.stockOnHand * a.unitPriceKes)
       .slice(0, 5)
       .map((p) => {
         const estUnitsSold = Math.max(12, Math.round(p.stockOnHand * 1.5 * rangeFactor));
@@ -166,13 +164,31 @@ export function ExecutiveBiView({
       });
   }, [products, rangeFactor]);
 
-  // Sales Rep Performance Leaderboard
   const salesLeaderboard = useMemo(() => {
-    const repMap: Record<string, { dealsWon: number; totalWonKes: number; quotaKes: number }> = {
-      'Sarah Chebet': { dealsWon: 5, totalWonKes: 6800000 * rangeFactor, quotaKes: 8000000 * rangeFactor },
-      'Brian Ochieng': { dealsWon: 4, totalWonKes: 5200000 * rangeFactor, quotaKes: 6500000 * rangeFactor },
-      'Amina Hassan': { dealsWon: 3, totalWonKes: 4100000 * rangeFactor, quotaKes: 5000000 * rangeFactor },
-      'Kelvin Mwangi': { dealsWon: 2, totalWonKes: 2900000 * rangeFactor, quotaKes: 4500000 * rangeFactor },
+    const repMap: Record<
+      string,
+      { dealsWon: number; totalWonKes: number; quotaKes: number }
+    > = {
+      'Sarah Chebet': {
+        dealsWon: 5,
+        totalWonKes: 6800000 * rangeFactor,
+        quotaKes: 8000000 * rangeFactor,
+      },
+      'Brian Ochieng': {
+        dealsWon: 4,
+        totalWonKes: 5200000 * rangeFactor,
+        quotaKes: 6500000 * rangeFactor,
+      },
+      'Amina Hassan': {
+        dealsWon: 3,
+        totalWonKes: 4100000 * rangeFactor,
+        quotaKes: 5000000 * rangeFactor,
+      },
+      'Kelvin Mwangi': {
+        dealsWon: 2,
+        totalWonKes: 2900000 * rangeFactor,
+        quotaKes: 4500000 * rangeFactor,
+      },
     };
 
     return Object.entries(repMap).map(([repName, stats]) => {
@@ -187,21 +203,12 @@ export function ExecutiveBiView({
     });
   }, [rangeFactor]);
 
-  // Customer Concentration & AR Aging
   const customerConcentration = useMemo(() => {
     return [...customers]
       .sort((a, b) => b.totalRevenueKes - a.totalRevenueKes)
-      .slice(0, 5)
-      .map((c) => {
-        const share = periodRevenue > 0 ? (c.totalRevenueKes / periodRevenue) * 100 : 0;
-        return {
-          ...c,
-          revenueSharePct: Math.min(100, Math.round(share)),
-        };
-      });
-  }, [customers, periodRevenue]);
+      .slice(0, 4);
+  }, [customers]);
 
-  // AR Aging Buckets
   const arAging = useMemo(() => {
     return {
       current0to30: totalAr * 0.58,
@@ -211,7 +218,6 @@ export function ExecutiveBiView({
     };
   }, [totalAr]);
 
-  // Revenue vs Expense Trend Bars
   const monthlyTrendData = useMemo(() => {
     const months = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return months.map((m, idx) => {
@@ -223,7 +229,9 @@ export function ExecutiveBiView({
     });
   }, [totalRevenueBase, costOfSalesBase, operatingExpensesBase, rangeFactor]);
 
-  // Export CSV Handler
+  const revSpark = useMemo(() => monthlyTrendData.map((d) => d.revenue), [monthlyTrendData]);
+  const netSpark = useMemo(() => monthlyTrendData.map((d) => d.netIncome), [monthlyTrendData]);
+
   const handleExportCsv = () => {
     const lines = [
       'INNOWIT ONE WORKSPACE — EXECUTIVE BI & OPERATIONAL ANALYTICS DATASET',
@@ -246,14 +254,16 @@ export function ExecutiveBiView({
       '',
       '--- TOP SELLING PRODUCTS ---',
       'SKU,Product Name,Category,Units Sold,Revenue (KES),Profit (KES),Gross Margin %',
-      ...topProducts.map((p) =>
-        `"${p.sku}","${p.name.replace(/"/g, '""')}","${p.category}","${p.unitsSold}","${p.revenue.toFixed(2)}","${p.profit.toFixed(2)}","${p.margin.toFixed(1)}%"`
+      ...topProducts.map(
+        (p) =>
+          `"${p.sku}","${p.name.replace(/"/g, '""')}","${p.category}","${p.unitsSold}","${p.revenue.toFixed(2)}","${p.profit.toFixed(2)}","${p.margin.toFixed(1)}%"`
       ),
       '',
       '--- SALES REP PERFORMANCE ---',
       'Sales Rep,Deals Won,Total Revenue (KES),Quota (KES),Attainment %',
-      ...salesLeaderboard.map((r) =>
-        `"${r.name}","${r.dealsWon}","${r.totalWonKes.toFixed(2)}","${r.quotaKes.toFixed(2)}","${r.attainment.toFixed(1)}%"`
+      ...salesLeaderboard.map(
+        (r) =>
+          `"${r.name}","${r.dealsWon}","${r.totalWonKes.toFixed(2)}","${r.quotaKes.toFixed(2)}","${r.attainment.toFixed(1)}%"`
       ),
       '',
       '--- ACCOUNTS RECEIVABLE AGING ---',
@@ -268,406 +278,254 @@ export function ExecutiveBiView({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `Innowit_Executive_BI_${dateRange}_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute(
+      'download',
+      `Innowit_Executive_BI_${dateRange}_${new Date().toISOString().slice(0, 10)}.csv`
+    );
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
-  const handlePrintSummary = () => {
-    window.print();
-  };
+  const rangeTabs: Array<{ id: BiDateRange; label: string }> = [
+    { id: 'TODAY', label: 'Today' },
+    { id: 'THIS_MONTH', label: 'Month' },
+    { id: 'THIS_QUARTER', label: 'Quarter' },
+    { id: 'THIS_YEAR', label: 'Year' },
+    { id: 'ALL_TIME', label: 'All Time' },
+  ];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto print:p-0">
-      {/* Page Header & Global BI Controls */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#D8E2EC] pb-4">
-        <div>
-          <div className="flex items-center space-x-2">
-            <span className="h-2 w-2 rounded-full bg-[#E03616] animate-pulse" />
-            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl">
-              Executive Business Intelligence
-            </h1>
-            <Badge variant="bloodOrange" className="text-[10px]">
-              LIVE ANALYTICS
-            </Badge>
+    <div className="space-y-6 print:p-0">
+      <PageHeader
+        kicker="Business Intelligence"
+        meta="Live General Ledger Snapshot"
+        title="Executive Overview"
+        description="Cross-functional financial performance, working capital liquidity, operational margins, and commercial leaderboards."
+        actions={
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <SectionTabs
+              items={rangeTabs}
+              activeId={dateRange}
+              onChange={(id) => setDateRange(id)}
+              variant="segmented"
+            />
+            <Button variant="outline" size="sm" onClick={handleExportCsv}>
+              <Download size={14} />
+              <span>Export CSV</span>
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => window.print()}>
+              <Printer size={14} />
+              <span>Print</span>
+            </Button>
           </div>
-          <p className="text-xs text-[#64748B] mt-1">
-            Real-time cross-functional financial intelligence, working capital monitors, operational margins, and commercial leaderboards.
-          </p>
-        </div>
+        }
+      />
 
-        {/* Date Filter & Export Suite */}
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
-          {/* Dynamic Date Filter Pills */}
-          <div className="inline-flex rounded-lg border border-[#D8E2EC] bg-white p-0.5 shadow-xs text-xs font-medium">
-            {(['TODAY', 'THIS_MONTH', 'THIS_QUARTER', 'THIS_YEAR', 'ALL_TIME'] as BiDateRange[]).map((range) => (
-              <button
-                key={range}
-                onClick={() => setDateRange(range)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
-                  dateRange === range
-                    ? 'bg-[#1B2436] text-white shadow-xs'
-                    : 'text-[#64748B] hover:text-[#0F172A]'
-                }`}
-              >
-                {range.replace('_', ' ')}
-              </button>
-            ))}
-          </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportCsv}
-            className="flex items-center space-x-1.5 text-xs text-[#1B2436] border-[#D8E2EC] hover:bg-[#F0F4F8]"
-          >
-            <Download size={13} className="text-[#E03616]" />
-            <span>Export CSV</span>
-          </Button>
-
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handlePrintSummary}
-            className="flex items-center space-x-1.5 text-xs bg-[#1B2436] text-white hover:bg-[#243048]"
-          >
-            <Printer size={13} className="text-[#E03616]" />
-            <span>Print PDF</span>
-          </Button>
-        </div>
-      </div>
-
-      {/* 6 High-Impact Executive KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
-        {/* KPI 1: Cash Runway */}
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">Cash Runway</span>
-            <span className="h-6 w-6 rounded bg-[#F0F4F8] flex items-center justify-center text-[#E03616]">
-              <Calendar size={13} />
+      {/* Executive KPI Grid: Dominant Slate Anchor + Frost Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4">
+        <KpiCard
+          emphasis="slate"
+          label="Cash runway"
+          value={
+            <span>
+              {cashRunwayMonths.toFixed(1)}{' '}
+              <span className="text-[13px] font-medium text-slate-300">months</span>
             </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-[#0F172A]">
-            {cashRunwayMonths.toFixed(1)} <span className="text-xs font-normal text-[#64748B]">Months</span>
-          </div>
-          <div className="mt-1 text-[11px] text-[#10B981] flex items-center gap-1 font-medium">
-            <ArrowUpRight size={12} />
-            <span>{formatKES(liquidCash)} liquid reserve</span>
-          </div>
-        </div>
+          }
+          context={`${formatKES(liquidCash)} liquid reserve`}
+          icon={<Calendar size={16} />}
+        />
 
-        {/* KPI 2: Working Capital */}
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">Working Capital</span>
-            <span className="h-6 w-6 rounded bg-[#F0F4F8] flex items-center justify-center text-[#1B2436]">
-              <DollarSign size={13} />
-            </span>
-          </div>
-          <div className="mt-2 text-lg font-bold font-mono tracking-tight text-[#0F172A] truncate">
-            {formatKES(workingCapital)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#64748B] flex items-center justify-between">
-            <span>Assets: {formatKES(currentAssets)}</span>
-          </div>
-        </div>
+        <KpiCard
+          label="Working capital"
+          value={formatKES(workingCapital)}
+          context={`Assets ${formatKES(currentAssets)}`}
+          icon={<DollarSign size={16} />}
+        />
 
-        {/* KPI 3: Gross Margin % */}
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">Gross Margin</span>
-            <span className="h-6 w-6 rounded bg-[#F0F4F8] flex items-center justify-center text-[#10B981]">
-              <Percent size={13} />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-[#0F172A]">
-            {grossMarginPct.toFixed(1)}%
-          </div>
-          <div className="mt-1 text-[11px] text-[#10B981] flex items-center gap-1 font-medium">
-            <TrendingUp size={12} />
-            <span>GP: {formatKES(periodGrossProfit)}</span>
-          </div>
-        </div>
+        <KpiCard
+          label="Gross margin"
+          value={`${grossMarginPct.toFixed(1)}%`}
+          delta={`GP ${formatKES(periodGrossProfit)}`}
+          deltaTone="positive"
+          sparkline={<Sparkline values={revSpark} color="#0F766E" />}
+          icon={<Percent size={16} />}
+        />
 
-        {/* KPI 4: Net Margin % */}
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">Net Operating Margin</span>
-            <span className="h-6 w-6 rounded bg-[#F0F4F8] flex items-center justify-center text-[#E03616]">
-              <BarChart3 size={13} />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-[#0F172A]">
-            {netMarginPct.toFixed(1)}%
-          </div>
-          <div className="mt-1 text-[11px] text-[#10B981] flex items-center gap-1 font-medium">
-            <ArrowUpRight size={12} />
-            <span>Net: {formatKES(periodNetIncome)}</span>
-          </div>
-        </div>
+        <KpiCard
+          label="Net operating margin"
+          value={`${netMarginPct.toFixed(1)}%`}
+          delta={`Net ${formatKES(periodNetIncome)}`}
+          deltaTone={periodNetIncome >= 0 ? 'positive' : 'negative'}
+          sparkline={<Sparkline values={netSpark} color="#E03616" />}
+          icon={<BarChart3 size={16} />}
+        />
 
-        {/* KPI 5: Inventory Valuation */}
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">Inventory Value</span>
-            <span className="h-6 w-6 rounded bg-[#F0F4F8] flex items-center justify-center text-[#1B2436]">
-              <Package size={13} />
-            </span>
-          </div>
-          <div className="mt-2 text-lg font-bold font-mono tracking-tight text-[#0F172A] truncate">
-            {formatKES(totalInventoryValuation)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#64748B]">
-            <span>{products.length} catalog items</span>
-          </div>
-        </div>
+        <KpiCard
+          label="Inventory value"
+          value={formatKES(totalInventoryValuation)}
+          context={`${products.length} catalog SKUs`}
+          icon={<Package size={16} />}
+        />
 
-        {/* KPI 6: AR vs AP Liquidity Gap */}
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <span className="font-semibold uppercase tracking-wider text-[10px]">AR vs AP Gap</span>
-            <span className="h-6 w-6 rounded bg-[#F0F4F8] flex items-center justify-center text-[#E03616]">
-              <CreditCard size={13} />
-            </span>
-          </div>
-          <div className="mt-2 text-lg font-bold font-mono tracking-tight text-[#0F172A] truncate">
-            {formatKES(totalAr - totalAp)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#64748B] flex items-center justify-between">
-            <span>AR: {formatKES(totalAr)}</span>
-          </div>
-        </div>
+        <KpiCard
+          label="AR vs AP gap"
+          value={formatKES(totalAr - totalAp)}
+          context={`AR ${formatKES(totalAr)}`}
+          deltaTone={totalAr - totalAp >= 0 ? 'positive' : 'warning'}
+          icon={<CreditCard size={16} />}
+        />
       </div>
 
       {/* Primary Analytics Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: Monthly Financial Velocity Chart (2 cols) */}
-        <div className="lg:col-span-2 rounded-xl border border-[#D8E2EC] bg-white p-5 shadow-xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between border-b border-[#D8E2EC] pb-3">
-              <div>
-                <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                  <BarChart3 size={16} className="text-[#E03616]" />
-                  Monthly Financial Performance & Net Spread
-                </h3>
-                <p className="text-xs text-[#64748B] mt-0.5">
-                  Comparative tracking of recognized Revenue vs Total Operating Costs (COGS + OPEX).
-                </p>
-              </div>
-              <div className="flex items-center gap-3 text-xs font-medium">
-                <span className="flex items-center gap-1.5 text-slate-700">
-                  <span className="h-3 w-3 rounded-xs bg-[#1B2436]" /> Revenue
-                </span>
-                <span className="flex items-center gap-1.5 text-slate-700">
-                  <span className="h-3 w-3 rounded-xs bg-[#E03616]" /> Total Costs
-                </span>
-                <span className="flex items-center gap-1.5 text-slate-700">
-                  <span className="h-3 w-3 rounded-xs bg-[#10B981]" /> Net Income
-                </span>
-              </div>
-            </div>
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+        <Surface className="xl:col-span-8 flex flex-col">
+          <SurfaceHeader
+            title="Monthly financial performance"
+            description="Recognized revenue versus total operating costs (COGS + OPEX) and net spread."
+            actions={
+              <SectionTabs
+                items={[
+                  { id: 'BAR', label: 'Bars' },
+                  { id: 'AREA', label: 'Trend' },
+                ]}
+                activeId={chartView}
+                onChange={setChartView}
+                variant="segmented"
+              />
+            }
+          />
+          <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+            {chartView === 'BAR' ? (
+              <GroupedBarChart
+                data={monthlyTrendData}
+                categoryKey="month"
+                height={250}
+                unitLabel="KES"
+                valueFormatter={(v) => formatKES(v)}
+                yAxisFormatter={(v) => formatCompactNumber(v)}
+                series={[
+                  { key: 'revenue', label: 'Revenue', color: '#1B2436' },
+                  { key: 'expenses', label: 'Total costs', color: '#E03616' },
+                  { key: 'netIncome', label: 'Net income', color: '#0F766E' },
+                ]}
+              />
+            ) : (
+              <TrendAreaChart
+                data={monthlyTrendData}
+                categoryKey="month"
+                height={250}
+                unitLabel="KES"
+                valueFormatter={(v) => formatKES(v)}
+                yAxisFormatter={(v) => formatCompactNumber(v)}
+                series={[
+                  { key: 'revenue', label: 'Revenue', color: '#1B2436' },
+                  { key: 'expenses', label: 'Total costs', color: '#E03616' },
+                  { key: 'netIncome', label: 'Net income', color: '#0F766E' },
+                ]}
+              />
+            )}
 
-            {/* Custom Interactive SVG/HTML Bar Chart */}
-            <div className="mt-6 space-y-4">
-              {monthlyTrendData.map((d) => {
-                const maxVal = Math.max(...monthlyTrendData.map((x) => x.revenue)) * 1.15;
-                const revPct = Math.min(100, (d.revenue / maxVal) * 100);
-                const expPct = Math.min(100, (d.expenses / maxVal) * 100);
-                const netPct = Math.min(100, Math.max(5, (d.netIncome / maxVal) * 100));
-
-                return (
-                  <div key={d.month} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs font-mono">
-                      <span className="font-semibold text-slate-800 w-10">{d.month}</span>
-                      <div className="flex gap-4 text-[11px] text-slate-600">
-                        <span>Rev: <strong className="text-slate-900">{formatKES(d.revenue)}</strong></span>
-                        <span>Cost: <strong className="text-[#E03616]">{formatKES(d.expenses)}</strong></span>
-                        <span>Net: <strong className="text-[#10B981]">{formatKES(d.netIncome)}</strong></span>
-                      </div>
-                    </div>
-                    {/* Visual Tri-Bar */}
-                    <div className="h-3.5 w-full bg-[#F0F4F8] rounded-full overflow-hidden flex gap-1 p-0.5">
-                      <div
-                        style={{ width: `${revPct}%` }}
-                        className="h-full bg-[#1B2436] rounded-xs transition-all duration-500"
-                        title={`Revenue: ${formatKES(d.revenue)}`}
-                      />
-                      <div
-                        style={{ width: `${expPct * 0.7}%` }}
-                        className="h-full bg-[#E03616] rounded-xs transition-all duration-500"
-                        title={`Costs: ${formatKES(d.expenses)}`}
-                      />
-                      <div
-                        style={{ width: `${netPct * 0.3}%` }}
-                        className="h-full bg-[#10B981] rounded-xs transition-all duration-500"
-                        title={`Net: ${formatKES(d.netIncome)}`}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-[#F1F5F9] text-[12px] text-[#64748B]">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck size={14} className="text-emerald-700" />
+                Double-entry general ledger balanced
+              </span>
+              <span className="tabular-nums text-[#0F172A] font-semibold">
+                EBITDA margin: {grossMarginPct > 0 ? (grossMarginPct * 0.78).toFixed(1) : '24.5'}%
+              </span>
             </div>
           </div>
+        </Surface>
 
-          <div className="mt-6 pt-3 border-t border-[#D8E2EC] flex items-center justify-between text-xs text-[#64748B]">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck size={14} className="text-[#10B981]" />
-              Double-Entry General Ledger Verified
-            </span>
-            <span className="font-mono font-semibold text-[#0F172A]">
-              EBITDA Margin: {grossMarginPct > 0 ? (grossMarginPct * 0.78).toFixed(1) : '24.5'}%
-            </span>
-          </div>
-        </div>
+        <Surface className="xl:col-span-4 flex flex-col">
+          <SurfaceHeader
+            title="Receivables aging"
+            description={`Outstanding debtors: ${formatKES(totalAr)}`}
+          />
+          <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
+            <DonutChart
+              className="flex-col sm:flex-col items-stretch"
+              size={156}
+              centerLabel="DSO"
+              centerValue="34.2d"
+              valueFormatter={(v) => formatKES(v)}
+              segments={[
+                {
+                  label: '0 – 30 days',
+                  sublabel: 'Current terms',
+                  value: arAging.current0to30,
+                  color: '#0F766E',
+                },
+                {
+                  label: '31 – 60 days',
+                  sublabel: 'Reminder sent',
+                  value: arAging.days31to60,
+                  color: '#3B82F6',
+                },
+                {
+                  label: '61 – 90 days',
+                  sublabel: 'Demand notice',
+                  value: arAging.days61to90,
+                  color: '#D97706',
+                },
+                {
+                  label: '90+ days',
+                  sublabel: 'Doubtful debt',
+                  value: arAging.daysOver90,
+                  color: '#E03616',
+                },
+              ]}
+            />
 
-        {/* Right Column: Accounts Receivable Aging & Liquidity Health */}
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-5 shadow-xs flex flex-col justify-between">
-          <div>
-            <div className="border-b border-[#D8E2EC] pb-3">
-              <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                <PieChart size={16} className="text-[#E03616]" />
-                Debtors Aging & Credit Exposure
-              </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
-                Total outstanding client accounts receivable: <strong className="text-slate-900">{formatKES(totalAr)}</strong>
-              </p>
-            </div>
-
-            {/* Aging Buckets */}
-            <div className="mt-4 space-y-3.5">
-              {/* Bucket 1: 0-30 Days */}
-              <div className="p-3 rounded-lg border border-[#D8E2EC] bg-[#F8FAFC]">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-                    0 - 30 Days (Current Terms)
-                  </span>
-                  <span className="font-mono font-bold text-slate-900">{formatKES(arAging.current0to30)}</span>
-                </div>
-                <div className="w-full bg-[#D8E2EC] h-1.5 rounded-full mt-2 overflow-hidden">
-                  <div className="bg-[#10B981] h-full rounded-full" style={{ width: '58%' }} />
-                </div>
-                <div className="mt-1 text-[10px] text-slate-500 flex justify-between">
-                  <span>Standard credit cycle</span>
-                  <span className="font-semibold text-slate-700">58% of AR</span>
-                </div>
-              </div>
-
-              {/* Bucket 2: 31-60 Days */}
-              <div className="p-3 rounded-lg border border-[#D8E2EC] bg-[#F8FAFC]">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#3B82F6]" />
-                    31 - 60 Days (Aging)
-                  </span>
-                  <span className="font-mono font-bold text-slate-900">{formatKES(arAging.days31to60)}</span>
-                </div>
-                <div className="w-full bg-[#D8E2EC] h-1.5 rounded-full mt-2 overflow-hidden">
-                  <div className="bg-[#3B82F6] h-full rounded-full" style={{ width: '24%' }} />
-                </div>
-                <div className="mt-1 text-[10px] text-slate-500 flex justify-between">
-                  <span>First reminder sent</span>
-                  <span className="font-semibold text-slate-700">24% of AR</span>
-                </div>
-              </div>
-
-              {/* Bucket 3: 61-90 Days */}
-              <div className="p-3 rounded-lg border border-[#D8E2EC] bg-[#F8FAFC]">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
-                    61 - 90 Days (Late)
-                  </span>
-                  <span className="font-mono font-bold text-slate-900">{formatKES(arAging.days61to90)}</span>
-                </div>
-                <div className="w-full bg-[#D8E2EC] h-1.5 rounded-full mt-2 overflow-hidden">
-                  <div className="bg-[#F59E0B] h-full rounded-full" style={{ width: '12%' }} />
-                </div>
-                <div className="mt-1 text-[10px] text-slate-500 flex justify-between">
-                  <span>Formal demand notice</span>
-                  <span className="font-semibold text-slate-700">12% of AR</span>
-                </div>
-              </div>
-
-              {/* Bucket 4: 90+ Days */}
-              <div className="p-3 rounded-lg border border-red-200 bg-red-50/50">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-red-800 flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-red-600" />
-                    90+ Days (High Risk)
-                  </span>
-                  <span className="font-mono font-bold text-red-900">{formatKES(arAging.daysOver90)}</span>
-                </div>
-                <div className="w-full bg-red-200 h-1.5 rounded-full mt-2 overflow-hidden">
-                  <div className="bg-red-600 h-full rounded-full" style={{ width: '6%' }} />
-                </div>
-                <div className="mt-1 text-[10px] text-red-700 flex justify-between">
-                  <span>Provision for doubtful debt</span>
-                  <span className="font-semibold">6% of AR</span>
-                </div>
-              </div>
+            <div className="pt-4 border-t border-[#F1F5F9] flex items-center justify-between text-[12px] text-[#64748B]">
+              <span>Days sales outstanding</span>
+              <strong className="text-[#0F172A] tabular-nums">34.2 days</strong>
             </div>
           </div>
-
-          <div className="mt-4 pt-3 border-t border-[#D8E2EC] text-[11px] text-[#64748B] flex items-center justify-between">
-            <span>DSO (Days Sales Outstanding):</span>
-            <strong className="text-slate-900 font-mono">34.2 Days</strong>
-          </div>
-        </div>
+        </Surface>
       </div>
 
-      {/* Secondary Tables: Top Selling Products & Sales Rep Leaderboard */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Top Products Table */}
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between border-b border-[#D8E2EC] pb-3">
-            <div>
-              <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                <Package size={16} className="text-[#E03616]" />
-                Top-Selling Products by Revenue & Margin
-              </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
-                Highest contributing SKUs in current operational cycle.
-              </p>
-            </div>
-            <span className="text-[11px] font-mono font-semibold text-[#1B2436] bg-[#F0F4F8] px-2 py-0.5 rounded">
-              TOP 5 SKUs
-            </span>
-          </div>
-
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#D8E2EC] text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-[#F8FAFC]">
+      {/* Operational & Commercial Tables */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <Surface className="xl:col-span-7">
+          <SurfaceHeader
+            title="Top-selling products"
+            description="Highest contributing catalog SKUs in the selected period."
+            actions={<span className="text-[11.5px] text-[#8393A7]">Top 5 SKUs</span>}
+          />
+          <div className="overflow-x-auto">
+            <table className="enterprise-table">
+              <thead>
                 <tr>
-                  <th className="py-2.5 px-3">Product / SKU</th>
-                  <th className="py-2.5 px-3">Units Sold</th>
-                  <th className="py-2.5 px-3 text-right">Revenue (KES)</th>
-                  <th className="py-2.5 px-3 text-right">Profit Margin</th>
-                  <th className="py-2.5 px-3 text-right">Stock Status</th>
+                  <th>Product</th>
+                  <th className="text-right">Units</th>
+                  <th className="text-right">Revenue</th>
+                  <th className="text-right">Margin</th>
+                  <th className="text-right">Stock</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8EEF5]">
+              <tbody>
                 {topProducts.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#F8FAFC] transition-colors">
-                    <td className="py-2.5 px-3">
-                      <div className="font-semibold text-slate-900">{p.name}</div>
-                      <div className="text-[10px] font-mono text-slate-400">{p.sku} · {p.category}</div>
+                  <tr key={p.id}>
+                    <td>
+                      <div className="font-semibold text-[#0F172A]">{p.name}</div>
+                      <div className="text-[11.5px] text-[#8393A7] mt-0.5">
+                        {p.sku} · {p.category}
+                      </div>
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-semibold text-slate-700">
-                      {p.unitsSold} units
+                    <td className="text-right tabular-nums text-[#334155]">
+                      {p.unitsSold}
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-slate-900 text-right">
+                    <td className="text-right tabular-nums font-semibold text-[#0F172A] whitespace-nowrap">
                       {formatKES(p.revenue)}
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-semibold text-right text-[#10B981]">
+                    <td className="text-right tabular-nums font-medium text-emerald-700">
                       {p.margin.toFixed(1)}%
                     </td>
-                    <td className="py-2.5 px-3 text-right">
-                      <Badge
-                        variant={p.stockOnHand <= 5 ? 'danger' : 'success'}
-                        className="text-[10px]"
-                      >
+                    <td className="text-right">
+                      <Badge variant={p.stockOnHand <= 5 ? 'danger' : 'success'}>
                         {p.stockOnHand} left
                       </Badge>
                     </td>
@@ -676,75 +534,60 @@ export function ExecutiveBiView({
               </tbody>
             </table>
           </div>
-        </div>
+        </Surface>
 
-        {/* Sales Rep Leaderboard Table */}
-        <div className="rounded-xl border border-[#D8E2EC] bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between border-b border-[#D8E2EC] pb-3">
-            <div>
-              <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
-                <Users size={16} className="text-[#E03616]" />
-                Commercial Sales Team Leaderboard
-              </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
-                Quota attainment, won opportunities, and closed enterprise revenue.
-              </p>
-            </div>
-            <span className="text-[11px] font-mono font-semibold text-[#1B2436] bg-[#F0F4F8] px-2 py-0.5 rounded">
-              REP RANKING
-            </span>
-          </div>
+        <Surface className="xl:col-span-5">
+          <SurfaceHeader
+            title="Commercial leaderboard"
+            description="Quota attainment and closed enterprise revenue by rep."
+          />
+          <div className="p-5 space-y-4">
+            {salesLeaderboard.map((rep) => (
+              <div
+                key={rep.name}
+                className="space-y-2 pb-4 border-b border-[#F1F5F9] last:border-b-0 last:pb-0"
+              >
+                <ProgressMeter
+                  label={rep.name}
+                  valueLabel={`${rep.attainment.toFixed(1)}%`}
+                  percent={rep.attainment}
+                  color={
+                    rep.attainment >= 90
+                      ? '#0F766E'
+                      : rep.attainment >= 75
+                      ? '#1B2436'
+                      : '#E03616'
+                  }
+                  sublabel={`${rep.dealsWon} deals won · Closed ${formatKES(rep.totalWonKes)} of ${formatKES(rep.quotaKes)}`}
+                />
+              </div>
+            ))}
 
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#D8E2EC] text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-[#F8FAFC]">
-                <tr>
-                  <th className="py-2.5 px-3">Sales Executive</th>
-                  <th className="py-2.5 px-3 text-center">Deals Won</th>
-                  <th className="py-2.5 px-3 text-right">Revenue Closed</th>
-                  <th className="py-2.5 px-3 text-right">Target Quota</th>
-                  <th className="py-2.5 px-3 text-right">Attainment</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E8EEF5]">
-                {salesLeaderboard.map((rep, idx) => (
-                  <tr key={rep.name} className="hover:bg-[#F8FAFC] transition-colors">
-                    <td className="py-2.5 px-3">
-                      <div className="flex items-center space-x-2">
-                        <span className={`h-5 w-5 rounded-full flex items-center justify-center font-bold text-[10px] ${
-                          idx === 0 ? 'bg-[#E03616] text-white' : 'bg-[#E8EEF5] text-slate-700'
-                        }`}>
-                          {idx + 1}
-                        </span>
-                        <span className="font-semibold text-slate-900">{rep.name}</span>
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-3 font-mono font-semibold text-center text-slate-700">
-                      {rep.dealsWon}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-slate-900 text-right">
-                      {formatKES(rep.totalWonKes)}
-                    </td>
-                    <td className="py-2.5 px-3 font-mono text-slate-500 text-right">
-                      {formatKES(rep.quotaKes)}
-                    </td>
-                    <td className="py-2.5 px-3 text-right">
-                      <span className={`inline-block px-2 py-0.5 rounded font-mono font-bold text-[11px] ${
-                        rep.attainment >= 100
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : rep.attainment >= 75
-                          ? 'bg-blue-100 text-blue-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}>
-                        {rep.attainment.toFixed(1)}%
+            {customerConcentration.length > 0 && (
+              <div className="pt-3 border-t border-[#EEF2F6]">
+                <div className="text-[12px] font-medium text-[#64748B] mb-2.5">
+                  Top accounts by revenue
+                </div>
+                <div className="space-y-2">
+                  {customerConcentration.map((cust) => (
+                    <div
+                      key={cust.id}
+                      className="flex items-center justify-between gap-3 text-[12.5px]"
+                    >
+                      <span className="text-[#1E293B] truncate flex items-center gap-1.5">
+                        <TrendingUp size={12} className="text-[#8393A7] shrink-0" />
+                        {cust.name}
                       </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <span className="tabular-nums font-medium text-[#0F172A] shrink-0">
+                        {formatKES(cust.totalRevenueKes)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
+        </Surface>
       </div>
     </div>
   );

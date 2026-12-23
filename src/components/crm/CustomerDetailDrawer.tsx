@@ -119,55 +119,70 @@ export function CustomerDetailDrawer({
   };
 
   return (
-    <div className="fixed inset-y-0 right-0 z-50 w-full max-w-2xl bg-white border-l border-[#D8E2EC] shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 text-[#0F172A]">
-      {/* Top Header */}
-      <div className="border-b border-[#D8E2EC] p-5 bg-[#F8FAFC]">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-xl bg-[#1B2436] text-white flex items-center justify-center font-bold text-sm shadow-sm">
-              {customer.name.slice(0, 2).toUpperCase()}
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-[#0F172A]">{customer.name}</h2>
-                <Badge variant={customer.status === 'ACTIVE' ? 'success' : 'neutral'}>
-                  {customer.status}
-                </Badge>
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-[#0F172A]/40 backdrop-blur-[1px]"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${customer.name} customer details`}
+        className="h-dvh w-full max-w-2xl bg-white border-l border-[#D8E2EC] shadow-2xl flex flex-col text-[#0F172A]"
+      >
+        {/* Top Header */}
+        <div className="border-b border-[#D8E2EC] p-4 sm:p-5 bg-[#F8FAFC] shrink-0">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-[#1B2436] text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
+                {customer.name.slice(0, 2).toUpperCase()}
               </div>
-              <div className="flex items-center gap-3 mt-0.5 text-xs text-[#54657E]">
-                <span className="font-mono text-[#E03616] font-bold">
-                  PIN: {customer.kraPin}
-                </span>
-                {customer.customerCode && (
-                  <span className="font-mono text-slate-500">
-                    {customer.customerCode}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-bold text-[#0F172A] truncate">
+                    {customer.name}
+                  </h2>
+                  <Badge variant={customer.status === 'ACTIVE' ? 'success' : 'neutral'}>
+                    {customer.status}
+                  </Badge>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-xs text-[#54657E]">
+                  <span className="font-mono text-[#E03616] font-bold">
+                    PIN: {customer.kraPin}
                   </span>
-                )}
-                <span>·</span>
-                <span>{customer.city}, Kenya</span>
+                  {customer.customerCode && (
+                    <span className="font-mono text-slate-500">
+                      {customer.customerCode}
+                    </span>
+                  )}
+                  <span className="hidden sm:inline">·</span>
+                  <span>{customer.city}, Kenya</span>
+                </div>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close customer drawer"
+              className="p-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5] transition-colors cursor-pointer shrink-0"
+              title="Close Drawer"
+            >
+              <X size={18} />
+            </button>
           </div>
 
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-[#54657E] hover:text-[#0F172A] hover:bg-[#E8EEF5] transition-colors cursor-pointer"
-            title="Close Drawer"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        {/* Financial KPI Banner */}
-        <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-[#D8E2EC]">
-          <div className="rounded-lg bg-white p-2.5 border border-[#D8E2EC]">
-            <span className="text-[10px] uppercase font-bold text-[#54657E] block">
-              Total Revenue
-            </span>
-            <span className="text-sm font-bold font-mono text-[#0F172A] tabular-nums">
-              {formatKES(customer.totalRevenueKes)}
-            </span>
-          </div>
+          {/* Financial KPI Banner */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-4 pt-4 border-t border-[#D8E2EC]">
+            <div className="rounded-lg bg-white p-2.5 border border-[#D8E2EC]">
+              <span className="text-[10px] uppercase font-bold text-[#54657E] block">
+                Total Revenue
+              </span>
+              <span className="text-sm font-bold font-mono text-[#0F172A] tabular-nums">
+                {formatKES(customer.totalRevenueKes)}
+              </span>
+            </div>
 
           <div className="rounded-lg bg-white p-2.5 border border-[#D8E2EC]">
             <span className="text-[10px] uppercase font-bold text-[#54657E] block">
@@ -635,13 +650,14 @@ export function CustomerDetailDrawer({
       </div>
 
       {/* Drawer Footer Actions */}
-      <div className="p-4 border-t border-[#D8E2EC] bg-[#F8FAFC] flex items-center justify-between text-xs">
-        <span className="text-[#64748B] font-mono text-[11px]">
+      <div className="p-3 sm:p-4 border-t border-[#D8E2EC] bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+        <span className="text-[#64748B] font-mono text-[11px] truncate">
           Customer Record ID: {customer.id}
         </span>
         <Button variant="outline" size="sm" onClick={onClose}>
           Close Profile
         </Button>
+      </div>
       </div>
     </div>
   );
