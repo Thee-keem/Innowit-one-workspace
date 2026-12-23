@@ -11,6 +11,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Tabs, TabPanel } from '@/components/ui/Tabs';
 import {
   UserRole,
   CustomerRecord,
@@ -87,6 +89,13 @@ interface MutationError {
   entityId?: string;
 }
 
+const tabConfig = [
+  { id: 'dashboard', label: 'CRM Dashboard', icon: BarChart3 },
+  { id: 'customers', label: 'Customer Accounts', icon: Users },
+  { id: 'deals', label: '6-Stage Deals Kanban', icon: Briefcase },
+  { id: 'tasks', label: 'Tasks & Activities', icon: CheckSquare },
+] as const;
+
 export function CrmView({
   userFullName,
   userRole,
@@ -105,7 +114,7 @@ export function CrmView({
     activityLogs: SEED_ACTIVITY_LOGS,
     isServerSynced: false,
   });
-  
+
   const [isLoadingServer, setIsLoadingServer] = useState<boolean>(true);
   const [serverError, setServerError] = useState<string | null>(null);
   const [mutationErrors, setMutationErrors] = useState<MutationError[]>([]);
@@ -607,7 +616,7 @@ export function CrmView({
               <Users className="text-[#E03616]" size={22} />
               CRM & Sales Pipeline Management
             </h1>
-            <Badge variant="slateBlue">Phase 3 Integrated</Badge>
+            <Badge variant="secondary">Phase 3 Integrated</Badge>
           </div>
           <p className="mt-0.5 text-xs text-[#54657E]">
             Customer directory with KRA compliance, 6-stage Kanban deals pipeline, cross-entity tasks, and executive performance metrics.
@@ -640,92 +649,25 @@ export function CrmView({
         </div>
       </div>
 
-      {/* Primary Sub-Tabs Navigation (Dashboard, Customers, Deals, Tasks) */}
-      <div className="flex items-center justify-between border-b border-[#D8E2EC] bg-white px-2 py-1.5 rounded-xl shadow-xs">
-        <div className="flex items-center space-x-1 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => handleTabChange('dashboard')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'dashboard'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <BarChart3 size={14} className={activeTab === 'dashboard' ? 'text-[#E03616]' : ''} />
-            <span>CRM Dashboard</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('customers')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'customers'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <Users size={14} className={activeTab === 'customers' ? 'text-[#E03616]' : ''} />
-            <span>Customer Accounts</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                activeTab === 'customers'
-                  ? 'bg-[#27334D] text-white'
-                  : 'bg-[#E8EEF5] text-[#1B2436]'
-              }`}
-            >
-              {crmState.customers.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('deals')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'deals'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <Briefcase size={14} className={activeTab === 'deals' ? 'text-[#E03616]' : ''} />
-            <span>6-Stage Deals Kanban</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                activeTab === 'deals'
-                  ? 'bg-[#27334D] text-white'
-                  : 'bg-[#E8EEF5] text-[#1B2436]'
-              }`}
-            >
-              {crmState.deals.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleTabChange('tasks')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-              activeTab === 'tasks'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:text-[#0F172A] hover:bg-[#F0F4F8]'
-            }`}
-          >
-            <CheckSquare size={14} className={activeTab === 'tasks' ? 'text-[#E03616]' : ''} />
-            <span>Tasks & Activities</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                activeTab === 'tasks'
-                  ? 'bg-[#27334D] text-white'
-                  : 'bg-[#E8EEF5] text-[#1B2436]'
-              }`}
-            >
-              {crmState.tasks.length}
-            </span>
-          </button>
-        </div>
-      </div>
+      {/* Primary Sub-Tabs Navigation */}
+      <Tabs
+        tabs={tabConfig.map((tab, index) => ({
+          id: tab.id,
+          label: tab.label,
+          icon: <tab.icon size={14} />,
+          badge: tab.id === 'dashboard' ? undefined :
+                 tab.id === 'customers' ? crmState.customers.length :
+                 tab.id === 'deals' ? crmState.deals.length :
+                 crmState.tasks.length,
+        }))}
+        activeTab={activeTab}
+        onChange={(tabId: string) => handleTabChange(tabId as CrmSubTab)}
+        variant="pills"
+        fullWidth
+      />
 
       {/* Render Active Sub-View */}
-      {activeTab === 'dashboard' && (
+      <TabPanel id="dashboard" activeTab={activeTab}>
         <CrmDashboardView
           customers={crmState.customers}
           deals={crmState.deals}
@@ -738,9 +680,9 @@ export function CrmView({
             handleTabChange('customers');
           }}
         />
-      )}
+      </TabPanel>
 
-      {activeTab === 'customers' && (
+      <TabPanel id="customers" activeTab={activeTab}>
         <CustomersDirectoryView
           customers={crmState.customers}
           contacts={crmState.contacts}
@@ -757,9 +699,9 @@ export function CrmView({
           selectedCustomer={selectedCustomer}
           onSelectCustomer={setSelectedCustomer}
         />
-      )}
+      </TabPanel>
 
-      {activeTab === 'deals' && (
+      <TabPanel id="deals" activeTab={activeTab}>
         <DealsKanbanView
           deals={crmState.deals}
           customers={crmState.customers}
@@ -771,9 +713,9 @@ export function CrmView({
             handleTabChange('customers');
           }}
         />
-      )}
+      </TabPanel>
 
-      {activeTab === 'tasks' && (
+      <TabPanel id="tasks" activeTab={activeTab}>
         <TasksManagerView
           tasks={crmState.tasks}
           customers={crmState.customers}
@@ -786,7 +728,7 @@ export function CrmView({
             handleTabChange('customers');
           }}
         />
-      )}
+      </TabPanel>
     </div>
   );
 }

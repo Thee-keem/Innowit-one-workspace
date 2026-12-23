@@ -1,31 +1,41 @@
 import React, { useState, useCallback, useEffect, FormEvent } from 'react';
-import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
-import { Modal } from '@/components/ui/Modal';
 import {
-  Search,
   Plus,
   Eye,
   RotateCcw,
   AlertCircle,
-  CheckCircle,
+  CheckCircle2,
+  Loader2,
   XCircle,
   Calendar,
-  Clock,
   Filter,
   ChevronDown,
   ChevronUp,
-  Loader2,
   User,
   Edit2,
   Trash2,
   FileText,
   Users,
+  Clock,
 } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Modal } from '@/components/ui/Modal';
+import { Table, Column } from '@/components/ui/Table';
+import { KPICard, KPICardGrid } from '@/components/ui/KPICard';
+import { Tabs, TabPanel } from '@/components/ui/Tabs';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Alert } from '@/components/ui/Alert';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Progress } from '@/components/ui/Progress';
 import { apiClient, ApiError } from '@/services/api/apiClient';
+import { UserRole } from '@/types';
 import { hasPermission } from '@/modules/auth/rbac';
-import type { UserRole } from '@/types';
-import type { LeaveRequestStatus, LeaveAdjustmentType } from '@prisma/client';
+
+type LeaveRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+type LeaveAdjustmentType = 'ACCRUAL' | 'USAGE' | 'CARRY_FORWARD' | 'ADJUSTMENT' | 'EXPIRY' | 'REVERSAL';
 
 const REQUEST_STATUS_LABELS: Record<LeaveRequestStatus, string> = {
   PENDING: 'Pending',
@@ -34,11 +44,11 @@ const REQUEST_STATUS_LABELS: Record<LeaveRequestStatus, string> = {
   CANCELLED: 'Cancelled',
 };
 
-const REQUEST_STATUS_COLORS: Record<LeaveRequestStatus, string> = {
-  PENDING: 'bg-amber-100 text-amber-700',
-  APPROVED: 'bg-emerald-100 text-emerald-700',
-  REJECTED: 'bg-red-100 text-red-700',
-  CANCELLED: 'bg-slate-100 text-slate-700',
+const REQUEST_BADGE_VARIANT: Record<LeaveRequestStatus, 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'outline'> = {
+  PENDING: 'warning',
+  APPROVED: 'success',
+  REJECTED: 'danger',
+  CANCELLED: 'danger',
 };
 
 const ADJUSTMENT_TYPE_LABELS: Record<LeaveAdjustmentType, string> = {
@@ -210,7 +220,7 @@ export function LeaveView({ userRole }: { userRole: UserRole }) {
 
   const loadEmployees = async () => {
     try {
-      const res = await apiClient.getEmployees({ limit: 200 });
+      const res = await apiClient.getEmployees({ limit: 100 });
       setEmployees(res.data);
     } catch (err) {
       console.error('Failed to load employees:', err);
@@ -259,7 +269,7 @@ export function LeaveView({ userRole }: { userRole: UserRole }) {
   };
 
   const handleCancelMyRequest = async (requestId: string) => {
-    if (!confirm('Cancel this leave request?')) return;
+    if (!window.confirm('Cancel this leave request?')) return;
     try {
       setLoading(true);
       await apiClient.cancelLeaveRequest(requestId);
@@ -278,7 +288,7 @@ export function LeaveView({ userRole }: { userRole: UserRole }) {
       const res = await apiClient.getLeaveRequests({
         ...teamFilters,
         employeeId: teamFilters.employeeId || undefined,
-        status: teamFilters.status as LeaveRequestStatus | undefined,
+        status: (teamFilters.status || undefined) as LeaveRequestStatus | undefined,
         leaveTypeId: teamFilters.leaveTypeId || undefined,
         startDate: teamFilters.startDate || undefined,
         endDate: teamFilters.endDate || undefined,
@@ -299,7 +309,7 @@ export function LeaveView({ userRole }: { userRole: UserRole }) {
   }, [teamFilters, canManage]);
 
   const handleApproveRequest = async (requestId: string) => {
-    if (!confirm('Approve this leave request?')) return;
+    if (!window.confirm('Approve this leave request?')) return;
     try {
       setLoading(true);
       await apiClient.approveLeaveRequest(requestId);
@@ -312,7 +322,7 @@ export function LeaveView({ userRole }: { userRole: UserRole }) {
   };
 
   const handleRejectRequest = async (requestId: string) => {
-    const notes = prompt('Rejection reason (optional):');
+    const notes = window.prompt('Rejection reason (optional):');
     if (notes === null) return;
     try {
       setLoading(true);
@@ -326,7 +336,7 @@ export function LeaveView({ userRole }: { userRole: UserRole }) {
   };
 
   const handleCancelTeamRequest = async (requestId: string) => {
-    if (!confirm('Cancel this leave request?')) return;
+    if (!window.confirm('Cancel this leave request?')) return;
     try {
       setLoading(true);
       await apiClient.cancelLeaveRequest(requestId);
@@ -418,7 +428,7 @@ export function LeaveView({ userRole }: { userRole: UserRole }) {
   };
 
   const handleDeleteLeaveType = async (id: string) => {
-    if (!confirm('Delete this leave type? This cannot be undone.')) return;
+    if (!window.confirm('Delete this leave type? This cannot be undone.')) return;
     try {
       setLoading(true);
       await apiClient.deleteLeaveType(id);
@@ -475,7 +485,7 @@ export function LeaveView({ userRole }: { userRole: UserRole }) {
 
   const loadLeaveBalancesForAdjustment = async () => {
     try {
-      const res = await apiClient.getLeaveBalances({ limit: 500 });
+      const res = await apiClient.getLeaveBalances({ limit: 200 });
       setLeaveBalancesForAdjustment(res.data);
     } catch (err) {
       console.error('Failed to load leave balances for adjustment:', err);
@@ -532,881 +542,917 @@ export function LeaveView({ userRole }: { userRole: UserRole }) {
     return num.toFixed(2);
   };
 
+  // ============================================================
+  // Table Columns
+  // ============================================================
+
+  const myRequestsColumns: Column<LeaveRequest>[] = [
+    {
+      key: 'requestNumber',
+      header: 'Request #',
+      width: '110px',
+      accessor: (r) => r.requestNumber,
+      className: 'font-mono font-bold text-[#0F172A]',
+    },
+    {
+      key: 'leaveType',
+      header: 'Type',
+      width: '120px',
+      accessor: (r) => (
+        <span className="text-sm text-[#334155]">{r.leaveTypeCode || r.leaveTypeName || r.leaveTypeId}</span>
+      ),
+    },
+    {
+      key: 'period',
+      header: 'Period',
+      width: '140px',
+      accessor: (r) => (
+        <span className="text-sm text-[#334155]">{formatDate(r.startDate)} – {formatDate(r.endDate)}</span>
+      ),
+    },
+    {
+      key: 'days',
+      header: 'Days',
+      width: '80px',
+      align: 'right',
+      accessor: (r) => (
+        <span className="font-mono tabular-nums text-[#0F172A]">{formatDays(r.daysRequested)}</span>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: '100px',
+      align: 'center',
+      accessor: (r) => (
+        <Badge variant={REQUEST_BADGE_VARIANT[r.status]} className="text-[10px]">
+          {REQUEST_STATUS_LABELS[r.status]}
+        </Badge>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      width: '100px',
+      align: 'center',
+      accessor: (r) => (
+        <div className="flex items-center justify-center gap-1">
+          {r.status === 'PENDING' && (
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={() => handleCancelMyRequest(r.id)}
+            >
+              <XCircle className="w-4 h-4 mr-1" /> Cancel
+            </Button>
+          )}
+        </div>
+      ),
+    },
+  ];
+
+  const teamRequestsColumns: Column<LeaveRequest>[] = [
+    {
+      key: 'requestNumber',
+      header: 'Request #',
+      width: '110px',
+      accessor: (r) => r.requestNumber,
+      className: 'font-mono font-bold text-[#0F172A]',
+    },
+    {
+      key: 'employee',
+      header: 'Employee',
+      width: '150px',
+      accessor: (r) => (
+        <div className="min-w-0">
+          <div className="font-semibold text-[#0F172A]">{r.employeeName}</div>
+          <div className="text-[10px] text-[#64748B] font-mono">{r.employeeId}</div>
+        </div>
+      ),
+      className: 'min-w-0',
+    },
+    {
+      key: 'leaveType',
+      header: 'Type',
+      width: '120px',
+      accessor: (r) => (
+        <span className="text-sm text-[#334155]">{r.leaveTypeCode || r.leaveTypeName || r.leaveTypeId}</span>
+      ),
+    },
+    {
+      key: 'period',
+      header: 'Period',
+      width: '140px',
+      accessor: (r) => (
+        <span className="text-sm text-[#334155]">{formatDate(r.startDate)} – {formatDate(r.endDate)}</span>
+      ),
+    },
+    {
+      key: 'days',
+      header: 'Days',
+      width: '80px',
+      align: 'right',
+      accessor: (r) => (
+        <span className="font-mono tabular-nums text-[#0F172A]">{formatDays(r.daysRequested)}</span>
+      ),
+    },
+    {
+      key: 'tstatus',
+      header: 'Status',
+      width: '100px',
+      align: 'center',
+      accessor: (r) => (
+        <Badge variant={REQUEST_BADGE_VARIANT[r.status]} className="text-[10px]">
+          {REQUEST_STATUS_LABELS[r.status]}
+        </Badge>
+      ),
+    },
+    {
+      key: 'tactions',
+      header: 'Actions',
+      width: '140px',
+      align: 'center',
+      accessor: (r) => (
+        <div className="flex items-center justify-center gap-1">
+          {r.status === 'PENDING' && canManage && (
+            <Button variant="primary" size="sm" onClick={() => handleApproveRequest(r.id)}>
+              <CheckCircle2 className="w-4 h-4 mr-1" /> Approve
+            </Button>
+          )}
+          {r.status === 'PENDING' && canManage && (
+            <Button variant="destructive" size="sm" onClick={() => handleRejectRequest(r.id)}>
+              <XCircle className="w-4 h-4 mr-1" /> Reject
+            </Button>
+          )}
+          {(r.status === 'PENDING' || r.status === 'APPROVED') && canManage && (
+            <Button variant="destructive" size="sm" onClick={() => handleCancelTeamRequest(r.id)}>
+              Cancel
+            </Button>
+          )}
+        </div>
+      ),
+    },
+  ];
+
+  const leaveTypeColumns: Column<LeaveType>[] = [
+    {
+      key: 'code',
+      header: 'Code',
+      width: '100px',
+      accessor: (t) => t.code,
+      className: 'font-mono font-bold text-[#0F172A]',
+    },
+    {
+      key: 'name',
+      header: 'Name',
+      width: '160px',
+      accessor: (t) => t.name,
+    },
+    {
+      key: 'entitlement',
+      header: 'Annual Entitlement',
+      width: '120px',
+      align: 'right',
+      accessor: (t) => (
+        <span className="font-mono tabular-nums text-[#0F172A]">{t.annualEntitlementDays} days</span>
+      ),
+    },
+    {
+      key: 'isPaid',
+      header: 'Paid',
+      width: '80px',
+      align: 'center',
+      accessor: (t) => (
+        <Badge variant={t.isPaid ? 'success' : 'neutral'} className="text-[10px]">
+          {t.isPaid ? 'Yes' : 'No'}
+        </Badge>
+      ),
+    },
+    {
+      key: 'requiresApproval',
+      header: 'Requires Approval',
+      width: '100px',
+      align: 'center',
+      accessor: (t) => (
+        <Badge variant={t.requiresApproval ? 'warning' : 'neutral'} className="text-[10px]">
+          {t.requiresApproval ? 'Yes' : 'No'}
+        </Badge>
+      ),
+    },
+    {
+      key: 'isActive',
+      header: 'Active',
+      width: '80px',
+      align: 'center',
+      accessor: (t) => (
+        <Badge variant={t.isActive ? 'success' : 'danger'} className="text-[10px]">
+          {t.isActive ? 'Active' : 'Inactive'}
+        </Badge>
+      ),
+    },
+    {
+      key: 'ltActions',
+      header: 'Actions',
+      width: '120px',
+      align: 'center',
+      accessor: (t) => (
+        <div className="flex items-center justify-center gap-1">
+          <Button variant="outline" size="sm" onClick={() => openLeaveTypeModal(t)}>
+            <Edit2 className="w-4 h-4 mr-1" /> Edit
+          </Button>
+          <Button variant="destructive" size="sm" onClick={() => handleDeleteLeaveType(t.id)}>
+            <Trash2 className="w-4 h-4" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
+  const balanceColumns: Column<LeaveBalance>[] = [
+    {
+      key: 'employee',
+      header: 'Employee',
+      width: '150px',
+      accessor: (b) => (
+        <div className="min-w-0">
+          <div className="font-semibold text-[#0F172A]">{b.employeeName}</div>
+          <div className="text-[10px] text-[#64748B] font-mono">{b.employeeId}</div>
+        </div>
+      ),
+      className: 'min-w-0',
+    },
+    {
+      key: 'leaveType',
+      header: 'Leave Type',
+      width: '140px',
+      accessor: (b) => (
+        <span className="text-sm text-[#334155]">{b.leaveTypeName || b.leaveTypeCode || b.leaveTypeId}</span>
+      ),
+    },
+    {
+      key: 'year',
+      header: 'Year',
+      width: '80px',
+      align: 'center',
+      accessor: (b) => (
+        <span className="font-mono tabular-nums text-[#0F172A]">{b.year}</span>
+      ),
+    },
+    {
+      key: 'entitled',
+      header: 'Entitled',
+      width: '90px',
+      align: 'right',
+      accessor: (b) => (
+        <span className="font-mono tabular-nums text-[#0F172A]">{formatDays(b.entitledDays)}</span>
+      ),
+    },
+    {
+      key: 'used',
+      header: 'Used',
+      width: '80px',
+      align: 'right',
+      accessor: (b) => (
+        <span className="font-mono tabular-nums text-[#54657E]">{formatDays(b.usedDays)}</span>
+      ),
+    },
+    {
+      key: 'available',
+      header: 'Available',
+      width: '90px',
+      align: 'right',
+      accessor: (b) => (
+        <span className="font-mono tabular-nums font-bold text-[#047857]">
+          {formatDays(Number(b.availableDays ?? (Number(b.entitledDays ?? 0) - Number(b.usedDays ?? 0))))}
+        </span>
+      ),
+    },
+  ];
+
+  const adjustmentColumns: Column<LeaveAdjustment>[] = [
+    {
+      key: 'employee',
+      header: 'Employee',
+      width: '150px',
+      accessor: (a) => (
+        <div className="min-w-0">
+          <div className="font-semibold text-[#0F172A]">{a.employeeName}</div>
+          <div className="text-[10px] text-[#64748B] font-mono">{a.employeeId}</div>
+        </div>
+      ),
+      className: 'min-w-0',
+    },
+    {
+      key: 'leaveType',
+      header: 'Leave Type',
+      width: '140px',
+      accessor: (a) => (
+        <span className="text-sm text-[#334155]">{a.leaveTypeName || a.leaveTypeCode || a.leaveTypeId}</span>
+      ),
+    },
+    {
+      key: 'type',
+      header: 'Type',
+      width: '100px',
+      accessor: (a) => (
+        <span className="text-sm text-[#334155]">{ADJUSTMENT_TYPE_LABELS[a.type]}</span>
+      ),
+    },
+    {
+      key: 'days',
+      header: 'Days',
+      width: '80px',
+      align: 'right',
+      accessor: (a) => (
+        <span className="font-mono tabular-nums text-[#0F172A]">{formatDays(a.days)}</span>
+      ),
+    },
+    {
+      key: 'reason',
+      header: 'Reason',
+      width: '150px',
+      accessor: (a) => (
+        <span className="text-sm text-[#334155]">{a.reason || '—'}</span>
+      ),
+    },
+    {
+      key: 'created',
+      header: 'Created',
+      width: '110px',
+      accessor: (a) => (
+        <span className="font-mono text-[11px] text-[#54657E]">{new Date(a.createdAt).toLocaleDateString()}</span>
+      ),
+    },
+  ];
+
   if (!canView) {
     return (
-      <div className="p-6 text-center text-slate-500">
-        You don't have permission to view leave management.
-      </div>
+      <Alert variant="danger" title="Insufficient permissions" description="Required: HR_PAYROLL:VIEW to access Leave Management." />
     );
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-slate-900">Leave Management</h1>
-      </div>
+    <div className="space-y-6">
+      {/* Loading State */}
+      {loading && (
+        <div className="rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-xs">
+          <div className="h-8 w-3/4 animate-pulse rounded-full bg-[#E8EEF5]" />
+          <div className="h-6 w-1/2 mt-2 animate-pulse rounded-full bg-[#E8EEF5]" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
+                <div className="h-4 w-2/3 mb-2 animate-pulse rounded-full bg-[#E8EEF5]" />
+                <div className="h-6 w-full animate-pulse rounded-full bg-[#E8EEF5]" />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
-      <div className="border-b border-slate-200">
-        <nav className="flex gap-2 overflow-x-auto pb-1" aria-label="Leave tabs">
-          <button
-            onClick={() => setActiveTab('myRequests')}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-              activeTab === 'myRequests'
-                ? 'border-emerald-500 text-emerald-600'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            My Requests
-          </button>
-          {canManage && (
-            <button
-              onClick={() => setActiveTab('teamRequests')}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === 'teamRequests'
-                  ? 'border-emerald-500 text-emerald-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              Team Requests
-            </button>
-          )}
-          {canManage && (
-            <button
-              onClick={() => setActiveTab('leaveTypes')}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === 'leaveTypes'
-                  ? 'border-emerald-500 text-emerald-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              Leave Types
-            </button>
-          )}
-          <button
-            onClick={() => setActiveTab('balances')}
-            className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-              activeTab === 'balances'
-                ? 'border-emerald-500 text-emerald-600'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
-            }`}
-          >
-            Balances
-          </button>
-          {canManage && (
-            <button
-              onClick={() => setActiveTab('adjustments')}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === 'adjustments'
-                  ? 'border-emerald-500 text-emerald-600'
-                  : 'border-transparent text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              Adjustments
-            </button>
-          )}
-        </nav>
-      </div>
+      {/* Error State */}
+      {!loading && error && (
+        <Alert
+          variant="danger"
+          title="Failed to load leave data"
+          description={error}
+          dismissible
+          onDismiss={() => {
+            error;
+          }}
+          action={
+            <Button variant="outline" size="sm" onClick={() => setError(null)}>
+              Dismiss
+            </Button>
+          }
+        />
+      )}
 
-      {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 flex items-center justify-between">
-          <span>{error}</span>
-          <Button variant="ghost" size="sm" onClick={() => setError(null)}>
-            <XCircle className="w-4 h-4" />
+      {/* Header */}
+      {!loading && !error && (
+        <>
+          <div className="flex items-center justify-between">
+            <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
+              <Users className="text-[#E03616]" size={22} />
+              Leave Management
+            </h1>
+          </div>
+
+          {/* Tabs Navigation */}
+          <Tabs
+            tabs={[
+              { id: 'myRequests', label: 'My Requests', icon: <Clock size={14} /> },
+              { id: 'teamRequests', label: 'Team Requests', icon: <Users size={14} />, disabled: !canManage },
+              { id: 'leaveTypes', label: 'Leave Types', icon: <FileText size={14} />, disabled: !canManage },
+              { id: 'balances', label: 'Balances', icon: <Clock size={14} /> },
+              { id: 'adjustments', label: 'Adjustments', icon: <Edit2 size={14} />, disabled: !canManage },
+            ]}
+            activeTab={activeTab}
+            onChange={(tabId: string) => setActiveTab(tabId as 'myRequests' | 'teamRequests' | 'leaveTypes' | 'balances' | 'adjustments')}
+            variant="underline"
+            fullWidth
+          />
+
+          {/* My Requests Tab */}
+          <TabPanel id="myRequests" activeTab={activeTab}>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-lg font-medium text-[#0F172A]">My Leave Requests</h2>
+                {leaveTypes.length > 0 && (
+                  <Button onClick={() => setNewRequestModalOpen(true)}>
+                    <Plus className="w-4 h-4 mr-1" /> New Request
+                  </Button>
+                )}
+              </div>
+
+              {myRequests.length === 0 ? (
+                <EmptyState
+                  icon={<Clock className="w-16 h-16 text-[#CBD5E1]" />}
+                  title="No leave requests yet"
+                  description="Click 'New Request' to submit one."
+                  action={{
+                    label: 'New Request',
+                    onClick: () => setNewRequestModalOpen(true),
+                  }}
+                />
+              ) : (
+                <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
+                  <Table
+                    columns={myRequestsColumns}
+                    data={myRequests}
+                    keyAccessor={(r) => r.id}
+                    isLoading={false}
+                    emptyMessage="No leave requests found"
+                    showBorders={true}
+                    stickyHeader={true}
+                  />
+                </div>
+              )}
+            </div>
+          </TabPanel>
+
+          {/* Team Requests Tab */}
+          <TabPanel id="teamRequests" activeTab={activeTab}>
+            <div className="space-y-4">
+              {canManage && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <div className="relative w-64">
+                      <Filter
+                        size={14}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]"
+                      />
+                      <Select
+                        value={teamFilters.status}
+                        onChange={(e) => setTeamFilters({ ...teamFilters, status: e.target.value as LeaveRequestStatus })}
+                        options={[
+                          { value: '', label: 'All Statuses' },
+                          { value: 'PENDING', label: 'Pending' },
+                          { value: 'APPROVED', label: 'Approved' },
+                          { value: 'REJECTED', label: 'Rejected' },
+                          { value: 'CANCELLED', label: 'Cancelled' },
+                        ]}
+                        className="w-48"
+                      />
+                    </div>
+                    <div className="relative w-64">
+                      <Select
+                        value={teamFilters.employeeId}
+                        onChange={(e) => setTeamFilters({ ...teamFilters, employeeId: e.target.value })}
+                        options={[
+                          { value: '', label: 'All Employees' },
+                          ...employees.map((e) => ({ value: e.id, label: `${e.fullName} (${e.employeeCode})` })),
+                        ]}
+                        className="w-full"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
+                <Table
+                  columns={teamRequestsColumns}
+                  data={teamRequests}
+                  keyAccessor={(r) => r.id}
+                  isLoading={false}
+                  emptyMessage="No team requests found"
+                  showBorders={true}
+                  stickyHeader={true}
+                />
+              </div>
+            </div>
+          </TabPanel>
+
+          {/* Leave Types Tab */}
+          <TabPanel id="leaveTypes" activeTab={activeTab}>
+            <div className="space-y-4">
+              {canManage && (
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-medium text-[#0F172A]">Leave Types</h2>
+                  <Button onClick={() => openLeaveTypeModal()}>
+                    <Plus className="w-4 h-4 mr-1" /> Add Leave Type
+                  </Button>
+                </div>
+              )}
+
+              <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
+                <Table
+                  columns={leaveTypeColumns}
+                  data={leaveTypesList}
+                  keyAccessor={(t) => t.id}
+                  isLoading={false}
+                  emptyMessage="No leave types found"
+                  showBorders={true}
+                  stickyHeader={true}
+                />
+              </div>
+            </div>
+          </TabPanel>
+
+          {/* Balances Tab */}
+          <TabPanel id="balances" activeTab={activeTab}>
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="relative w-64">
+                  <Filter
+                    size={14}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]"
+                  />
+                  <Select
+                    value={balanceFilters.employeeId}
+                    onChange={(e) => setBalanceFilters({ ...balanceFilters, employeeId: e.target.value })}
+                    options={[
+                      { value: '', label: 'All Employees' },
+                      ...employees.map((e) => ({ value: e.id, label: `${e.fullName} (${e.employeeCode})` })),
+                    ]}
+                    className="w-full"
+                  />
+                </div>
+                <div className="relative w-64">
+                  <Select
+                    value={balanceFilters.leaveTypeId}
+                    onChange={(e) => setBalanceFilters({ ...balanceFilters, leaveTypeId: e.target.value })}
+                    options={[
+                      { value: '', label: 'All Leave Types' },
+                      ...leaveTypes.map((t) => ({ value: t.id, label: `${t.code} - ${t.name}` })),
+                    ]}
+                    className="w-full"
+                  />
+                </div>
+                <Input
+                  type="number"
+                  placeholder="Year"
+                  value={balanceFilters.year}
+                  onChange={(e) => setBalanceFilters({ ...balanceFilters, year: e.target.value })}
+                  className="w-40 font-mono"
+                />
+              </div>
+
+              <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
+                <Table
+                  columns={balanceColumns}
+                  data={balances}
+                  keyAccessor={(b) => b.id}
+                  isLoading={false}
+                  emptyMessage="No leave balances found"
+                  showBorders={true}
+                  stickyHeader={true}
+                />
+              </div>
+            </div>
+          </TabPanel>
+
+          {/* Adjustments Tab */}
+          <TabPanel id="adjustments" activeTab={activeTab}>
+            <div className="space-y-4">
+              {canManage && (
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-medium text-[#0F172A]">Leave Adjustments</h2>
+                  <Button onClick={openAdjustmentModal}>
+                    <Plus className="w-4 h-4 mr-1" /> Add Adjustment
+                  </Button>
+                </div>
+              )}
+
+              <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
+                <Table
+                  columns={adjustmentColumns}
+                  data={adjustments}
+                  keyAccessor={(a) => a.id}
+                  isLoading={false}
+                  emptyMessage="No adjustments found"
+                  showBorders={true}
+                  stickyHeader={true}
+                />
+              </div>
+            </div>
+          </TabPanel>
+        </>
+      )}
+      {/* New Request Modal */}
+    <Modal
+      isOpen={newRequestModalOpen}
+      onClose={() => setNewRequestModalOpen(false)}
+      title="New Leave Request"
+      description="Submit a leave request for approval."
+      maxWidth="md"
+    >
+      <form onSubmit={handleSubmitRequest} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Leave Type <span className="text-[#E03616]">*</span>
+            </label>
+            <Select
+              required
+              value={myRequestForm.leaveTypeId}
+              onChange={(e) => setMyRequestForm({ ...myRequestForm, leaveTypeId: e.target.value })}
+              options={[
+                { value: '', label: 'Select leave type' },
+                ...leaveTypes.map((t) => ({ value: t.id, label: `${t.code} - ${t.name}` })),
+              ]}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Start Date <span className="text-[#E03616]">*</span>
+            </label>
+            <Input
+              required
+              type="date"
+              value={myRequestForm.startDate}
+              onChange={(e) => setMyRequestForm({ ...myRequestForm, startDate: e.target.value })}
+              className="w-full font-mono"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              End Date <span className="text-[#E03616]">*</span>
+            </label>
+            <Input
+              required
+              type="date"
+              value={myRequestForm.endDate}
+              onChange={(e) => setMyRequestForm({ ...myRequestForm, endDate: e.target.value })}
+              className="w-full font-mono"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            Reason
+          </label>
+          <textarea
+            rows={3}
+            placeholder="Reason for leave request..."
+            value={myRequestForm.reason}
+            onChange={(e) => setMyRequestForm({ ...myRequestForm, reason: e.target.value })}
+            className="block w-full rounded-md border border-[#D8E2EC] bg-white text-[#0F172A] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-[#E03616] focus:border-transparent py-2.5 text-[13px] border-[#D8E2EC] hover:border-[#C4D2E0]"
+          />
+        </div>
+
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#D8E2EC]">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setNewRequestModalOpen(false)}
+          >
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" size="sm">
+            Submit Request
           </Button>
         </div>
-      )}
+      </form>
+    </Modal>
 
-      {/* My Requests Tab */}
-      {activeTab === 'myRequests' && (
-        <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-4">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-medium text-slate-900">My Leave Requests</h2>
-              {leaveTypes.length > 0 && (
-                <Button onClick={() => setNewRequestModalOpen(true)}>
-                  <Plus className="w-4 h-4 mr-1" /> New Request
-                </Button>
-              )}
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-slate-500 border-b border-slate-200">
-                    <th className="pb-2 font-medium">Request #</th>
-                    <th className="pb-2 font-medium">Type</th>
-                    <th className="pb-2 font-medium">Period</th>
-                    <th className="pb-2 font-medium">Days</th>
-                    <th className="pb-2 font-medium">Status</th>
-                    <th className="pb-2 font-medium">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {myRequests.map((req) => (
-                    <tr key={req.id} className="border-b border-slate-100 hover:bg-slate-50">
-                      <td className="py-3 font-mono text-sm">{req.requestNumber}</td>
-                      <td className="py-3">{req.leaveTypeCode || req.leaveTypeName || req.leaveTypeId}</td>
-                      <td className="py-3">
-                        {formatDate(req.startDate)} – {formatDate(req.endDate)}
-                      </td>
-                      <td className="py-3">{formatDays(req.daysRequested)}</td>
-                      <td className="py-3">
-                        <Badge className={REQUEST_STATUS_COLORS[req.status]}>
-                          {REQUEST_STATUS_LABELS[req.status]}
-                        </Badge>
-                      </td>
-                      <td className="py-3">
-                        {req.status === 'PENDING' && (
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => handleCancelMyRequest(req.id)}
-                          >
-                            <XCircle className="w-4 h-4 mr-1" /> Cancel
-                          </Button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                  {myRequests.length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="py-8 text-center text-slate-500">
-                        No leave requests yet. Click "New Request" to submit one.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            {myRequestsPagination.totalPages > 1 && (
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-200">
-                <span className="text-sm text-slate-500">
-                  Page {myRequestsPagination.page} of {myRequestsPagination.totalPages} ({myRequestsPagination.total} total)
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={myRequestsPagination.page === 1}
-                    onClick={() => loadMyRequests(myRequestsPagination.page - 1)}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={myRequestsPagination.page === myRequestsPagination.totalPages}
-                    onClick={() => loadMyRequests(myRequestsPagination.page + 1)}
-                  >
-                    Next
-                  </Button>
-                </div>
-              </div>
-            )}
+    {/* Leave Type Modal */}
+    <Modal
+      isOpen={leaveTypeModalOpen}
+      onClose={() => setLeaveTypeModalOpen(false)}
+      title={editingLeaveType ? 'Edit Leave Type' : 'Add Leave Type'}
+      description={editingLeaveType ? 'Modify leave type configuration.' : 'Create a new leave type.'}
+      maxWidth="md"
+    >
+      <form onSubmit={handleLeaveTypeSubmit} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Code <span className="text-[#E03616]">*</span>
+            </label>
+            <Input
+              required
+              type="text"
+              placeholder="e.g. ANNUAL"
+              value={leaveTypeForm.code}
+              onChange={(e) => setLeaveTypeForm({ ...leaveTypeForm, code: e.target.value.toUpperCase() })}
+              className="w-full font-mono uppercase"
+            />
           </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Name <span className="text-[#E03616]">*</span>
+            </label>
+            <Input
+              required
+              type="text"
+              placeholder="e.g. Annual Leave"
+              value={leaveTypeForm.name}
+              onChange={(e) => setLeaveTypeForm({ ...leaveTypeForm, name: e.target.value })}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Annual Entitlement (Days) <span className="text-[#E03616]">*</span>
+            </label>
+            <Input
+              required
+              type="number"
+              min="0"
+              step="0.5"
+              value={leaveTypeForm.annualEntitlementDays}
+              onChange={(e) => setLeaveTypeForm({ ...leaveTypeForm, annualEntitlementDays: e.target.value })}
+              className="w-full font-mono"
+            />
+          </div>
+        </div>
 
-          {/* New Request Modal */}
-          <Modal
-            isOpen={newRequestModalOpen}
-            onClose={() => setNewRequestModalOpen(false)}
-            title="New Leave Request"
-            maxWidth="md"
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="flex items-center gap-2">
+            <input
+              id="isPaid"
+              type="checkbox"
+              checked={leaveTypeForm.isPaid}
+              onChange={(e) => setLeaveTypeForm({ ...leaveTypeForm, isPaid: e.target.checked })}
+              className="rounded border-[#D8E2EC] text-[#E03616] focus:ring-[#E03616]"
+            />
+            <label htmlFor="isPaid" className="text-sm text-[#0F172A] ml-2">
+              Is Paid
+            </label>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              id="requiresApproval"
+              type="checkbox"
+              checked={leaveTypeForm.requiresApproval}
+              onChange={(e) => setLeaveTypeForm({ ...leaveTypeForm, requiresApproval: e.target.checked })}
+              className="rounded border-[#D8E2EC] text-[#E03616] focus:ring-[#E03616]"
+            />
+            <label htmlFor="requiresApproval" className="text-sm text-[#0F172A] ml-2">
+              Requires Approval
+            </label>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              id="isActive"
+              type="checkbox"
+              checked={leaveTypeForm.isActive}
+              onChange={(e) => setLeaveTypeForm({ ...leaveTypeForm, isActive: e.target.checked })}
+              className="rounded border-[#D8E2EC] text-[#E03616] focus:ring-[#E03616]"
+            />
+            <label htmlFor="isActive" className="text-sm text-[#0F172A] ml-2">
+              Is Active
+            </label>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#D8E2EC]">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setLeaveTypeModalOpen(false)}
           >
-            <form onSubmit={handleSubmitRequest} className="space-y-4">
-              <div>
-                <label className="block text-sm text-slate-500 mb-1">Leave Type *</label>
-                <select
-                  value={myRequestForm.leaveTypeId}
-                  onChange={(e) => setMyRequestForm((f) => ({ ...f, leaveTypeId: e.target.value }))}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                  required
-                >
-                  <option value="">Select leave type</option>
-                  {leaveTypes.map((lt) => (
-                    <option key={lt.id} value={lt.id}>
-                      {lt.name} ({lt.code}) — {lt.annualEntitlementDays} days/year
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm text-slate-500 mb-1">Start Date *</label>
-                  <input
-                    type="date"
-                    value={myRequestForm.startDate}
-                    onChange={(e) => setMyRequestForm((f) => ({ ...f, startDate: e.target.value }))}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm text-slate-500 mb-1">End Date *</label>
-                  <input
-                    type="date"
-                    value={myRequestForm.endDate}
-                    onChange={(e) => setMyRequestForm((f) => ({ ...f, endDate: e.target.value }))}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                    required
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm text-slate-500 mb-1">Reason</label>
-                <textarea
-                  value={myRequestForm.reason}
-                  onChange={(e) => setMyRequestForm((f) => ({ ...f, reason: e.target.value }))}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                  rows={3}
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
-                <Button type="button" variant="outline" onClick={() => setNewRequestModalOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={loading}>
-                  {loading ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : ''} Submit Request
-                </Button>
-              </div>
-            </form>
-          </Modal>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" size="sm">
+            {editingLeaveType ? 'Update' : 'Create'}
+          </Button>
         </div>
-      )}
+      </form>
+    </Modal>
 
-      {/* Team Requests Tab */}
-      {activeTab === 'teamRequests' && canManage && (
-        <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-4">
-            <h2 className="text-lg font-medium text-slate-900 mb-4">Team Leave Requests</h2>
-            <div className="flex flex-wrap gap-4 mb-4">
-              <div className="relative">
-                <label className="block text-sm text-slate-500 mb-1">Employee</label>
-                <select
-                  value={teamFilters.employeeId}
-                  onChange={(e) => setTeamFilters((f) => ({ ...f, employeeId: e.target.value }))}
-                  className="w-64 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                >
-                  <option value="">All Employees</option>
-                  {employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>
-                      {emp.fullName} ({emp.employeeCode})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="relative">
-                <label className="block text-sm text-slate-500 mb-1">Status</label>
-                <select
-                  value={teamFilters.status}
-                  onChange={(e) => setTeamFilters((f) => ({ ...f, status: e.target.value }))}
-                  className="w-44 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                >
-                  <option value="">All</option>
-                  {Object.entries(REQUEST_STATUS_LABELS).map(([key, label]) => (
-                    <option key={key} value={key}>{label}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="relative">
-                <label className="block text-sm text-slate-500 mb-1">Leave Type</label>
-                <select
-                  value={teamFilters.leaveTypeId}
-                  onChange={(e) => setTeamFilters((f) => ({ ...f, leaveTypeId: e.target.value }))}
-                  className="w-52 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                >
-                  <option value="">All</option>
-                  {leaveTypes.map((lt) => (
-                    <option key={lt.id} value={lt.id}>{lt.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="relative">
-                <label className="block text-sm text-slate-500 mb-1">Start Date</label>
-                <input
-                  type="date"
-                  value={teamFilters.startDate}
-                  onChange={(e) => setTeamFilters((f) => ({ ...f, startDate: e.target.value }))}
-                  className="w-44 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                />
-              </div>
-              <div className="relative">
-                <label className="block text-sm text-slate-500 mb-1">End Date</label>
-                <input
-                  type="date"
-                  value={teamFilters.endDate}
-                  onChange={(e) => setTeamFilters((f) => ({ ...f, endDate: e.target.value }))}
-                  className="w-44 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                />
-              </div>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-slate-500 border-b border-slate-200">
-                    <th className="pb-2 font-medium">Request #</th>
-                    <th className="pb-2 font-medium">Employee</th>
-                    <th className="pb-2 font-medium">Type</th>
-                    <th className="pb-2 font-medium">Period</th>
-                    <th className="pb-2 font-medium">Days</th>
-                    <th className="pb-2 font-medium">Status</th>
-                    <th className="pb-2 font-medium">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {teamRequests.map((req) => (
-                    <tr key={req.id} className="border-b border-slate-100 hover:bg-slate-50">
-                      <td className="py-3 font-mono text-sm">{req.requestNumber}</td>
-                      <td className="py-3">{req.employeeName || req.employeeId}</td>
-                      <td className="py-3">{req.leaveTypeCode || req.leaveTypeName || req.leaveTypeId}</td>
-                      <td className="py-3">
-                        {formatDate(req.startDate)} – {formatDate(req.endDate)}
-                      </td>
-                      <td className="py-3">{formatDays(req.daysRequested)}</td>
-                      <td className="py-3">
-                        <Badge className={REQUEST_STATUS_COLORS[req.status]}>
-                          {REQUEST_STATUS_LABELS[req.status]}
-                        </Badge>
-                      </td>
-                      <td className="py-3">
-                        {req.status === 'PENDING' && (
-                          <>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleApproveRequest(req.id)}
-                              className="text-emerald-600 hover:bg-emerald-50"
-                            >
-                              <CheckCircle className="w-4 h-4 mr-1" /> Approve
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleRejectRequest(req.id)}
-                              className="text-red-600 hover:bg-red-50"
-                            >
-                              <XCircle className="w-4 h-4 mr-1" /> Reject
-                            </Button>
-                          </>
-                        )}
-                        {(req.status === 'PENDING' || req.status === 'APPROVED') && (
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => handleCancelTeamRequest(req.id)}
-                          >
-                            <XCircle className="w-4 h-4 mr-1" /> Cancel
-                          </Button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                  {teamRequests.length === 0 && (
-                    <tr>
-                      <td colSpan={7} className="py-8 text-center text-slate-500">
-                        No leave requests found.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            {teamRequestsPagination.totalPages > 1 && (
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-200">
-                <span className="text-sm text-slate-500">
-                  Page {teamRequestsPagination.page} of {teamRequestsPagination.totalPages} ({teamRequestsPagination.total} total)
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={teamRequestsPagination.page === 1}
-                    onClick={() => loadTeamRequests(teamRequestsPagination.page - 1)}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={teamRequestsPagination.page === teamRequestsPagination.totalPages}
-                    onClick={() => loadTeamRequests(teamRequestsPagination.page + 1)}
-                  >
-                    Next
-                  </Button>
-                </div>
-              </div>
-            )}
+    {/* Adjustment Modal */}
+    <Modal
+      isOpen={adjustmentModalOpen}
+      onClose={() => setAdjustmentModalOpen(false)}
+      title="Create Leave Adjustment"
+      description="Adjust leave balance for an employee."
+      maxWidth="md"
+    >
+      <form onSubmit={handleAdjustmentSubmit} className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Employee Balance <span className="text-[#E03616]">*</span>
+            </label>
+            <Select
+              required
+              value={adjustmentForm.leaveBalanceId}
+              onChange={(e) => setAdjustmentForm({ ...adjustmentForm, leaveBalanceId: e.target.value })}
+              options={[
+                { value: '', label: 'Select balance' },
+                ...leaveBalancesForAdjustment.map((b) => ({
+                  value: b.id,
+                  label: `${b.employeeName} - ${b.leaveTypeName || b.leaveTypeCode}`,
+                })),
+              ]}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Adjustment Type <span className="text-[#E03616]">*</span>
+            </label>
+            <Select
+              required
+              value={adjustmentForm.type}
+              onChange={(e) => setAdjustmentForm({ ...adjustmentForm, type: e.target.value as LeaveAdjustmentType })}
+              options={[
+                { value: 'ACCRUAL', label: 'Accrual' },
+                { value: 'USAGE', label: 'Usage' },
+                { value: 'CARRY_FORWARD', label: 'Carry Forward' },
+                { value: 'ADJUSTMENT', label: 'Adjustment' },
+                { value: 'EXPIRY', label: 'Expiry' },
+                { value: 'REVERSAL', label: 'Reversal' },
+              ]}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Days <span className="text-[#E03616]">*</span>
+            </label>
+            <Input
+              required
+              type="number"
+              step="0.5"
+              value={adjustmentForm.days}
+              onChange={(e) => setAdjustmentForm({ ...adjustmentForm, days: e.target.value })}
+              className="w-full font-mono"
+            />
           </div>
         </div>
-      )}
 
-      {/* Leave Types Tab */}
-      {activeTab === 'leaveTypes' && canManage && (
-        <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-4">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-medium text-slate-900">Leave Types</h2>
-              <Button onClick={() => openLeaveTypeModal()}>
-                <Plus className="w-4 h-4 mr-1" /> Add Leave Type
-              </Button>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-slate-500 border-b border-slate-200">
-                    <th className="pb-2 font-medium">Code</th>
-                    <th className="pb-2 font-medium">Name</th>
-                    <th className="pb-2 font-medium">Entitlement</th>
-                    <th className="pb-2 font-medium">Paid</th>
-                    <th className="pb-2 font-medium">Req. Approval</th>
-                    <th className="pb-2 font-medium">Active</th>
-                    <th className="pb-2 font-medium">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {leaveTypesList.map((lt) => (
-                    <tr key={lt.id} className="border-b border-slate-100 hover:bg-slate-50">
-                      <td className="py-3 font-mono">{lt.code}</td>
-                      <td className="py-3">{lt.name}</td>
-                      <td className="py-3">{lt.annualEntitlementDays} days</td>
-                      <td className="py-3">
-                        <Badge className={lt.isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}>
-                          {lt.isPaid ? 'Yes' : 'No'}
-                        </Badge>
-                      </td>
-                      <td className="py-3">
-                        <Badge className={lt.requiresApproval ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700'}>
-                          {lt.requiresApproval ? 'Yes' : 'No'}
-                        </Badge>
-                      </td>
-                      <td className="py-3">
-                        <Badge className={lt.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}>
-                          {lt.isActive ? 'Yes' : 'No'}
-                        </Badge>
-                      </td>
-                      <td className="py-3">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openLeaveTypeModal(lt)}
-                        >
-                          <Edit2 className="w-4 h-4 mr-1" /> Edit
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => handleDeleteLeaveType(lt.id)}
-                        >
-                          <Trash2 className="w-4 h-4 mr-1" /> Delete
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                  {leaveTypesList.length === 0 && (
-                    <tr>
-                      <td colSpan={7} className="py-8 text-center text-slate-500">
-                        No leave types yet. Click "Add Leave Type" to create one.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            {leaveTypesPagination.totalPages > 1 && (
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-200">
-                <span className="text-sm text-slate-500">
-                  Page {leaveTypesPagination.page} of {leaveTypesPagination.totalPages} ({leaveTypesPagination.total} total)
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={leaveTypesPagination.page === 1}
-                    onClick={() => loadLeaveTypesList(leaveTypesPagination.page - 1)}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={leaveTypesPagination.page === leaveTypesPagination.totalPages}
-                    onClick={() => loadLeaveTypesList(leaveTypesPagination.page + 1)}
-                  >
-                    Next
-                  </Button>
-                </div>
-              </div>
-            )}
+        <div>
+          <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+            Reason
+          </label>
+          <textarea
+            rows={3}
+            placeholder="Reason for adjustment..."
+            value={adjustmentForm.reason}
+            onChange={(e) => setAdjustmentForm({ ...adjustmentForm, reason: e.target.value })}
+            className="block w-full rounded-md border border-[#D8E2EC] bg-white text-[#0F172A] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-[#E03616] focus:border-transparent py-2.5 text-[13px] border-[#D8E2EC] hover:border-[#C4D2E0]"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Reference Type
+            </label>
+            <Input
+              type="text"
+              placeholder="e.g. Payroll Run"
+              value={adjustmentForm.referenceType}
+              onChange={(e) => setAdjustmentForm({ ...adjustmentForm, referenceType: e.target.value })}
+              className="w-full"
+            />
           </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Reference ID
+            </label>
+            <Input
+              type="text"
+              placeholder="e.g. PR-2026-001"
+              value={adjustmentForm.referenceId}
+              onChange={(e) => setAdjustmentForm({ ...adjustmentForm, referenceId: e.target.value })}
+              className="w-full"
+            />
+          </div>
+        </div>
 
-          {/* Leave Type Modal */}
-          <Modal
-            isOpen={leaveTypeModalOpen}
-            onClose={() => setLeaveTypeModalOpen(false)}
-            title={editingLeaveType ? 'Edit Leave Type' : 'Add Leave Type'}
-            maxWidth="md"
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#D8E2EC]">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setAdjustmentModalOpen(false)}
           >
-            <form onSubmit={handleLeaveTypeSubmit} className="space-y-4">
-              {!editingLeaveType && (
-                <div>
-                  <label className="block text-sm text-slate-500 mb-1">Code *</label>
-                  <input
-                    type="text"
-                    value={leaveTypeForm.code}
-                    onChange={(e) => setLeaveTypeForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                    maxLength={20}
-                    required
-                  />
-                  <p className="text-xs text-slate-500 mt-1">Uppercase, max 20 chars.</p>
-                </div>
-              )}
-              <div>
-                <label className="block text-sm text-slate-500 mb-1">Name *</label>
-                <input
-                  type="text"
-                  value={leaveTypeForm.name}
-                  onChange={(e) => setLeaveTypeForm((f) => ({ ...f, name: e.target.value }))}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-slate-500 mb-1">Annual Entitlement (days)</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  min="0"
-                  value={leaveTypeForm.annualEntitlementDays}
-                  onChange={(e) => setLeaveTypeForm((f) => ({ ...f, annualEntitlementDays: e.target.value }))}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={leaveTypeForm.isPaid}
-                    onChange={(e) => setLeaveTypeForm((f) => ({ ...f, isPaid: e.target.checked }))}
-                    className="w-4 h-4 rounded border-slate-300 text-emerald-500 focus:ring-emerald-500"
-                  />
-                  <span className="text-sm">Paid Leave</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={leaveTypeForm.requiresApproval}
-                    onChange={(e) => setLeaveTypeForm((f) => ({ ...f, requiresApproval: e.target.checked }))}
-                    className="w-4 h-4 rounded border-slate-300 text-emerald-500 focus:ring-emerald-500"
-                  />
-                  <span className="text-sm">Requires Approval</span>
-                </label>
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={leaveTypeForm.isActive}
-                  onChange={(e) => setLeaveTypeForm((f) => ({ ...f, isActive: e.target.checked }))}
-                  className="w-4 h-4 rounded border-slate-300 text-emerald-500 focus:ring-emerald-500"
-                />
-                <span className="text-sm">Active</span>
-              </div>
-              <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
-                <Button type="button" variant="outline" onClick={() => setLeaveTypeModalOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={loading}>
-                  {loading ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : ''} {editingLeaveType ? 'Update' : 'Create'}
-                </Button>
-              </div>
-            </form>
-          </Modal>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" size="sm">
+            Create Adjustment
+          </Button>
         </div>
-      )}
-
-      {/* Balances Tab */}
-      {activeTab === 'balances' && (
-        <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-4">
-            <h2 className="text-lg font-medium text-slate-900 mb-4">Leave Balances</h2>
-            <div className="flex flex-wrap gap-4 mb-4">
-              <div className="relative">
-                <label className="block text-sm text-slate-500 mb-1">Year</label>
-                <input
-                  type="number"
-                  value={balanceFilters.year}
-                  onChange={(e) => setBalanceFilters((f) => ({ ...f, year: e.target.value }))}
-                  className="w-32 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                  min="2020"
-                  max="2030"
-                />
-              </div>
-              <div className="relative">
-                <label className="block text-sm text-slate-500 mb-1">Employee</label>
-                <select
-                  value={balanceFilters.employeeId}
-                  onChange={(e) => setBalanceFilters((f) => ({ ...f, employeeId: e.target.value }))}
-                  className="w-64 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                >
-                  <option value="">All Employees</option>
-                  {employees.map((emp) => (
-                    <option key={emp.id} value={emp.id}>
-                      {emp.fullName} ({emp.employeeCode})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="relative">
-                <label className="block text-sm text-slate-500 mb-1">Leave Type</label>
-                <select
-                  value={balanceFilters.leaveTypeId}
-                  onChange={(e) => setBalanceFilters((f) => ({ ...f, leaveTypeId: e.target.value }))}
-                  className="w-52 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                >
-                  <option value="">All Types</option>
-                  {leaveTypes.map((lt) => (
-                    <option key={lt.id} value={lt.id}>{lt.name}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-slate-500 border-b border-slate-200">
-                    <th className="pb-2 font-medium">Employee</th>
-                    <th className="pb-2 font-medium">Leave Type</th>
-                    <th className="pb-2 font-medium">Year</th>
-                    <th className="pb-2 font-medium">Entitled</th>
-                    <th className="pb-2 font-medium">Carried Fwd</th>
-                    <th className="pb-2 font-medium">Adjustment</th>
-                    <th className="pb-2 font-medium">Used</th>
-                    <th className="pb-2 font-medium">Pending</th>
-                    <th className="pb-2 font-medium">Available</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {balances.map((bal) => (
-                    <tr key={bal.id} className="border-b border-slate-100 hover:bg-slate-50">
-                      <td className="py-3">{bal.employeeName || bal.employeeId}</td>
-                      <td className="py-3">{bal.leaveTypeCode || bal.leaveTypeName || bal.leaveTypeId}</td>
-                      <td className="py-3">{bal.year}</td>
-                      <td className="py-3">{formatDays(bal.entitledDays)}</td>
-                      <td className="py-3">{formatDays(bal.carriedForwardDays)}</td>
-                      <td className="py-3">{formatDays(bal.adjustmentDays)}</td>
-                      <td className="py-3">{formatDays(bal.usedDays)}</td>
-                      <td className="py-3">{formatDays(bal.pendingDays)}</td>
-                      <td className="py-3 font-medium text-emerald-700">{formatDays(bal.availableDays ?? 0)}</td>
-                    </tr>
-                  ))}
-                  {balances.length === 0 && (
-                    <tr>
-                      <td colSpan={9} className="py-8 text-center text-slate-500">
-                        No leave balances found.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            {balancesPagination.totalPages > 1 && (
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-200">
-                <span className="text-sm text-slate-500">
-                  Page {balancesPagination.page} of {balancesPagination.totalPages} ({balancesPagination.total} total)
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={balancesPagination.page === 1}
-                    onClick={() => loadBalances(balancesPagination.page - 1)}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={balancesPagination.page === balancesPagination.totalPages}
-                    onClick={() => loadBalances(balancesPagination.page + 1)}
-                  >
-                    Next
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Adjustments Tab */}
-      {activeTab === 'adjustments' && canManage && (
-        <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-4">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-medium text-slate-900">Balance Adjustments</h2>
-              <Button onClick={openAdjustmentModal}>
-                <Plus className="w-4 h-4 mr-1" /> Add Adjustment
-              </Button>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-slate-500 border-b border-slate-200">
-                    <th className="pb-2 font-medium">Employee</th>
-                    <th className="pb-2 font-medium">Leave Type</th>
-                    <th className="pb-2 font-medium">Type</th>
-                    <th className="pb-2 font-medium">Days</th>
-                    <th className="pb-2 font-medium">Reason</th>
-                    <th className="pb-2 font-medium">Reference</th>
-                    <th className="pb-2 font-medium">Created By</th>
-                    <th className="pb-2 font-medium">Date</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {adjustments.map((adj) => (
-                    <tr key={adj.id} className="border-b border-slate-100 hover:bg-slate-50">
-                      <td className="py-3">{adj.employeeName || adj.employeeId}</td>
-                      <td className="py-3">{adj.leaveTypeCode || adj.leaveTypeName || adj.leaveTypeId}</td>
-                      <td className="py-3">
-                        <Badge className="bg-blue-100 text-blue-700">
-                          {ADJUSTMENT_TYPE_LABELS[adj.type]}
-                        </Badge>
-                      </td>
-                      <td className="py-3 font-mono">{formatDays(adj.days)}</td>
-                      <td className="py-3 max-w-xs truncate">{adj.reason || '—'}</td>
-                      <td className="py-3 text-sm text-slate-500">
-                        {adj.referenceType && adj.referenceId
-                          ? `${adj.referenceType}: ${adj.referenceId.slice(0, 8)}...`
-                          : '—'}
-                      </td>
-                      <td className="py-3">{adj.createdBy || '—'}</td>
-                      <td className="py-3">{formatDate(adj.createdAt)}</td>
-                    </tr>
-                  ))}
-                  {adjustments.length === 0 && (
-                    <tr>
-                      <td colSpan={8} className="py-8 text-center text-slate-500">
-                        No adjustments yet.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            {adjustmentsPagination.totalPages > 1 && (
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-200">
-                <span className="text-sm text-slate-500">
-                  Page {adjustmentsPagination.page} of {adjustmentsPagination.totalPages} ({adjustmentsPagination.total} total)
-                </span>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={adjustmentsPagination.page === 1}
-                    onClick={() => loadAdjustments(adjustmentsPagination.page - 1)}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={adjustmentsPagination.page === adjustmentsPagination.totalPages}
-                    onClick={() => loadAdjustments(adjustmentsPagination.page + 1)}
-                  >
-                    Next
-                  </Button>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Adjustment Modal */}
-          <Modal
-            isOpen={adjustmentModalOpen}
-            onClose={() => setAdjustmentModalOpen(false)}
-            title="Add Balance Adjustment"
-            maxWidth="lg"
-          >
-            <form onSubmit={handleAdjustmentSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm text-slate-500 mb-1">Leave Balance *</label>
-                <select
-                  value={adjustmentForm.leaveBalanceId}
-                  onChange={(e) => setAdjustmentForm((f) => ({ ...f, leaveBalanceId: e.target.value }))}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                  required
-                >
-                  <option value="">Select leave balance</option>
-                  {leaveBalancesForAdjustment.map((bal) => (
-                    <option key={bal.id} value={bal.id}>
-                      {bal.employeeName || bal.employeeId} — {bal.leaveTypeCode || bal.leaveTypeName} ({bal.year}) — Avail: {formatDays(bal.availableDays ?? 0)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm text-slate-500 mb-1">Adjustment Type *</label>
-                <select
-                  value={adjustmentForm.type}
-                  onChange={(e) => setAdjustmentForm((f) => ({ ...f, type: e.target.value as LeaveAdjustmentType }))}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                >
-                  {Object.entries(ADJUSTMENT_TYPE_LABELS).map(([key, label]) => (
-                    <option key={key} value={key}>{label}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm text-slate-500 mb-1">Days (positive or negative) *</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  value={adjustmentForm.days}
-                  onChange={(e) => setAdjustmentForm((f) => ({ ...f, days: e.target.value }))}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                  required
-                />
-                <p className="text-xs text-slate-500 mt-1">Use negative for EXPIRY, positive for ACCRUAL/CARRY_FORWARD, etc.</p>
-              </div>
-              <div>
-                <label className="block text-sm text-slate-500 mb-1">Reason</label>
-                <textarea
-                  value={adjustmentForm.reason}
-                  onChange={(e) => setAdjustmentForm((f) => ({ ...f, reason: e.target.value }))}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                  rows={2}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm text-slate-500 mb-1">Reference Type</label>
-                  <input
-                    type="text"
-                    value={adjustmentForm.referenceType}
-                    onChange={(e) => setAdjustmentForm((f) => ({ ...f, referenceType: e.target.value }))}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm text-slate-500 mb-1">Reference ID</label>
-                  <input
-                    type="text"
-                    value={adjustmentForm.referenceId}
-                    onChange={(e) => setAdjustmentForm((f) => ({ ...f, referenceId: e.target.value }))}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-                  />
-                </div>
-              </div>
-              <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
-                <Button type="button" variant="outline" onClick={() => setAdjustmentModalOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={loading}>
-                  {loading ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : ''} Create Adjustment
-                </Button>
-              </div>
-            </form>
-          </Modal>
-        </div>
-      )}
-    </div>
+      </form>
+    </Modal>
+  </div>
   );
 }

@@ -1,0 +1,8 @@
+## work/innowit-one-build...innowit/work/innowit-one-build
+?? baseline-diffs.patch
+?? compiler_errors.txt
+?? docs/qa-evidence/PREMERGE-VERIFICATION-REPORT.md
+?? docs/qa-evidence/install-open-use/IOU-STARTUP-003/
+?? git-status-full.txt
+?? src-tauri/postgresql/
+?? src-tauri/sidecars/

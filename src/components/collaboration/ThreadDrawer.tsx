@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, MessageSquare, Send, Smile, Paperclip } from 'lucide-react';
 import { MessageRecord, ThreadReplyRecord } from '@/types';
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
 
 interface ThreadDrawerProps {
   isOpen: boolean;
@@ -36,7 +37,7 @@ export function ThreadDrawer({
         <div className="flex items-center gap-2">
           <MessageSquare size={16} className="text-[#E03616]" />
           <h3 className="font-bold text-sm text-[#0F172A]">Threaded Discussion</h3>
-          <Badge variant="frost" className="text-[10px] text-[#1B2436]">
+          <Badge variant="default" className="text-[10px] text-[#1B2436]">
             {replies.length} {replies.length === 1 ? 'Reply' : 'Replies'}
           </Badge>
         </div>
@@ -119,13 +120,15 @@ export function ThreadDrawer({
             onChange={(e) => setReplyText(e.target.value)}
             className="w-full bg-transparent px-2.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:outline-none"
           />
-          <button
+          <Button
             type="submit"
             disabled={!replyText.trim()}
-            className="p-1.5 rounded-lg bg-[#E03616] text-white hover:bg-[#C72E14] transition-colors disabled:opacity-30 cursor-pointer shadow-xs shrink-0"
+            variant="primary"
+            size="icon"
+            className="shadow-xs shrink-0"
           >
             <Send size={13} />
-          </button>
+          </Button>
         </div>
       </form>
     </div>

@@ -22,9 +22,18 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { Table, Column } from '@/components/ui/Table';
+import { KPICard, KPICardGrid } from '@/components/ui/KPICard';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Alert } from '@/components/ui/Alert';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Spinner } from '@/components/ui/Spinner';
 import { apiClient, ApiError, getApiBaseUrl } from '@/services/api/apiClient';
 import { getAccessToken } from '@/utils/auth';
 import { UserRole } from '@/types';
+import { colors } from '@/design-tokens';
 
 /**
  * Bank Reconciliation & M-Pesa workspace.
@@ -34,11 +43,9 @@ import { UserRole } from '@/types';
  * `apiClient` exposes getBankAccounts/createBankAccount correctly, but its
  * getBankStatements/importBankStatement/matchStatementLine/unmatchStatementLine
  * and getMpesaTransactions/initiateMpesaStk methods target routes that do not
- * exist on the server (e.g. `/accounting/bank-accounts/:id/statements` instead
- * of `/accounting/bank-statements`). To keep this view functional without
- * touching shared files, genuine calls are made through the local `apiRequest`
- * helper below against the real `/api/accounting/*` routes. The exact
- * apiClient corrections required are listed in the delivery report.
+ * exist on the server. To keep this view functional without touching shared
+ * files, genuine calls are made through the local `apiRequest` helper below
+ * against the real `/api/accounting/*` routes.
  *
  * This view never fabricates data. Every rendered record is the result of a
  * resolved API call. No success state is shown before the server responds.
@@ -435,7 +442,6 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
       setNotice({ type: 'success', text: res.message || `Imported ${res.data.lineCount} statement lines` });
       await fetchStatements(selectedAccountId);
     } catch (err) {
-      // Duplicate-hash rejection is a first-class, clearly surfaced error.
       if (err instanceof ApiError && err.code === 'DUPLICATE_STATEMENT') {
         setNotice({
           type: 'error',
@@ -513,7 +519,6 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
       setNotice({ type: 'success', text: 'Reconciliation finalized' });
       if (selectedAccountId) await fetchReconciliations(selectedAccountId);
     } catch (err) {
-      // Out-of-balance / self-approval rejections are surfaced verbatim.
       setNotice({ type: 'error', text: errMessage(err, 'Failed to finalize reconciliation') });
     } finally {
       setBusy(null);
@@ -544,7 +549,6 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
         `/accounting/bank-statements/${encodeURIComponent(lineId)}/match`,
         { method: 'POST', body: JSON.stringify(body) }
       );
-      // Only update local status AFTER a genuine server success.
       setImportResult((prev) =>
         prev
           ? {
@@ -618,7 +622,6 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
           ...(stkForm.accountRef ? { accountRef: stkForm.accountRef } : {}),
         }),
       });
-      // We render only the genuine response payload. We never assert success.
       setStkResult(res.data);
       await fetchMpesa();
     } catch (err) {
@@ -662,64 +665,45 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
 
   const reconStatusBadge = (status: string) => {
     switch (status) {
-      case 'FINALIZED':
-        return <Badge variant="success">Finalized</Badge>;
-      case 'REVERSED':
-        return <Badge variant="danger">Reversed</Badge>;
-      case 'DRAFT':
-        return <Badge variant="warning">Draft</Badge>;
-      default:
-        return <Badge variant="neutral">{status}</Badge>;
+      case 'FINALIZED': return <Badge variant="success">Finalized</Badge>;
+      case 'REVERSED': return <Badge variant="danger">Reversed</Badge>;
+      case 'DRAFT': return <Badge variant="warning">Draft</Badge>;
+      default: return <Badge variant="neutral">{status}</Badge>;
     }
   };
 
   const lineStatusBadge = (status: string) => {
     switch (status) {
-      case 'MATCHED':
-        return <Badge variant="success">Matched</Badge>;
-      case 'EXCLUDED':
-        return <Badge variant="frost">Excluded</Badge>;
-      case 'UNMATCHED':
-        return <Badge variant="warning">Unmatched</Badge>;
-      default:
-        return <Badge variant="neutral">{status}</Badge>;
+      case 'MATCHED': return <Badge variant="success">Matched</Badge>;
+      case 'EXCLUDED': return <Badge variant="frost">Excluded</Badge>;
+      case 'UNMATCHED': return <Badge variant="warning">Unmatched</Badge>;
+      default: return <Badge variant="neutral">{status}</Badge>;
     }
   };
 
   const mpesaStatusBadge = (status: string) => {
     switch (status) {
-      case 'CONFIRMED':
-        return <Badge variant="success">Confirmed</Badge>;
-      case 'ACKNOWLEDGED':
-        return <Badge variant="slateBlue">Acknowledged</Badge>;
-      case 'REQUESTED':
-        return <Badge variant="neutral">Requested</Badge>;
-      case 'FAILED':
-        return <Badge variant="danger">Failed</Badge>;
-      case 'CANCELLED':
-        return <Badge variant="danger">Cancelled</Badge>;
-      case 'QUARANTINED':
-        return <Badge variant="warning">Quarantined</Badge>;
-      default:
-        return <Badge variant="neutral">{status || 'UNKNOWN'}</Badge>;
+      case 'CONFIRMED': return <Badge variant="success">Confirmed</Badge>;
+      case 'ACKNOWLEDGED': return <Badge variant="slateBlue">Acknowledged</Badge>;
+      case 'REQUESTED': return <Badge variant="neutral">Requested</Badge>;
+      case 'FAILED': return <Badge variant="danger">Failed</Badge>;
+      case 'CANCELLED': return <Badge variant="danger">Cancelled</Badge>;
+      case 'QUARANTINED': return <Badge variant="warning">Quarantined</Badge>;
+      default: return <Badge variant="neutral">{status || 'UNKNOWN'}</Badge>;
     }
   };
 
   const accountTypeBadge = (type: string) => {
     switch (type) {
-      case 'BANK':
-        return <Badge variant="slateBlue">Bank</Badge>;
-      case 'CASH':
-        return <Badge variant="frost">Cash</Badge>;
-      case 'MPESA':
-        return <Badge variant="teal">M-Pesa</Badge>;
-      default:
-        return <Badge variant="neutral">{type}</Badge>;
+      case 'BANK': return <Badge variant="slateBlue">Bank</Badge>;
+      case 'CASH': return <Badge variant="frost">Cash</Badge>;
+      case 'MPESA': return <Badge variant="slateBlue">M-Pesa</Badge>;
+      default: return <Badge variant="neutral">{type}</Badge>;
     }
   };
 
   // -------------------------------------------------------------------------
-  // Derived statement invariant (from returned fields only)
+  // Derived statement invariant
   // -------------------------------------------------------------------------
 
   const statementInvariant = (stmt: BankStatementDto) => {
@@ -741,22 +725,17 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
   if (!canView) {
     return (
       <div className="p-8 flex flex-col items-center justify-center gap-3 text-center">
-        <div className="w-14 h-14 rounded-full bg-[#00B3C8]/10 flex items-center justify-center">
-          <ShieldCheck size={26} className="text-[#00B3C8]" />
+        <div className="w-14 h-14 rounded-full bg-slateBlue-50 flex items-center justify-center">
+          <ShieldCheck size={26} className="text-slateBlue-700" />
         </div>
         <h2 className="text-lg font-semibold text-[#0F172A]">Banking access restricted</h2>
-        <p className="text-sm text-[#64748B] max-w-sm">
+        <p className="text-sm text-[#54657E] max-w-sm">
           Bank reconciliation and the M-Pesa ledger are limited to Super Admin, Admin, Finance Manager and
           Accountant roles.
         </p>
       </div>
     );
   }
-
-  const tabClass = (tab: Tab) =>
-    `px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-      activeTab === tab ? 'bg-[#00B3C8] text-white' : 'text-[#54657E] hover:bg-[#E8EEF5]'
-    }`;
 
   // -------------------------------------------------------------------------
   // Render
@@ -765,27 +744,46 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-alpineFrost-300 pb-5">
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
               <Landmark className="text-[#00B3C8]" size={22} />
               Bank Reconciliation &amp; M-Pesa
             </h1>
-            <Badge variant="teal">Phase 5</Badge>
+            <Badge variant="slateBlue">Phase 5</Badge>
           </div>
           <p className="mt-1 text-xs text-[#54657E]">
             Reconcile bank statements to the ledger and track the M-Pesa transaction ledger.
           </p>
         </div>
         <div className="flex items-center gap-2.5">
-          <div className="inline-flex rounded-lg border border-[#D8E2EC] bg-white p-0.5">
-            <button className={tabClass('reconciliation')} onClick={() => setActiveTab('reconciliation')}>
-              Bank Reconciliation
-            </button>
-            <button className={tabClass('mpesa')} onClick={() => setActiveTab('mpesa')}>
-              M-Pesa
-            </button>
+          <div className="inline-flex rounded-lg border border-alpineFrost-300 bg-white p-0.5">
+            <div
+              role="tablist"
+              className="flex"
+            >
+              <button
+                role="tab"
+                aria-selected={activeTab === 'reconciliation'}
+                onClick={() => setActiveTab('reconciliation')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                  activeTab === 'reconciliation' ? 'bg-[#00B3C8] text-white' : 'text-[#54657E] hover:bg-[#E8EEF5]'
+                }`}
+              >
+                Bank Reconciliation
+              </button>
+              <button
+                role="tab"
+                aria-selected={activeTab === 'mpesa'}
+                onClick={() => setActiveTab('mpesa')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                  activeTab === 'mpesa' ? 'bg-[#00B3C8] text-white' : 'text-[#54657E] hover:bg-[#E8EEF5]'
+                }`}
+              >
+                M-Pesa
+              </button>
+            </div>
           </div>
           <Button
             variant="outline"
@@ -799,56 +797,41 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
         </div>
       </div>
 
-      {/* Load error banner */}
       {loadError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 flex items-center gap-2">
-          <AlertTriangle size={16} className="shrink-0" /> {loadError}
-          <button onClick={() => setLoadError(null)} className="ml-auto text-red-600 hover:text-red-800">
-            <X size={14} />
-          </button>
-        </div>
+        <Alert variant="danger" title="Load error" description={loadError} dismissible onDismiss={() => setLoadError(null)} />
       )}
 
-      {/* Action notice */}
       {notice && (
-        <div
-          className={`rounded-lg border px-4 py-3 text-sm flex items-center gap-2 ${
-            notice.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-red-200 bg-red-50 text-red-800'
-          }`}
-        >
-          {notice.type === 'success' ? (
-            <CheckCircle2 size={16} className="shrink-0" />
-          ) : (
-            <AlertTriangle size={16} className="shrink-0" />
-          )}
-          <span className="break-words">{notice.text}</span>
-          <button onClick={() => setNotice(null)} className="ml-auto opacity-70 hover:opacity-100">
-            <X size={14} />
-          </button>
-        </div>
+        <Alert
+          variant={notice.type === 'success' ? 'success' : 'danger'}
+          title={notice.type === 'success' ? 'Success' : 'Error'}
+          description={notice.text}
+          dismissible
+          onDismiss={() => setNotice(null)}
+        />
       )}
 
       {activeTab === 'reconciliation' ? (
         <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-5">
           {/* Accounts column */}
-          <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs self-start">
+          <div className="rounded-xl border border-alpineFrost-300 bg-white overflow-hidden shadow-xs self-start">
             <div className="bg-[#1B2436] px-4 py-3 flex items-center gap-2">
               <Wallet size={15} className="text-[#00B3C8]" />
               <span className="text-xs font-semibold text-white uppercase tracking-wide">Bank / Cash Accounts</span>
             </div>
             {accountsLoading ? (
-              <div className="py-10 text-center text-xs text-[#64748B]">
-                <RefreshCw size={18} className="animate-spin mx-auto mb-2" /> Loading accounts...
+              <div className="p-6">
+                <Skeleton height={100} className="w-full" />
+                <Skeleton height={14} className="w-3/4 mt-4" />
               </div>
             ) : accounts.length === 0 ? (
-              <div className="py-10 px-4 text-center text-xs text-[#64748B]">
-                <Wallet size={26} className="mx-auto mb-2 text-[#94A3B8]" />
-                No bank accounts configured for this organization.
-              </div>
+              <EmptyState
+                icon={<Wallet size={26} className="text-[#94A3B8]" />}
+                title="No bank accounts configured"
+                description="No bank accounts found for this organization."
+              />
             ) : (
-              <div className="divide-y divide-[#D8E2EC]">
+              <div className="divide-y divide-alpineFrost-300">
                 {accounts.map((acc) => {
                   const active = acc.id === selectedAccountId;
                   return (
@@ -864,7 +847,8 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
                         {accountTypeBadge(acc.type)}
                       </div>
                       <div className="mt-1 text-[11px] text-[#54657E] font-mono">
-                        {acc.accountNumber || '—'} {acc.provider ? `· ${acc.provider}` : ''}
+                        {acc.accountNumber || '—'}{' '}
+                        {acc.provider ? `· ${acc.provider}` : ''}
                       </div>
                       <div className="mt-1.5 flex items-center justify-between text-[11px]">
                         <span className="text-[#54657E]">GL balance</span>
@@ -887,15 +871,16 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
           {/* Main column */}
           <div className="space-y-5">
             {!selectedAccount ? (
-              <div className="rounded-xl border border-[#D8E2EC] bg-white py-16 text-center text-xs text-[#64748B]">
-                <Landmark size={30} className="mx-auto mb-2 text-[#94A3B8]" />
-                Select a bank account to view statements and reconciliations.
-              </div>
+              <EmptyState
+                icon={<Landmark size={30} className="text-[#94A3B8]" />}
+                title="Select a bank account"
+                description="Choose a bank account to view statements and reconciliations."
+              />
             ) : (
               <>
                 {/* Statements */}
-                <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
-                  <div className="px-4 py-3 flex items-center justify-between border-b border-[#D8E2EC] bg-[#F8FAFC]">
+                <div className="rounded-xl border border-alpineFrost-300 bg-white overflow-hidden shadow-xs">
+                  <div className="px-4 py-3 flex items-center justify-between border-b border-alpineFrost-300 bg-[#F8FAFC]">
                     <div className="flex items-center gap-2">
                       <FileText size={15} className="text-[#00B3C8]" />
                       <span className="text-xs font-bold uppercase tracking-wide text-[#334155]">
@@ -903,71 +888,36 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
                       </span>
                     </div>
                     {canManage && (
-                      <button
-                        onClick={openImport}
-                        disabled={busy !== null}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-[#00B3C8] text-white px-3 py-1.5 text-xs font-semibold hover:bg-[#009DB0] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors"
-                      >
+                      <Button variant="primary" size="sm" onClick={openImport} disabled={busy !== null} className="flex items-center gap-1.5 text-xs">
                         <Upload size={13} /> Import Statement
-                      </button>
+                      </Button>
                     )}
                   </div>
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-[#1B2436] text-white select-none">
-                        <tr>
-                          <th className="px-4 py-2.5 font-semibold">Period</th>
-                          <th className="px-4 py-2.5 font-semibold">File</th>
-                          <th className="px-4 py-2.5 font-semibold text-right">Opening</th>
-                          <th className="px-4 py-2.5 font-semibold text-right">Closing</th>
-                          <th className="px-4 py-2.5 font-semibold text-center">Lines</th>
-                          <th className="px-4 py-2.5 font-semibold">Imported</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#D8E2EC]">
-                        {statementsLoading ? (
-                          <tr>
-                            <td colSpan={6} className="py-10 text-center text-xs text-[#64748B]">
-                              <RefreshCw size={18} className="animate-spin mx-auto mb-2" /> Loading statements...
-                            </td>
-                          </tr>
-                        ) : statements.length === 0 ? (
-                          <tr>
-                            <td colSpan={6} className="py-10 text-center text-xs text-[#64748B]">
-                              <FileText size={26} className="mx-auto mb-2 text-[#94A3B8]" />
-                              No statements imported yet.
-                            </td>
-                          </tr>
-                        ) : (
-                          statements.map((stmt) => (
-                            <tr key={stmt.id} className="hover:bg-[#F8FAFC]">
-                              <td className="px-4 py-2.5 font-mono text-[11px] text-[#54657E]">
-                                {fmtDate(stmt.statementFrom)} → {fmtDate(stmt.statementTo)}
-                              </td>
-                              <td className="px-4 py-2.5 text-[#0F172A] truncate max-w-[160px]">
-                                {stmt.fileName || '—'}
-                              </td>
-                              <td className="px-4 py-2.5 text-right font-mono">{fmtNum(stmt.openingBalance)}</td>
-                              <td className="px-4 py-2.5 text-right font-mono font-semibold">
-                                {fmtNum(stmt.closingBalance)}
-                              </td>
-                              <td className="px-4 py-2.5 text-center font-mono">{stmt.lineCount}</td>
-                              <td className="px-4 py-2.5 font-mono text-[11px] text-[#54657E]">
-                                {fmtDate(stmt.importedAt)}
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
+                    <Table
+                      columns={[
+                        { key: 'period', header: 'Period', width: '200px', accessor: (s) => `${fmtDate(s.statementFrom)} → ${fmtDate(s.statementTo)}`, className: 'font-mono text-[11px] text-[#54657E]' },
+                        { key: 'fileName', header: 'File', width: '220px', accessor: (s) => s.fileName || '—', className: 'text-[#0F172A] truncate max-w-[160px]' },
+                        { key: 'opening', header: 'Opening', width: '120px', align: 'right', accessor: (s) => fmtNum(s.openingBalance), className: 'font-mono text-[#54657E]' },
+                        { key: 'closing', header: 'Closing', width: '120px', align: 'right', accessor: (s) => fmtNum(s.closingBalance), className: 'font-mono font-semibold text-[#0F172A]' },
+                        { key: 'lines', header: 'Lines', width: '80px', align: 'center', accessor: (s) => String(s.lineCount), className: 'font-mono text-[#54657E]' },
+                        { key: 'imported', header: 'Imported', width: '140px', accessor: (s) => fmtDate(s.importedAt), className: 'font-mono text-[11px] text-[#54657E]' },
+                      ]}
+                      data={statements}
+                      keyAccessor={(s) => s.id}
+                      isLoading={false}
+                      emptyMessage="No statements imported yet"
+                      showBorders={true}
+                      stickyHeader={true}
+                    />
                   </div>
                 </div>
 
                 {/* Import result + invariant + line matching */}
                 {importResult && (
                   <div className="rounded-xl border border-[#00B3C8]/40 bg-white overflow-hidden shadow-xs">
-                    <div className="px-4 py-3 flex items-center justify-between border-b border-[#D8E2EC] bg-[#00B3C8]/8">
+                    <div className="px-4 py-3 flex items-center justify-between border-b border-alpineFrost-300 bg-[#00B3C8]/8">
                       <div className="flex items-center gap-2">
                         <CheckCircle2 size={15} className="text-[#00B3C8]" />
                         <span className="text-xs font-bold uppercase tracking-wide text-[#0F172A]">
@@ -983,11 +933,10 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
                       </button>
                     </div>
 
-                    {/* Invariant: opening + movement = closing (returned fields only) */}
                     {(() => {
                       const inv = statementInvariant(importResult);
                       return (
-                        <div className="px-4 py-3 border-b border-[#D8E2EC] bg-[#F8FAFC] flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] font-mono">
+                        <div className="px-4 py-3 border-b border-alpineFrost-300 bg-[#F8FAFC] flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] font-mono">
                           <span className="text-[#54657E]">
                             Opening <span className="font-bold text-[#0F172A]">{fmtNum(inv.opening)}</span>
                           </span>
@@ -1002,9 +951,7 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
                           {inv.available && (
                             <span
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                inv.balanced
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-red-100 text-red-800'
+                                inv.balanced ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
                               }`}
                             >
                               {inv.balanced ? <CheckCircle2 size={10} /> : <AlertTriangle size={10} />}
@@ -1016,190 +963,111 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
                     })()}
 
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs">
-                        <thead className="bg-[#E8EEF5] text-[11px] font-bold uppercase text-[#334155]">
-                          <tr>
-                            <th className="px-3 py-2">#</th>
-                            <th className="px-3 py-2">Date</th>
-                            <th className="px-3 py-2">Description</th>
-                            <th className="px-3 py-2">Reference</th>
-                            <th className="px-3 py-2 text-right">Debit</th>
-                            <th className="px-3 py-2 text-right">Credit</th>
-                            <th className="px-3 py-2 text-center">Status</th>
-                            {canManage && <th className="px-3 py-2 text-right">Actions</th>}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#D8E2EC]">
-                          {(importResult.lines || []).map((line) => (
-                            <tr key={line.id} className="hover:bg-[#F8FAFC]">
-                              <td className="px-3 py-2 font-mono text-[#54657E]">{line.lineNumber}</td>
-                              <td className="px-3 py-2 font-mono text-[11px] text-[#54657E]">
-                                {fmtDate(line.valueDate)}
-                              </td>
-                              <td className="px-3 py-2 text-[#0F172A] truncate max-w-[220px]">
-                                {line.description}
-                              </td>
-                              <td className="px-3 py-2 font-mono text-[#54657E]">{line.reference || '—'}</td>
-                              <td className="px-3 py-2 text-right font-mono">
-                                {Number(line.debit) > 0 ? fmtNum(line.debit) : '—'}
-                              </td>
-                              <td className="px-3 py-2 text-right font-mono">
-                                {Number(line.credit) > 0 ? fmtNum(line.credit) : '—'}
-                              </td>
-                              <td className="px-3 py-2 text-center">{lineStatusBadge(line.status)}</td>
-                              {canManage && (
-                                <td className="px-3 py-2 text-right">
-                                  {line.status === 'MATCHED' ? (
-                                    <button
-                                      onClick={() => unmatchLine(line.id)}
-                                      disabled={busy !== null}
-                                      className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] bg-[#E8EEF5] text-[#1B2436] hover:bg-[#D8E2EC] font-medium disabled:opacity-40 cursor-pointer"
-                                    >
-                                      <Unlink size={11} /> Unmatch
-                                    </button>
-                                  ) : (
-                                    <button
-                                      onClick={() => openMatch(line)}
-                                      disabled={busy !== null}
-                                      className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] bg-[#00B3C8] text-white hover:bg-[#009DB0] font-medium disabled:opacity-40 cursor-pointer"
-                                    >
-                                      <Link2 size={11} /> Match
-                                    </button>
-                                  )}
-                                </td>
+                      <Table
+                        columns={[
+                          { key: 'lineNumber', header: '#', width: '40px', align: 'center', accessor: (l) => String(l.lineNumber), className: 'font-mono text-[#54657E]' },
+                          { key: 'valueDate', header: 'Date', width: '100px', accessor: (l) => fmtDate(l.valueDate), className: 'font-mono text-[11px] text-[#54657E]' },
+                          { key: 'description', header: 'Description', width: '260px', accessor: (l) => l.description, className: 'text-[#0F172A] truncate max-w-[220px]' },
+                          { key: 'reference', header: 'Reference', width: '120px', accessor: (l) => l.reference || '—', className: 'font-mono text-[#54657E]' },
+                          { key: 'debit', header: 'Debit', width: '110px', align: 'right', accessor: (l) => Number(l.debit) > 0 ? fmtNum(l.debit) : '—', className: 'font-mono text-[#54657E]' },
+                          { key: 'credit', header: 'Credit', width: '110px', align: 'right', accessor: (l) => Number(l.credit) > 0 ? fmtNum(l.credit) : '—', className: 'font-mono text-[#E03616]' },
+                          { key: 'status', header: 'Status', width: '90px', align: 'center', accessor: (l) => lineStatusBadge(l.status) },
+                          { key: 'actions', header: 'Actions', width: '100px', align: 'right', accessor: (l) => (
+                            <div className="flex items-end justify-end gap-1">
+                              {l.status === 'MATCHED' ? (
+                                <Button variant="ghost" size="sm" onClick={() => unmatchLine(l.id)} disabled={busy !== null} className="text-[10px] h-5 px-2 bg-[#E8EEF5] text-[#1B2436] hover:bg-[#D8E2EC] disabled:opacity-40">
+                                  <Unlink size={11} /> Unmatch
+                                </Button>
+                              ) : (
+                                <Button variant="ghost" size="sm" onClick={() => openMatch(l)} disabled={busy !== null} className="text-[10px] h-5 px-2 bg-[#00B3C8] text-white hover:bg-[#009DB0] disabled:opacity-40">
+                                  <Link2 size={11} /> Match
+                                </Button>
                               )}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                            </div>
+                          ) },
+                        ]}
+                        data={importResult.lines || []}
+                        keyAccessor={(l) => l.id}
+                        isLoading={false}
+                        emptyMessage="No statement lines"
+                        showBorders={true}
+                        stickyHeader={true}
+                      />
                     </div>
-                    <div className="px-4 py-2.5 border-t border-[#D8E2EC] bg-[#F8FAFC] text-[10px] text-[#94A3B8] flex items-center gap-1.5">
+                    <div className="px-4 py-2.5 border-t border-alpineFrost-300 bg-[#F8FAFC] text-[10px] text-[#54657E] flex items-center gap-1.5">
                       <Info size={11} />
-                      Statement lines are returned only by the import response (there is no line-listing
-                      endpoint). Manual match/unmatch is not yet deployed on the server; reconciliation
-                      auto-match is the supported path.
+                      <span>Statement lines are returned only by the import response (there is no line-listing endpoint). Manual match/unmatch is not yet deployed on the server; reconciliation auto-match is the supported path.</span>
                     </div>
                   </div>
                 )}
 
                 {/* Reconciliations */}
-                <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
-                  <div className="px-4 py-3 flex items-center justify-between border-b border-[#D8E2EC] bg-[#F8FAFC]">
+                <div className="rounded-xl border border-alpineFrost-300 bg-white overflow-hidden shadow-xs">
+                  <div className="px-4 py-3 flex items-center justify-between border-b border-alpineFrost-300 bg-[#F8FAFC]">
                     <div className="flex items-center gap-2">
                       <Scale size={15} className="text-[#00B3C8]" />
-                      <span className="text-xs font-bold uppercase tracking-wide text-[#334155]">
-                        Reconciliations
-                      </span>
+                      <span className="text-xs font-bold uppercase tracking-wide text-[#334155]">Reconciliations</span>
                     </div>
                     {canManage && (
-                      <button
-                        onClick={() => {
-                          setReconForm({ periodStart: '', periodEnd: '', statementClosingBalance: '' });
-                          setNotice(null);
-                          setReconOpen(true);
-                        }}
-                        disabled={busy !== null}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-[#1B2436] text-white px-3 py-1.5 text-xs font-semibold hover:bg-[#27334D] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors"
-                      >
+                      <Button variant="primary" size="sm" onClick={() => { setReconForm({ periodStart: '', periodEnd: '', statementClosingBalance: '' }); setNotice(null); setReconOpen(true); }} disabled={busy !== null} className="flex items-center gap-1.5 text-xs">
                         <Plus size={13} /> New Reconciliation
-                      </button>
+                      </Button>
                     )}
                   </div>
 
                   {autoMatchResult && (
-                    <div className="px-4 py-2.5 border-b border-[#D8E2EC] bg-[#F8FAFC] flex items-center gap-3 text-[11px]">
+                    <div className="px-4 py-2.5 border-b border-alpineFrost-300 bg-[#F8FAFC] flex items-center gap-3 text-[11px]">
                       <ListChecks size={13} className="text-[#00B3C8]" />
                       <span className="text-[#54657E]">Auto-match result:</span>
                       <span className="font-bold text-emerald-700">{autoMatchResult.matched} matched</span>
                       <span className="text-[#94A3B8]">·</span>
-                      <span className="font-bold text-amber-700">{autoMatchResult.unmatched} unmatched</span>
+                      <span className="font-bold text-[#D97706]">{autoMatchResult.unmatched} unmatched</span>
                     </div>
                   )}
 
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-[#1B2436] text-white select-none">
-                        <tr>
-                          <th className="px-4 py-2.5 font-semibold">Period</th>
-                          <th className="px-4 py-2.5 font-semibold text-right">Statement Closing</th>
-                          <th className="px-4 py-2.5 font-semibold text-right">GL Closing</th>
-                          <th className="px-4 py-2.5 font-semibold text-right">Difference</th>
-                          <th className="px-4 py-2.5 font-semibold text-center">Status</th>
-                          <th className="px-4 py-2.5 font-semibold text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#D8E2EC]">
-                        {reconciliationsLoading ? (
-                          <tr>
-                            <td colSpan={6} className="py-10 text-center text-xs text-[#64748B]">
-                              <RefreshCw size={18} className="animate-spin mx-auto mb-2" /> Loading reconciliations...
-                            </td>
-                          </tr>
-                        ) : reconciliations.length === 0 ? (
-                          <tr>
-                            <td colSpan={6} className="py-10 text-center text-xs text-[#64748B]">
-                              <Scale size={26} className="mx-auto mb-2 text-[#94A3B8]" />
-                              No reconciliations yet for this account.
-                            </td>
-                          </tr>
-                        ) : (
-                          reconciliations.map((recon) => {
-                            const diff = Number(recon.difference ?? 0);
-                            const balanced = Math.abs(diff) < 0.005;
-                            return (
-                              <tr key={recon.id} className="hover:bg-[#F8FAFC]">
-                                <td className="px-4 py-2.5 font-mono text-[11px] text-[#54657E]">
-                                  {fmtDate(recon.periodStart)} → {fmtDate(recon.periodEnd)}
-                                </td>
-                                <td className="px-4 py-2.5 text-right font-mono">
-                                  {fmtMoney(recon.statementClosingBalance, currency)}
-                                </td>
-                                <td className="px-4 py-2.5 text-right font-mono">
-                                  {fmtMoney(recon.glClosingBalance, currency)}
-                                </td>
-                                <td className="px-4 py-2.5 text-right font-mono">
-                                  <span className={balanced ? 'text-emerald-700' : 'text-red-700 font-semibold'}>
-                                    {fmtMoney(recon.difference, currency)}
-                                  </span>
-                                </td>
-                                <td className="px-4 py-2.5 text-center">{reconStatusBadge(recon.status)}</td>
-                                <td className="px-4 py-2.5 text-right space-x-1">
-                                  {canManage && recon.status === 'DRAFT' && (
-                                    <>
-                                      <button
-                                        onClick={() => runAutoMatch(recon.id)}
-                                        disabled={busy !== null}
-                                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] bg-[#E8EEF5] text-[#1B2436] hover:bg-[#D8E2EC] font-medium disabled:opacity-40 cursor-pointer"
-                                      >
-                                        <ListChecks size={11} /> Auto-match
-                                      </button>
-                                      <button
-                                        onClick={() => setFinalizeModal(recon)}
-                                        disabled={busy !== null || !balanced}
-                                        title={!balanced ? 'Difference must be zero before finalizing' : undefined}
-                                        className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] bg-[#00B3C8] text-white hover:bg-[#009DB0] font-medium disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
-                                      >
-                                        <CheckCircle2 size={11} /> Finalize
-                                      </button>
-                                    </>
-                                  )}
-                                  {recon.status !== 'DRAFT' && (
-                                    <span className="text-[10px] text-[#94A3B8] font-mono">
-                                      {recon.finalizedAt ? `Finalized ${fmtDate(recon.finalizedAt)}` : '—'}
-                                    </span>
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          })
-                        )}
-                      </tbody>
-                    </table>
+                    <Table
+                      columns={[
+                        { key: 'period', header: 'Period', width: '180px', accessor: (r) => `${fmtDate(r.periodStart)} → ${fmtDate(r.periodEnd)}`, className: 'font-mono text-[11px] text-[#54657E]' },
+                        { key: 'statementClosing', header: 'Statement Closing', width: '140px', align: 'right', accessor: (r) => fmtMoney(r.statementClosingBalance, currency), className: 'font-mono text-[#0F172A]' },
+                        { key: 'glClosing', header: 'GL Closing', width: '130px', align: 'right', accessor: (r) => fmtMoney(r.glClosingBalance, currency), className: 'font-mono text-[#0F172A]' },
+                        { key: 'difference', header: 'Difference', width: '130px', align: 'right', accessor: (r) => (
+                          <span className={`font-mono text-right ${Math.abs(Number(r.difference ?? 0)) < 0.005 ? 'text-emerald-700' : 'text-red-700 font-semibold'}`}>{fmtMoney(r.difference, currency)}</span>
+                        ) },
+                        { key: 'status', header: 'Status', width: '90px', align: 'center', accessor: (r) => reconStatusBadge(r.status) },
+                        { key: 'actions', header: 'Actions', width: '120px', align: 'right', accessor: (r) => {
+                          const diff = Number(r.difference ?? 0);
+                          const balanced = Math.abs(diff) < 0.005;
+                          return (
+                            <div className="flex items-end justify-end gap-1">
+                              {canManage && r.status === 'DRAFT' && (
+                                <>
+                                  <Button variant="ghost" size="sm" onClick={() => runAutoMatch(r.id)} disabled={busy !== null} className="text-[10px] h-5 px-2 bg-[#E8EEF5] text-[#1B2436] hover:bg-[#D8E2EC] disabled:opacity-40">
+                                    <ListChecks size={11} /> Auto-match
+                                  </Button>
+                                  <Button variant="ghost" size="sm" onClick={() => setFinalizeModal(r)} disabled={busy !== null || !balanced} className="text-[10px] h-5 px-2 bg-[#00B3C8] text-white hover:bg-[#009DB0] disabled:opacity-50 disabled:pointer-events-none" title={!balanced ? 'Difference must be zero before finalizing' : undefined}>
+                                    <CheckCircle2 size={11} /> Finalize
+                                  </Button>
+                                </>
+                              )}
+                              {r.status !== 'DRAFT' && (
+                                <span className="text-[10px] text-[#94A3B8] font-mono">{r.finalizedAt ? `Finalized ${fmtDate(r.finalizedAt)}` : '—'}</span>
+                              )}
+                            </div>
+                          );
+                        } },
+                      ]}
+                      data={reconciliations}
+                      keyAccessor={(r) => r.id}
+                      isLoading={false}
+                      emptyMessage="No reconciliations yet for this account"
+                      showBorders={true}
+                      stickyHeader={true}
+                    />
                   </div>
-                  <div className="px-4 py-2.5 border-t border-[#D8E2EC] bg-[#F8FAFC] text-[10px] text-[#94A3B8] flex items-center gap-1.5">
+                  <div className="px-4 py-2.5 border-t border-alpineFrost-300 bg-[#F8FAFC] text-[10px] text-[#54657E] flex items-center gap-1.5">
                     <Info size={11} />
-                    Invariant: statement closing − GL closing = difference. Finalize is only permitted when the
-                    difference is zero.
+                    <span>Invariant: statement closing − GL closing = difference. Finalize is only permitted when the difference is zero.</span>
                   </div>
                 </div>
               </>
@@ -1207,584 +1075,181 @@ export function BankReconciliationView({ userRole }: BankReconciliationViewProps
           </div>
         </div>
       ) : (
-        /* ------------------------------- M-PESA TAB ------------------------------- */
         <div className="space-y-5">
-          {/* Sandbox / not configured banner (always visible: no live config proven) */}
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex items-start gap-2.5">
-            <ShieldCheck size={16} className="text-amber-700 shrink-0 mt-0.5" />
-            <div className="text-xs text-amber-900">
-              <div className="font-bold uppercase tracking-wide">Sandbox / not configured</div>
-              <p className="mt-0.5">
-                No live M-Pesa (Safaricom Daraja) configuration has been proven for this organization. STK push
-                requests run in sandbox and no money moves. A transaction is only shown as
-                <span className="font-semibold"> Confirmed </span>
-                when the server returns a CONFIRMED status from a genuine provider callback. Cancellation code
-                1032 is always shown as cancelled, never confirmed.
-              </p>
-            </div>
-          </div>
+          {/* Sandbox / not configured banner */}
+          <Alert variant="warning" title="Sandbox / not configured" description="No live M-Pesa (Safaricom Daraja) configuration has been proven for this organization. STK push requests run in sandbox and no money moves." dismissible />
 
-          {/* STK push form */}
-          <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
-            <div className="px-4 py-3 flex items-center gap-2 border-b border-[#D8E2EC] bg-[#F8FAFC]">
-              <Smartphone size={15} className="text-[#00B3C8]" />
-              <span className="text-xs font-bold uppercase tracking-wide text-[#334155]">
-                Initiate STK Push
-              </span>
-              <Badge variant="warning">Sandbox</Badge>
+          <div className="rounded-xl border border-alpineFrost-300 bg-white overflow-hidden shadow-xs">
+            <div className="px-4 py-3 flex items-center justify-between border-b border-alpineFrost-300 bg-[#F8FAFC]">
+              <div className="flex items-center gap-2">
+                <Smartphone size={15} className="text-[#00B3C8]" />
+                <span className="text-xs font-bold uppercase tracking-wide text-[#334155]">M-Pesa Transactions</span>
+              </div>
             </div>
-            <div className="p-4 space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <div>
-                  <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">Phone</label>
-                  <input
-                    type="text"
-                    value={stkForm.phone}
-                    onChange={(e) => setStkForm((f) => ({ ...f, phone: e.target.value }))}
-                    placeholder="2547XXXXXXXX"
-                    className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:border-[#00B3C8] focus:outline-none"
-                  />
+
+            <div className="overflow-x-auto">
+              <Table
+                columns={[
+                  { key: 'type', header: 'Type', width: '120px', accessor: (t) => t.transactionType, className: 'font-mono font-bold text-[#0F172A]' },
+                  { key: 'receipt', header: 'Receipt', width: '160px', accessor: (t) => t.mpesaReceiptNumber || '—', className: 'font-mono text-[#0F172A]' },
+                  { key: 'phone', header: 'Phone', width: '130px', accessor: (t) => t.phoneNumber || '—', className: 'font-mono text-[#0F172A]' },
+                  { key: 'amount', header: 'Amount', width: '110px', align: 'right', accessor: (t) => fmtMoney(t.amount, t.currency), className: 'font-mono text-[#0F172A]' },
+                  { key: 'status', header: 'Status', width: '100px', align: 'center', accessor: (t) => mpesaStatusBadge(t.status) },
+                  { key: 'created', header: 'Created', width: '140px', accessor: (t) => fmtDateTime(t.createdAt), className: 'font-mono text-[11px] text-[#54657E]' },
+                ]}
+                data={mpesaTxns}
+                keyAccessor={(t) => t.id}
+                isLoading={mpesaLoading}
+                emptyMessage="No M-Pesa transactions found"
+                showBorders={true}
+                stickyHeader={true}
+              />
+            </div>
+
+            <div className="px-4 py-4 space-y-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#334155] mb-2">STK Push</h3>
+              <form onSubmit={(e) => { e.preventDefault(); submitStk(); }} className="grid grid-cols-2 gap-3">
+                <Input label="Phone" placeholder="e.g. 2547XXXXXXXX" value={stkForm.phone} onChange={(e) => setStkForm({ ...stkForm, phone: e.target.value })} className="w-full" />
+                <Input label="Amount (KES)" placeholder="0.00" type="number" value={stkForm.amount} onChange={(e) => setStkForm({ ...stkForm, amount: e.target.value })} className="w-full font-mono" />
+                <Input label="Invoice ID" placeholder="optional" value={stkForm.invoiceId} onChange={(e) => setStkForm({ ...stkForm, invoiceId: e.target.value })} className="w-full" />
+                <Input label="Account Ref" placeholder="optional" value={stkForm.accountRef} onChange={(e) => setStkForm({ ...stkForm, accountRef: e.target.value })} className="w-full" />
+                <div className="col-span-2 flex items-end justify-end gap-2">
+                  <Button type="button" variant="outline" size="sm" onClick={() => { setStkResult(null); }} disabled={busy !== null}>Clear</Button>
+                  <Button type="submit" variant="primary" size="sm" disabled={busy !== null} className="flex items-center gap-1.5 text-xs">
+                    {busy === 'stk' ? <Spinner className="h-4 w-4" /> : <Smartphone size={14} />} Send STK Push
+                  </Button>
                 </div>
-                <div>
-                  <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">Amount (KES)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={stkForm.amount}
-                    onChange={(e) => setStkForm((f) => ({ ...f, amount: e.target.value }))}
-                    placeholder="0.00"
-                    className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:border-[#00B3C8] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">Invoice ID (optional)</label>
-                  <input
-                    type="text"
-                    value={stkForm.invoiceId}
-                    onChange={(e) => setStkForm((f) => ({ ...f, invoiceId: e.target.value }))}
-                    placeholder="UUID"
-                    className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:border-[#00B3C8] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">Account Ref (optional)</label>
-                  <input
-                    type="text"
-                    value={stkForm.accountRef}
-                    onChange={(e) => setStkForm((f) => ({ ...f, accountRef: e.target.value }))}
-                    placeholder="e.g. INV-2026-0001"
-                    className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:border-[#00B3C8] focus:outline-none"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-[10px] text-[#94A3B8]">
-                  Request is not marked successful here. Confirmation appears in the ledger only after a genuine
-                  CONFIRMED callback.
-                </p>
-                <button
-                  onClick={submitStk}
-                  disabled={busy !== null || !stkForm.phone || !stkForm.amount}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-[#00B3C8] text-white px-4 py-1.5 text-xs font-semibold hover:bg-[#009DB0] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors shrink-0"
-                >
-                  {busy === 'stk' ? <RefreshCw size={13} className="animate-spin" /> : <Smartphone size={13} />}
-                  Send STK Push
-                </button>
-              </div>
-              {stkResult !== null && (
-                <div className="rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2">
-                  <div className="text-[10px] font-semibold uppercase text-[#54657E] mb-1">Raw server response</div>
-                  <pre className="text-[10px] text-[#334155] whitespace-pre-wrap break-words font-mono">
-                    {JSON.stringify(stkResult, null, 2)}
-                  </pre>
+              </form>
+              {stkResult != null && (
+                <div className="px-3 py-2 rounded bg-[#F8FAFC] border border-alpineFrost-300 text-xs text-[#54657E] break-words">
+                  <span className="font-bold text-[#0F172A]">STK Result:</span> {String(stkResult)}
                 </div>
               )}
             </div>
           </div>
 
-          {/* Transactions list */}
-          <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
-            <div className="px-4 py-3 flex items-center justify-between border-b border-[#D8E2EC] bg-[#F8FAFC]">
-              <div className="flex items-center gap-2">
-                <CircleDollarSign size={15} className="text-[#00B3C8]" />
-                <span className="text-xs font-bold uppercase tracking-wide text-[#334155]">
-                  M-Pesa Transactions
-                </span>
-              </div>
-              <button
-                onClick={fetchMpesa}
-                disabled={mpesaLoading}
-                className="inline-flex items-center gap-1.5 rounded-md bg-white border border-[#D8E2EC] text-[#334155] px-3 py-1.5 text-xs font-semibold hover:bg-[#E8EEF5] disabled:opacity-40 cursor-pointer transition-colors"
-              >
-                <RefreshCw size={13} className={mpesaLoading ? 'animate-spin' : ''} /> Refresh
-              </button>
+          {/* Link M-Pesa to Payment */}
+          <div className="rounded-xl border border-alpineFrost-300 bg-white overflow-hidden shadow-xs">
+            <div className="px-4 py-3 flex items-center justify-between border-b border-alpineFrost-300 bg-[#F8FAFC]">
+              <span className="text-xs font-bold uppercase tracking-wide text-[#334155]">Link M-Pesa Transaction to Payment</span>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[#1B2436] text-white select-none">
-                  <tr>
-                    <th className="px-4 py-2.5 font-semibold">Created</th>
-                    <th className="px-4 py-2.5 font-semibold">Type</th>
-                    <th className="px-4 py-2.5 font-semibold">Receipt</th>
-                    <th className="px-4 py-2.5 font-semibold">Phone</th>
-                    <th className="px-4 py-2.5 font-semibold text-right">Amount</th>
-                    <th className="px-4 py-2.5 font-semibold text-center">Status</th>
-                    <th className="px-4 py-2.5 font-semibold">Result</th>
-                    <th className="px-4 py-2.5 font-semibold">Account Ref</th>
-                    <th className="px-4 py-2.5 font-semibold text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#D8E2EC]">
-                  {mpesaLoading ? (
-                    <tr>
-                      <td colSpan={9} className="py-12 text-center text-xs text-[#64748B]">
-                        <RefreshCw size={18} className="animate-spin mx-auto mb-2" /> Loading transactions...
-                      </td>
-                    </tr>
-                  ) : mpesaTxns.length === 0 ? (
-                    <tr>
-                      <td colSpan={9} className="py-12 text-center text-xs text-[#64748B]">
-                        <Smartphone size={26} className="mx-auto mb-2 text-[#94A3B8]" />
-                        No M-Pesa transactions recorded.
-                      </td>
-                    </tr>
-                  ) : (
-                    mpesaTxns.map((txn) => {
-                      const cancelled1032 = txn.resultCode === '1032';
-                      return (
-                        <tr key={txn.id} className="hover:bg-[#F8FAFC]">
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-[#54657E]">
-                            {fmtDateTime(txn.createdAt)}
-                          </td>
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-[#334155]">{txn.transactionType}</td>
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-[#0F172A]">
-                            {txn.mpesaReceiptNumber || '—'}
-                          </td>
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-[#54657E]">
-                            {txn.phoneNumber || '—'}
-                          </td>
-                          <td className="px-4 py-2.5 text-right font-mono font-bold text-[#0F172A]">
-                            {fmtMoney(txn.amount, txn.currency)}
-                          </td>
-                          <td className="px-4 py-2.5 text-center">
-                            <div className="flex flex-col items-center gap-0.5">
-                              {mpesaStatusBadge(txn.status)}
-                              {cancelled1032 && (
-                                <span className="text-[9px] font-bold text-red-700">1032 cancelled</span>
-                              )}
-                            </div>
-                          </td>
-                          <td className="px-4 py-2.5 text-[11px] text-[#54657E]">
-                            {txn.resultCode ? (
-                              <span className={cancelled1032 ? 'text-red-700 font-semibold' : ''}>
-                                {txn.resultCode}
-                                {txn.resultDesc ? ` · ${txn.resultDesc}` : ''}
-                              </span>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-[#54657E]">
-                            {txn.accountReference || '—'}
-                          </td>
-                          <td className="px-4 py-2.5 text-right">
-                            {txn.status === 'CONFIRMED' && !txn.customerPaymentId ? (
-                              <button
-                                onClick={() => {
-                                  setLinkPaymentId('');
-                                  setLinkModal(txn);
-                                  setNotice(null);
-                                }}
-                                disabled={busy !== null}
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] bg-[#E8EEF5] text-[#1B2436] hover:bg-[#D8E2EC] font-medium disabled:opacity-40 cursor-pointer"
-                              >
-                                <Link2 size={11} /> Link
-                              </button>
-                            ) : txn.customerPaymentId ? (
-                              <span className="text-[10px] text-emerald-700 font-mono">Linked</span>
-                            ) : (
-                              <span className="text-[10px] text-[#94A3B8]">—</span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
+            <div className="px-4 py-4 space-y-3">
+              <Input label="Payment ID" value={linkPaymentId} onChange={(e) => setLinkPaymentId(e.target.value)} className="w-full" />
+              <div className="flex items-end gap-2">
+                <Button variant="outline" size="sm" onClick={() => { setLinkModal(null); setLinkPaymentId(''); }}>Clear</Button>
+                <Button variant="primary" size="sm" onClick={submitLink} disabled={busy !== null || !linkModal || !linkPaymentId}>Link</Button>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* ------------------------------- Import modal ------------------------------- */}
-      <Modal
-        isOpen={importOpen}
-        onClose={() => setImportOpen(false)}
-        title="Import Bank Statement"
-        description={`Account: ${selectedAccount?.name ?? '—'}. CSV format: date,description,reference,debit,credit.`}
-        maxWidth="xl"
-      >
-        <div className="space-y-3 text-xs">
-          <div className="grid grid-cols-2 gap-3">
+      {/* Import Modal */}
+      <Modal isOpen={importOpen} onClose={() => setImportOpen(false)} title="Import Bank Statement" description="Upload a CSV bank statement for the selected account." maxWidth="lg">
+        <form onSubmit={(e) => { e.preventDefault(); submitImport(); }} className="space-y-4">
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">CSV File <span className="text-[#E03616]">*</span></label>
+            <input type="file" accept=".csv" onChange={handleImportFile} className="block w-full text-sm text-[#54657E] file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-alpineFrost-100 file:text-[#0F172A] hover:file:bg-alpineFrost-200" />
+            {importForm.fileName && <p className="text-xs text-[#54657E]">{importForm.fileName}</p>}
+          </div>
+          <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">
-                Statement From <span className="text-[#E03616]">*</span>
-              </label>
-              <input
-                type="date"
-                value={importForm.statementFrom}
-                onChange={(e) => setImportForm((f) => ({ ...f, statementFrom: e.target.value }))}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs focus:border-[#00B3C8] focus:outline-none"
-              />
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">Statement From</label>
+              <Input type="date" value={importForm.statementFrom} onChange={(e) => setImportForm({ ...importForm, statementFrom: e.target.value })} className="w-full" />
             </div>
             <div>
-              <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">
-                Statement To <span className="text-[#E03616]">*</span>
-              </label>
-              <input
-                type="date"
-                value={importForm.statementTo}
-                onChange={(e) => setImportForm((f) => ({ ...f, statementTo: e.target.value }))}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs focus:border-[#00B3C8] focus:outline-none"
-              />
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">Statement To</label>
+              <Input type="date" value={importForm.statementTo} onChange={(e) => setImportForm({ ...importForm, statementTo: e.target.value })} className="w-full" />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">Opening Balance (KES)</label>
+              <Input type="number" placeholder="0" value={importForm.openingBalance} onChange={(e) => setImportForm({ ...importForm, openingBalance: e.target.value })} className="w-full font-mono" />
             </div>
             <div>
-              <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">
-                Opening Balance <span className="text-[#E03616]">*</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                value={importForm.openingBalance}
-                onChange={(e) => setImportForm((f) => ({ ...f, openingBalance: e.target.value }))}
-                placeholder="0.00"
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs focus:border-[#00B3C8] focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">
-                Closing Balance <span className="text-[#E03616]">*</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                value={importForm.closingBalance}
-                onChange={(e) => setImportForm((f) => ({ ...f, closingBalance: e.target.value }))}
-                placeholder="0.00"
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs focus:border-[#00B3C8] focus:outline-none"
-              />
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">Closing Balance (KES)</label>
+              <Input type="number" placeholder="0" value={importForm.closingBalance} onChange={(e) => setImportForm({ ...importForm, closingBalance: e.target.value })} className="w-full font-mono" />
             </div>
           </div>
-
-          <div>
-            <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">
-              CSV File
-            </label>
-            <input
-              type="file"
-              accept=".csv,text/csv"
-              onChange={handleImportFile}
-              className="block w-full text-xs text-[#54657E] file:mr-3 file:rounded-md file:border-0 file:bg-[#00B3C8] file:px-3 file:py-1.5 file:text-white file:text-xs file:font-semibold hover:file:bg-[#009DB0] file:cursor-pointer cursor-pointer"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">
-              Or paste CSV content <span className="text-[#E03616]">*</span>
-            </label>
-            <textarea
-              rows={6}
-              value={importForm.content}
-              onChange={(e) => setImportForm((f) => ({ ...f, content: e.target.value }))}
-              placeholder={'date,description,reference,debit,credit\n2026-01-05,Customer payment,INV-001,0,15000.00'}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-2 text-[11px] font-mono focus:border-[#00B3C8] focus:outline-none"
-            />
-          </div>
-
-          <div className="rounded-lg bg-[#F8FAFC] border border-[#D8E2EC] px-3 py-2 text-[10px] text-[#54657E] flex items-start gap-1.5">
-            <Info size={12} className="mt-0.5 shrink-0" />
-            A statement file with identical content (SHA-256 hash) is rejected as a duplicate import.
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#D8E2EC]">
-            <Button variant="outline" size="sm" onClick={() => setImportOpen(false)}>
-              Cancel
+          <div className="flex items-end gap-2 pt-2 border-t border-alpineFrost-300">
+            <Button type="button" variant="outline" size="sm" onClick={() => setImportOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm" disabled={busy === 'import' || !importForm.fileName}>
+              {busy === 'import' ? <Spinner className="h-4 w-4" /> : <Upload size={14} />} Import Statement
             </Button>
-            <button
-              onClick={submitImport}
-              disabled={
-                busy !== null ||
-                !importForm.statementFrom ||
-                !importForm.statementTo ||
-                !importForm.content
-              }
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#00B3C8] text-white px-4 py-1.5 text-xs font-semibold hover:bg-[#009DB0] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors"
-            >
-              {busy === 'import' ? <RefreshCw size={13} className="animate-spin" /> : <Upload size={13} />}
-              Import
-            </button>
           </div>
-        </div>
+        </form>
       </Modal>
 
-      {/* ---------------------------- Reconciliation modal ---------------------------- */}
-      <Modal
-        isOpen={reconOpen}
-        onClose={() => setReconOpen(false)}
-        title="New Reconciliation"
-        description={`Account: ${selectedAccount?.name ?? '—'}. A draft is created and GL closing is computed by the server.`}
-        maxWidth="lg"
-      >
-        <div className="space-y-3 text-xs">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">
-                Period Start <span className="text-[#E03616]">*</span>
-              </label>
-              <input
-                type="date"
-                value={reconForm.periodStart}
-                onChange={(e) => setReconForm((f) => ({ ...f, periodStart: e.target.value }))}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs focus:border-[#00B3C8] focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">
-                Period End <span className="text-[#E03616]">*</span>
-              </label>
-              <input
-                type="date"
-                value={reconForm.periodEnd}
-                onChange={(e) => setReconForm((f) => ({ ...f, periodEnd: e.target.value }))}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs focus:border-[#00B3C8] focus:outline-none"
-              />
-            </div>
+      {/* Reconciliation Modal */}
+      <Modal isOpen={reconOpen} onClose={() => setReconOpen(false)} title="Create Reconciliation" description="Create a new reconciliation draft for the selected account." maxWidth="lg">
+        <form onSubmit={(e) => { e.preventDefault(); submitReconciliation(); }} className="space-y-4">
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">Period Start <span className="text-[#E03616]">*</span></label>
+            <Input type="date" value={reconForm.periodStart} onChange={(e) => setReconForm({ ...reconForm, periodStart: e.target.value })} className="w-full" />
           </div>
-          <div>
-            <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">
-              Statement Closing Balance <span className="text-[#E03616]">*</span>
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              value={reconForm.statementClosingBalance}
-              onChange={(e) => setReconForm((f) => ({ ...f, statementClosingBalance: e.target.value }))}
-              placeholder="0.00"
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs focus:border-[#00B3C8] focus:outline-none"
-            />
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">Period End <span className="text-[#E03616]">*</span></label>
+            <Input type="date" value={reconForm.periodEnd} onChange={(e) => setReconForm({ ...reconForm, periodEnd: e.target.value })} className="w-full" />
           </div>
-          <div className="rounded-lg bg-[#F8FAFC] border border-[#D8E2EC] px-3 py-2 text-[10px] text-[#54657E] flex items-start gap-1.5">
-            <Info size={12} className="mt-0.5 shrink-0" />
-            The server computes the GL closing balance and the difference. A reconciliation can only be
-            finalized once the difference is zero, and the preparer cannot self-approve.
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">Statement Closing Balance (KES) <span className="text-[#E03616]">*</span></label>
+            <Input type="number" placeholder="0" value={reconForm.statementClosingBalance} onChange={(e) => setReconForm({ ...reconForm, statementClosingBalance: e.target.value })} className="w-full font-mono" />
           </div>
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#D8E2EC]">
-            <Button variant="outline" size="sm" onClick={() => setReconOpen(false)}>
-              Cancel
+          <div className="flex items-end gap-2 pt-2 border-t border-alpineFrost-300">
+            <Button type="button" variant="outline" size="sm" onClick={() => setReconOpen(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm" disabled={busy === 'recon-create'}>
+              {busy === 'recon-create' ? <Spinner className="h-4 w-4" /> : <Plus size={14} />} Create Draft
             </Button>
-            <button
-              onClick={submitReconciliation}
-              disabled={
-                busy !== null ||
-                !reconForm.periodStart ||
-                !reconForm.periodEnd ||
-                !reconForm.statementClosingBalance
-              }
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#00B3C8] text-white px-4 py-1.5 text-xs font-semibold hover:bg-[#009DB0] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors"
-            >
-              {busy === 'recon-create' ? <RefreshCw size={13} className="animate-spin" /> : <Plus size={13} />}
-              Create Draft
-            </button>
           </div>
-        </div>
+        </form>
       </Modal>
 
-      {/* ------------------------------ Finalize modal ------------------------------ */}
-      {finalizeModal && (
-        <Modal
-          isOpen={true}
-          onClose={() => setFinalizeModal(null)}
-          title="Finalize Reconciliation"
-          description="This is a signed statement about the ledger and is audited."
-          maxWidth="md"
-        >
-          <div className="space-y-4 text-xs">
-            <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-amber-800 flex items-start gap-2">
-              <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-              <span>
-                Finalize the reconciliation for {fmtDate(finalizeModal.periodStart)} →{' '}
-                {fmtDate(finalizeModal.periodEnd)}? The server re-checks that the bank statement and ledger agree
-                before signing off.
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#D8E2EC]">
-                <div className="text-[10px] font-semibold uppercase text-[#54657E]">Statement Closing</div>
-                <div className="font-bold text-[#0F172A] mt-0.5 font-mono">
-                  {fmtMoney(finalizeModal.statementClosingBalance, currency)}
-                </div>
-              </div>
-              <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#D8E2EC]">
-                <div className="text-[10px] font-semibold uppercase text-[#54657E]">GL Closing</div>
-                <div className="font-bold text-[#0F172A] mt-0.5 font-mono">
-                  {fmtMoney(finalizeModal.glClosingBalance, currency)}
-                </div>
-              </div>
-              <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#D8E2EC]">
-                <div className="text-[10px] font-semibold uppercase text-[#54657E]">Difference</div>
-                <div className="font-bold text-[#0F172A] mt-0.5 font-mono">
-                  {fmtMoney(finalizeModal.difference, currency)}
-                </div>
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#D8E2EC]">
-              <Button variant="outline" size="sm" onClick={() => setFinalizeModal(null)}>
-                Cancel
-              </Button>
-              <button
-                onClick={confirmFinalize}
-                disabled={busy !== null}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#00B3C8] text-white px-4 py-1.5 text-xs font-semibold hover:bg-[#009DB0] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors"
-              >
-                {busy === `finalize-${finalizeModal.id}` ? (
-                  <RefreshCw size={13} className="animate-spin" />
-                ) : (
-                  <CheckCircle2 size={13} />
-                )}
-                Finalize
-              </button>
-            </div>
+      {/* Match Modal */}
+      <Modal isOpen={!!matchModal} onClose={() => setMatchModal(null)} title="Match Statement Line" description={`Match line ${matchModal?.lineNumber || ''} to a payment or journal entry.`} maxWidth="lg">
+        <form onSubmit={(e) => { e.preventDefault(); submitMatch(); }} className="space-y-4">
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">Payment ID</label>
+            <Input placeholder="e.g. PAY-2026-..." value={matchTarget.paymentId} onChange={(e) => setMatchTarget({ ...matchTarget, paymentId: e.target.value })} className="w-full font-mono" />
           </div>
-        </Modal>
-      )}
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">Journal ID</label>
+            <Input placeholder="e.g. JE-2026-..." value={matchTarget.journalId} onChange={(e) => setMatchTarget({ ...matchTarget, journalId: e.target.value })} className="w-full font-mono" />
+          </div>
+          <div className="flex items-end gap-2 pt-2 border-t border-alpineFrost-300">
+            <Button type="button" variant="outline" size="sm" onClick={() => setMatchModal(null)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm" disabled={busy === `match-${matchModal?.id}` || (!matchTarget.paymentId && !matchTarget.journalId)}>
+              {busy === `match-${matchModal?.id}` ? <Spinner className="h-4 w-4" /> : <Link2 size={14} />} Match
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
-      {/* ------------------------------- Match modal ------------------------------- */}
-      {matchModal && (
-        <Modal
-          isOpen={true}
-          onClose={() => setMatchModal(null)}
-          title={`Match Statement Line #${matchModal.lineNumber}`}
-          description={`${matchModal.description} · ${fmtDate(matchModal.valueDate)}`}
-          maxWidth="md"
-        >
-          <div className="space-y-3 text-xs">
-            <div className="rounded-lg bg-[#F8FAFC] border border-[#D8E2EC] px-3 py-2 flex items-center justify-between">
-              <span className="text-[#54657E]">Amount</span>
-              <span className="font-mono font-bold text-[#0F172A]">
-                {Number(matchModal.debit) > 0
-                  ? `Debit ${fmtNum(matchModal.debit)}`
-                  : `Credit ${fmtNum(matchModal.credit)}`}
-              </span>
+      {/* Finalize Modal */}
+      <Modal isOpen={!!finalizeModal} onClose={() => setFinalizeModal(null)} title="Finalize Reconciliation" description={`Finalize reconciliation for period ${finalizeModal?.periodStart || ''} to ${finalizeModal?.periodEnd || ''}.`} maxWidth="lg">
+        <form onSubmit={(e) => { e.preventDefault(); confirmFinalize(); }} className="space-y-4">
+          <div className="px-3 py-2 rounded bg-[#F8FAFC] border border-alpineFrost-300">
+            <div className="flex justify-between text-sm mb-1">
+              <span className="text-[#54657E]">Statement Closing:</span>
+              <span className="font-mono text-[#0F172A]">{fmtMoney(finalizeModal?.statementClosingBalance, currency)}</span>
             </div>
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">
-                Payment ID (customer / supplier payment)
-              </label>
-              <input
-                type="text"
-                value={matchTarget.paymentId}
-                onChange={(e) => setMatchTarget((t) => ({ ...t, paymentId: e.target.value, journalId: '' }))}
-                placeholder="Payment UUID"
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs font-mono focus:border-[#00B3C8] focus:outline-none"
-              />
+            <div className="flex justify-between text-sm mb-1">
+              <span className="text-[#54657E]">GL Closing:</span>
+              <span className="font-mono text-[#0F172A]">{fmtMoney(finalizeModal?.glClosingBalance, currency)}</span>
             </div>
-            <div className="text-center text-[10px] text-[#94A3B8] uppercase font-semibold">or</div>
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">
-                Journal ID
-              </label>
-              <input
-                type="text"
-                value={matchTarget.journalId}
-                onChange={(e) => setMatchTarget((t) => ({ ...t, journalId: e.target.value, paymentId: '' }))}
-                placeholder="Journal entry UUID"
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs font-mono focus:border-[#00B3C8] focus:outline-none"
-              />
-            </div>
-            <div className="rounded-lg bg-[#F8FAFC] border border-[#D8E2EC] px-3 py-2 text-[10px] text-[#54657E] flex items-start gap-1.5">
-              <Info size={12} className="mt-0.5 shrink-0" />
-              The match API accepts a payment ID or a journal ID only; it does not accept a free-text reason.
-            </div>
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#D8E2EC]">
-              <Button variant="outline" size="sm" onClick={() => setMatchModal(null)}>
-                Cancel
-              </Button>
-              <button
-                onClick={submitMatch}
-                disabled={busy !== null || (!matchTarget.paymentId && !matchTarget.journalId)}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#00B3C8] text-white px-4 py-1.5 text-xs font-semibold hover:bg-[#009DB0] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors"
-              >
-                {busy === `match-${matchModal.id}` ? (
-                  <RefreshCw size={13} className="animate-spin" />
-                ) : (
-                  <Link2 size={13} />
-                )}
-                Match
-              </button>
+            <div className="flex justify-between text-sm font-semibold">
+              <span className="text-[#54657E]">Difference:</span>
+              <span className={`font-mono ${Math.abs(Number(finalizeModal?.difference ?? 0)) < 0.005 ? 'text-emerald-700' : 'text-red-700'}`}>{fmtMoney(finalizeModal?.difference, currency)}</span>
             </div>
           </div>
-        </Modal>
-      )}
-
-      {/* -------------------------------- Link modal -------------------------------- */}
-      {linkModal && (
-        <Modal
-          isOpen={true}
-          onClose={() => {
-            setLinkModal(null);
-            setLinkPaymentId('');
-          }}
-          title="Link M-Pesa Transaction to Payment"
-          description={`Receipt ${linkModal.mpesaReceiptNumber || '—'} · ${fmtMoney(linkModal.amount, linkModal.currency)}`}
-          maxWidth="md"
-        >
-          <div className="space-y-3 text-xs">
-            <div>
-              <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">
-                Customer Payment ID
-              </label>
-              <input
-                type="text"
-                value={linkPaymentId}
-                onChange={(e) => setLinkPaymentId(e.target.value)}
-                placeholder="Payment UUID"
-                className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs font-mono focus:border-[#00B3C8] focus:outline-none"
-              />
-            </div>
-            <div className="rounded-lg bg-[#F8FAFC] border border-[#D8E2EC] px-3 py-2 text-[10px] text-[#54657E] flex items-start gap-1.5">
-              <Info size={12} className="mt-0.5 shrink-0" />
-              Only a CONFIRMED transaction can be linked, and the payment amount must match the M-Pesa amount
-              exactly.
-            </div>
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#D8E2EC]">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setLinkModal(null);
-                  setLinkPaymentId('');
-                }}
-              >
-                Cancel
-              </Button>
-              <button
-                onClick={submitLink}
-                disabled={busy !== null || !linkPaymentId}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#00B3C8] text-white px-4 py-1.5 text-xs font-semibold hover:bg-[#009DB0] disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition-colors"
-              >
-                {busy === `link-${linkModal.id}` ? (
-                  <RefreshCw size={13} className="animate-spin" />
-                ) : (
-                  <Link2 size={13} />
-                )}
-                Link
-              </button>
-            </div>
+          <div className="flex items-end gap-2 pt-3 border-t border-alpineFrost-300">
+            <Button type="button" variant="outline" size="sm" onClick={() => setFinalizeModal(null)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm" disabled={busy === `finalize-${finalizeModal?.id}` || Math.abs(Number(finalizeModal?.difference ?? 0)) >= 0.005}>
+              {busy === `finalize-${finalizeModal?.id}` ? <Spinner className="h-4 w-4" /> : <CheckCircle2 size={14} />} Finalize
+            </Button>
           </div>
-        </Modal>
-      )}
+        </form>
+      </Modal>
     </div>
   );
 }

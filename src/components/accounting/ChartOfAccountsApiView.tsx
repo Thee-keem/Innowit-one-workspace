@@ -7,6 +7,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { ChartOfAccountsView } from '@/components/views/ChartOfAccountsView';
 import { apiClient } from '@/services/api/apiClient';
 import { Account, UserRole, AccountType } from '@/types';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Alert } from '@/components/ui/Alert';
 
 interface ChartOfAccountsApiViewProps {
   userRole: UserRole;
@@ -63,24 +65,38 @@ export function ChartOfAccountsApiView({ userRole }: ChartOfAccountsApiViewProps
       });
       await fetchAccounts();
     } catch (err: any) {
-      console.error('[ChartOfAccountsApiView] createAccount failed:', err?.message);
+      setError(err?.message ?? 'Failed to create account');
     }
   }, [fetchAccounts]);
 
+  // Loading state
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin w-8 h-8 border-2 border-[#00B3C8] border-t-transparent rounded-full" />
+      <div className="rounded-xl border border-alpineFrost-300 bg-white p-6 shadow-xs">
+        <div className="h-8 w-3/4 animate-pulse rounded-full bg-alpineFrost-200" />
+        <div className="h-6 w-1/2 mt-2 animate-pulse rounded-full bg-alpineFrost-200" />
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mt-6">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className="rounded-xl border border-alpineFrost-300 bg-white p-3.5 shadow-xs">
+              <div className="h-4 w-2/3 mb-2 animate-pulse rounded-full bg-alpineFrost-200" />
+              <div className="h-6 w-full animate-pulse rounded-full bg-alpineFrost-200" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
 
+  // Error state
   if (error) {
     return (
-      <div className="p-8 flex flex-col items-center gap-3 text-center">
-        <p className="text-sm font-medium text-red-600">{error}</p>
-        <button onClick={fetchAccounts} className="text-xs text-[#00B3C8] underline">Retry</button>
-      </div>
+      <Alert
+        variant="danger"
+        title="Failed to load chart of accounts"
+        description={error}
+        dismissible
+        onDismiss={() => setError(null)}
+      />
     );
   }
 

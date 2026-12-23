@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { Alert } from '@/components/ui/Alert';
 import { InvoiceRecord, PaymentRecord } from '@/types';
 import { DollarSign, ShieldCheck, CreditCard, CheckCircle2 } from 'lucide-react';
 import { formatKES } from '@/lib/utils';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Card } from '@/components/ui/Card';
 
 interface RecordPaymentModalProps {
   isOpen: boolean;
@@ -29,152 +33,127 @@ export function RecordPaymentModal({
   const [referenceCode, setReferenceCode] = useState('');
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   if (!isOpen || !invoice) return null;
 
-  const paymentAmount = parseFloat(amountKes) || 0;
-  const newRemainingBalance = Math.max(0, invoice.balanceDue - paymentAmount);
-  const isFull = newRemainingBalance === 0;
+  const newRemainingBalance = invoice.balanceDue - (Number(amountKes) || 0);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (paymentAmount <= 0) return;
+    if (!amountKes || Number(amountKes) <= 0) {
+      setError('Amount must be greater than zero');
+      return;
+    }
+    if (Number(amountKes) > invoice.balanceDue) {
+      setError('Payment amount cannot exceed balance due');
+      return;
+    }
 
-    const newPayment: PaymentRecord = {
+    const payment: PaymentRecord = {
       id: `pay_${Date.now()}`,
       invoiceId: invoice.id,
-      paymentNumber: `RCPT-2026-${String(Math.floor(100 + Math.random() * 900))}`,
+      invoiceNumber: invoice.invoiceNumber,
+      customerName: invoice.customerName,
+      paymentNumber: `PAY-2026-${String(Date.now()).slice(-6)}`,
       date,
-      amount: paymentAmount,
+      paymentDate: date,
+      amount: Number(amountKes),
       paymentMethod,
-      referenceCode: referenceCode.trim() || 'TRF-DIRECT',
+      referenceCode,
+      referenceNumber: undefined,
       recordedBy: currentUserFullName,
-      notes: notes.trim() || undefined,
+      notes,
     };
 
-    onRecordPayment(invoice.id, newPayment, isFull);
-    onClose();
+    onRecordPayment(invoice.id, payment, newRemainingBalance <= 0.01);
+    setError(null);
+    setAmountKes(String(invoice.balanceDue));
+    setReferenceCode('');
+    setNotes('');
+    setPaymentMethod('BANK_TRANSFER');
+    setDate(new Date().toISOString().slice(0, 10));
   };
 
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
-      title="Record Customer Payment Receipt"
-      description={`Record cash or bank settlement against invoice ${invoice.invoiceNumber}.`}
-      maxWidth="md"
+      onClose={() => { setError(null); onClose(); }}
+      title={`Record Payment — ${invoice.invoiceNumber}`}
+      description={`Outstanding balance: ${formatKES(invoice.balanceDue)}`}
+      maxWidth="lg"
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Invoice Summary Banner */}
-        <div className="p-3 rounded-xl border border-[#D8E2EC] bg-[#F8FAFC] space-y-1.5 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[#64748B]">Customer:</span>
-            <strong className="text-[#0F172A]">{invoice.customerName}</strong>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-[#64748B]">Invoice Total:</span>
-            <span className="font-mono text-[#0F172A]">{formatKES(invoice.totalAmount)}</span>
-          </div>
-          <div className="flex items-center justify-between pt-1 border-t border-[#D8E2EC]">
-            <span className="text-[#64748B] font-semibold">Current Balance Due:</span>
-            <span className="font-mono font-bold text-[#E03616] text-sm">
-              {formatKES(invoice.balanceDue)}
-            </span>
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-            Payment Amount (KES) <span className="text-[#E03616]">*</span>
-          </label>
-          <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono text-[#64748B]">
-              KES
-            </span>
-            <input
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <Card className="border border-alpineFrost-300 bg-white p-4 rounded-xl">
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">Payment Amount (KES)</label>
+            <Input
               required
               type="number"
-              min="1"
-              max={invoice.balanceDue}
+              placeholder="e.g. 5000"
               value={amountKes}
               onChange={(e) => setAmountKes(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-white pl-12 pr-3 py-1.5 text-xs text-[#0F172A] font-mono font-bold focus:border-[#E03616] focus:outline-none"
+              min="1"
+              max={invoice.balanceDue}
+              className="w-full font-mono"
+              error={error || undefined}
             />
-          </div>
-          <div className="mt-1 flex items-center justify-between text-[11px] text-[#54657E]">
-            <span>Remaining balance after payment:</span>
-            <strong className="font-mono text-[#0F172A]">{formatKES(newRemainingBalance)}</strong>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-              Payment Method
-            </label>
-            <select
-              value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value as PaymentRecord['paymentMethod'])}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:outline-none"
-            >
-              <option value="BANK_TRANSFER">Bank Wire / RTGS / EFT</option>
-              <option value="M-PESA">M-Pesa Corporate Paybill</option>
-              <option value="CHEQUE">Banker&apos;s Cheque</option>
-              <option value="CASH">Cash / Petty Float</option>
-            </select>
+            <div className="mt-1 flex items-center justify-between text-[11px] text-[#54657E]">
+              <span>Remaining balance after payment:</span>
+              <strong className="font-mono text-[#0F172A]">{formatKES(newRemainingBalance)}</strong>
+            </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-              Receipt Date
-            </label>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:outline-none"
-            />
-          </div>
-        </div>
+          <Select
+            label="Payment Method"
+            options={[
+              { value: 'BANK_TRANSFER', label: 'Bank Wire / RTGS / EFT' },
+              { value: 'M-PESA', label: 'M-Pesa Corporate Paybill' },
+              { value: 'CHEQUE', label: "Banker's Cheque" },
+              { value: 'CASH', label: 'Cash / Petty Float' },
+            ]}
+            value={paymentMethod}
+            onChange={(e) => setPaymentMethod(e.target.value as PaymentRecord['paymentMethod'])}
+            className="w-full"
+          />
 
-        <div>
-          <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-            Reference / Transaction Code <span className="text-[#E03616]">*</span>
-          </label>
-          <input
-            required
-            type="text"
+          <Input
+            label="Receipt Date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            type="date"
+            className="w-full"
+          />
+
+          <Input
+            label="Reference / Transaction Code"
+            error={error || undefined}
             placeholder="e.g. M-Pesa Code QG721HD89 or NCBA-TRF-094812"
             value={referenceCode}
             onChange={(e) => setReferenceCode(e.target.value)}
-            className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:outline-none"
+            required
+            className="w-full"
           />
-        </div>
 
-        <div>
-          <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-            Notes & Verification Details
-          </label>
-          <textarea
-            rows={2}
+          <Input
+            label="Notes & Verification Details"
             placeholder="Banking slip number, cashier initials, branch deposit..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:outline-none"
+            className="w-full"
           />
-        </div>
+        </Card>
 
-        <div className="flex items-center gap-2 text-[11px] text-[#54657E] pt-1">
-          <ShieldCheck size={14} className="text-emerald-700" />
-          <span>Generates balancing cash voucher: Dr Operating Bank (1020), Cr Accounts Receivable (1200).</span>
-        </div>
+        {error && (
+          <Alert variant="danger" title="Validation Error" description={error} dismissible onDismiss={() => setError(null)} />
+        )}
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#D8E2EC]">
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-alpineFrost-300">
+          <Button type="button" variant="outline" size="sm" onClick={() => { setError(null); onClose(); }}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" size="sm">
-            Post Payment Receipt
+            Record Payment
           </Button>
         </div>
       </form>

@@ -14,6 +14,8 @@ import {
   PaymentRecord,
   UserRole,
 } from '@/types';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Alert } from '@/components/ui/Alert';
 
 interface InvoicesApiViewProps {
   userRole: UserRole;
@@ -60,7 +62,7 @@ function mapInvoice(inv: any): InvoiceRecord {
       customerName: p.customerName ?? inv.customerName,
       paymentNumber: p.paymentNumber ?? p.id.slice(0, 8).toUpperCase(),
       date: (p.paymentDate ?? p.date ?? p.createdAt ?? '').slice(0, 10),
-      paymentDate: (p.paymentDate ?? p.date ?? '').slice(0, 10),
+      paymentDate: (p.paymentDate ?? p.date ?? p.createdAt ?? '').slice(0, 10),
       amount: Number(p.amount ?? 0),
       paymentMethod: (p.method ?? p.paymentMethod ?? 'BANK_TRANSFER') as PaymentRecord['paymentMethod'],
       referenceCode: p.reference ?? p.referenceCode ?? '',
@@ -147,7 +149,7 @@ export function InvoicesApiView({ userRole, userFullName }: InvoicesApiViewProps
       }
       await fetchData();
     } catch (err: any) {
-      console.error('[InvoicesApiView] createInvoice failed:', err?.message);
+      setError(err?.message ?? 'Failed to create invoice');
     }
   }, [fetchData]);
 
@@ -167,24 +169,38 @@ export function InvoicesApiView({ userRole, userFullName }: InvoicesApiViewProps
       });
       await fetchData();
     } catch (err: any) {
-      console.error('[InvoicesApiView] createCustomerPayment failed:', err?.message);
+      setError(err?.message ?? 'Failed to record payment');
     }
   }, [fetchData]);
 
+  // Loading state
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin w-8 h-8 border-2 border-[#00B3C8] border-t-transparent rounded-full" />
+      <div className="rounded-xl border border-alpineFrost-300 bg-white p-6 shadow-xs">
+        <div className="h-8 w-3/4 animate-pulse rounded-full bg-alpineFrost-200" />
+        <div className="h-6 w-1/2 mt-2 animate-pulse rounded-full bg-alpineFrost-200" />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="rounded-xl border border-alpineFrost-300 bg-white p-3.5 shadow-xs">
+              <div className="h-4 w-2/3 mb-2 animate-pulse rounded-full bg-alpineFrost-200" />
+              <div className="h-6 w-full animate-pulse rounded-full bg-alpineFrost-200" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
 
+  // Error state
   if (error) {
     return (
-      <div className="p-8 flex flex-col items-center gap-3 text-center">
-        <p className="text-sm font-medium text-red-600">{error}</p>
-        <button onClick={fetchData} className="text-xs text-[#00B3C8] underline">Retry</button>
-      </div>
+      <Alert
+        variant="danger"
+        title="Failed to load invoice data"
+        description={error}
+        dismissible
+        onDismiss={() => setError(null)}
+      />
     );
   }
 

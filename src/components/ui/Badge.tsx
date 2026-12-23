@@ -2,41 +2,82 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 export type BadgeVariant =
+  | 'default'
+  | 'primary'
+  | 'secondary'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'info'
+  | 'outline'
+  | 'sandbox'
+  // Legacy variants for backward compatibility
   | 'bloodOrange'
   | 'slateBlue'
   | 'frost'
   | 'neutral'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'sandbox'
   | 'teal';
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
+  size?: 'sm' | 'md';
+  dot?: boolean;
+  dotColor?: string;
 }
 
 const variantStyles: Record<BadgeVariant, string> = {
+  // New design system variants
+  default: 'bg-[#F0F4F8] text-[#334155] border border-[#D8E2EC]',
+  primary: 'bg-[#E03616]/10 text-[#E03616] border border-[#E03616]/30',
+  secondary: 'bg-[#1B2436] text-white border border-[#2D3A52]',
+  success: 'bg-[#ECFDF5] text-[#047857] border border-[#D1FAE5]',
+  warning: 'bg-[#FFFAEB] text-[#B45309] border border-[#FEF3C7]',
+  danger: 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FEE2E2]',
+  info: 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE]',
+  outline: 'bg-transparent text-[#475569] border border-[#D8E2EC]',
+  sandbox: 'bg-[#1B2436] text-[#94A3B8] border border-[#2D3A52]',
+
+  // Legacy variants (mapped to new design system)
   bloodOrange: 'bg-[#E03616]/10 text-[#E03616] border border-[#E03616]/30',
-  slateBlue: 'bg-[#1B2436] text-slate-100 border border-[#2D3A52]',
+  slateBlue: 'bg-[#1B2436] text-white border border-[#2D3A52]',
   frost: 'bg-[#E8EEF5] text-[#334155] border border-[#D8E2EC]',
-  neutral: 'bg-slate-100 text-slate-700 border border-slate-200',
-  success: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-  danger: 'bg-red-50 text-[#E03616] border border-[#E03616]/30',
-  warning: 'bg-amber-50 text-amber-800 border border-amber-200',
-  sandbox: 'bg-[#1B2436] text-slate-200 border border-[#2D3A52]',
-  teal: 'bg-[#E03616]/10 text-[#E03616] border border-[#E03616]/30',
+  neutral: 'bg-[#F5F5F5] text-[#525252] border border-[#E5E5E5]',
+  teal: 'bg-[#ECFDF5] text-[#047857] border border-[#D1FAE5]',
 };
 
-export function Badge({ className, variant = 'frost', ...props }: BadgeProps) {
+const sizeStyles = {
+  sm: 'h-5 px-2 text-[10px] gap-1',
+  md: 'h-6 px-2.5 text-[11px] gap-1.5',
+};
+
+export function Badge({
+  className,
+  variant = 'default',
+  size = 'md',
+  dot,
+  dotColor,
+  children,
+  ...props
+}: BadgeProps) {
   return (
-    <div
+    <span
       className={cn(
-        'inline-flex items-center rounded px-2.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase transition-colors whitespace-nowrap',
-        variantStyles[variant] || variantStyles.frost,
+        'inline-flex items-center font-semibold tracking-wider uppercase transition-colors whitespace-nowrap',
+        'border',
+        variantStyles[variant],
+        sizeStyles[size],
         className
       )}
       {...props}
-    />
+    >
+      {dot && (
+        <span
+          className="h-1.5 w-1.5 rounded-full shrink-0"
+          style={{ backgroundColor: dotColor || 'currentColor' }}
+          aria-hidden="true"
+        />
+      )}
+      {children}
+    </span>
   );
 }

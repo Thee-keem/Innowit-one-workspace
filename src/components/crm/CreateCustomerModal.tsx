@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { CustomerRecord } from '@/types';
-import { Building2, ShieldCheck, Mail, Phone, MapPin, DollarSign, AlertCircle } from 'lucide-react';
+import { Building2, ShieldCheck, Mail, Phone, MapPin, DollarSign, AlertCircle, Users, Calendar } from 'lucide-react';
 
 interface CreateCustomerModalProps {
   isOpen: boolean;
@@ -86,6 +88,40 @@ export function CreateCustomerModal({
     setPinError('');
   };
 
+  const businessTypeOptions = [
+    { value: 'CORPORATE', label: 'Corporate Enterprise' },
+    { value: 'INDIVIDUAL', label: 'Individual / Sole Trader' },
+  ];
+
+  const leadSourceOptions = [
+    { value: 'Direct Sales Outreach', label: 'Direct Sales Outreach' },
+    { value: 'Executive Inbound', label: 'Executive Inbound' },
+    { value: 'Partner Referral', label: 'Partner Referral' },
+    { value: 'RFP Tender', label: 'RFP Tender' },
+    { value: 'Trade Expo', label: 'Trade Expo' },
+    { value: 'Web Lead', label: 'Web Lead' },
+  ];
+
+  const paymentTermsOptions = [
+    { value: '0', label: 'Cash on Delivery (COD)' },
+    { value: '15', label: 'Net 15 Days' },
+    { value: '30', label: 'Net 30 Days (Standard)' },
+    { value: '45', label: 'Net 45 Days' },
+    { value: '60', label: 'Net 60 Days (Enterprise)' },
+  ];
+
+  const cityOptions = [
+    { value: 'Nairobi', label: 'Nairobi' },
+    { value: 'Mombasa', label: 'Mombasa' },
+    { value: 'Kisumu', label: 'Kisumu' },
+    { value: 'Nakuru', label: 'Nakuru' },
+    { value: 'Eldoret', label: 'Eldoret' },
+    { value: 'Thika', label: 'Thika' },
+    { value: 'Malindi', label: 'Malindi' },
+    { value: 'Kitale', label: 'Kitale' },
+    { value: 'Other', label: 'Other' },
+  ];
+
   return (
     <Modal
       isOpen={isOpen}
@@ -98,28 +134,12 @@ export function CreateCustomerModal({
         {/* Business Type Selector */}
         <div className="flex items-center gap-3 p-2 rounded-xl bg-[#F8FAFC] border border-[#D8E2EC]">
           <span className="text-xs font-semibold text-[#0F172A] px-2">Account Type:</span>
-          <button
-            type="button"
-            onClick={() => setBusinessType('CORPORATE')}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              businessType === 'CORPORATE'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:bg-[#E8EEF5]'
-            }`}
-          >
-            Corporate Enterprise
-          </button>
-          <button
-            type="button"
-            onClick={() => setBusinessType('INDIVIDUAL')}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              businessType === 'INDIVIDUAL'
-                ? 'bg-[#1B2436] text-white shadow-xs'
-                : 'text-[#54657E] hover:bg-[#E8EEF5]'
-            }`}
-          >
-            Individual / Sole Trader
-          </button>
+          <Select
+            value={businessType}
+            onChange={(e) => setBusinessType(e.target.value as 'CORPORATE' | 'INDIVIDUAL')}
+            options={businessTypeOptions}
+            className="flex-1"
+          />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -127,13 +147,13 @@ export function CreateCustomerModal({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Customer Trade Name <span className="text-[#E03616]">*</span>
             </label>
-            <input
+            <Input
               required
               type="text"
               placeholder="e.g. Kenya Airways PLC"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              leftIcon={<Building2 size={14} />}
             />
           </div>
 
@@ -141,12 +161,12 @@ export function CreateCustomerModal({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Registered Legal Entity Name
             </label>
-            <input
+            <Input
               type="text"
               placeholder="e.g. Kenya Airways Company Limited"
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              leftIcon={<Building2 size={14} />}
             />
           </div>
         </div>
@@ -157,13 +177,14 @@ export function CreateCustomerModal({
               KRA PIN (Kenya Revenue Authority) <span className="text-[#E03616]">*</span>
             </label>
             <div className="relative">
-              <input
+              <Input
                 required
                 type="text"
                 maxLength={11}
                 placeholder="P051234567Z"
                 value={kraPin}
                 onChange={(e) => handlePinChange(e.target.value)}
+                leftIcon={<ShieldCheck size={14} />}
                 className={`w-full rounded-lg border px-3 py-1.5 text-xs font-mono uppercase focus:outline-none ${
                   pinError
                     ? 'border-[#E03616] bg-red-50 text-[#E03616]'
@@ -182,11 +203,10 @@ export function CreateCustomerModal({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               City / Regional Hub
             </label>
-            <input
-              type="text"
+            <Select
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              options={cityOptions}
             />
           </div>
 
@@ -194,18 +214,11 @@ export function CreateCustomerModal({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Lead Source
             </label>
-            <select
+            <Select
               value={leadSource}
               onChange={(e) => setLeadSource(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-            >
-              <option value="Direct Sales Outreach">Direct Sales Outreach</option>
-              <option value="Executive Inbound">Executive Inbound</option>
-              <option value="Partner Referral">Partner Referral</option>
-              <option value="RFP Tender">RFP Tender</option>
-              <option value="Trade Expo">Trade Expo</option>
-              <option value="Web Lead">Web Lead</option>
-            </select>
+              options={leadSourceOptions}
+            />
           </div>
         </div>
 
@@ -214,12 +227,12 @@ export function CreateCustomerModal({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Finance & Billing Email
             </label>
-            <input
+            <Input
               type="email"
               placeholder="invoices@client.co.ke"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              leftIcon={<Mail size={14} />}
             />
           </div>
 
@@ -227,12 +240,12 @@ export function CreateCustomerModal({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Corporate Telephone
             </label>
-            <input
+            <Input
               type="text"
               placeholder="+254 700 000 000"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+              leftIcon={<Phone size={14} />}
             />
           </div>
         </div>
@@ -241,12 +254,12 @@ export function CreateCustomerModal({
           <label className="block text-xs font-semibold text-[#0F172A] mb-1">
             Physical / Billing Address
           </label>
-          <input
+          <Input
             type="text"
             placeholder="e.g. Airport North Road, Embakasi, P.O. Box 19002-00501, Nairobi"
             value={billingAddress}
             onChange={(e) => setBillingAddress(e.target.value)}
-            className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+            leftIcon={<MapPin size={14} />}
           />
         </div>
 
@@ -260,28 +273,29 @@ export function CreateCustomerModal({
               <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 Credit Limit (KES)
               </label>
-              <input
+              <Input
                 type="number"
                 value={creditLimitKes}
                 onChange={(e) => setCreditLimitKes(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-white px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:outline-none"
+                leftIcon={<DollarSign size={14} />}
+                className="font-mono"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#0F172A] mb-1">
                 Payment Terms (Days)
               </label>
-              <select
+              <Select
                 value={paymentTermsDays}
                 onChange={(e) => setPaymentTermsDays(e.target.value)}
-                className="w-full rounded-lg border border-[#D8E2EC] bg-white px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:outline-none"
-              >
-                <option value="0">Cash on Delivery (COD)</option>
-                <option value="15">Net 15 Days</option>
-                <option value="30">Net 30 Days (Standard)</option>
-                <option value="45">Net 45 Days</option>
-                <option value="60">Net 60 Days (Enterprise)</option>
-              </select>
+                options={[
+                  { value: '0', label: 'Cash on Delivery (COD)' },
+                  { value: '15', label: 'Net 15 Days' },
+                  { value: '30', label: 'Net 30 Days (Standard)' },
+                  { value: '45', label: 'Net 45 Days' },
+                  { value: '60', label: 'Net 60 Days (Enterprise)' },
+                ]}
+              />
             </div>
           </div>
         </div>

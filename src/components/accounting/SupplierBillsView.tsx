@@ -1,14 +1,22 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   FileText, Plus, Search, RefreshCw, AlertTriangle, CheckCircle2, Clock,
-  ChevronRight, Download,
+  ChevronRight, Download, Wallet,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { Table, Column } from '@/components/ui/Table';
+import { KPICard, KPICardGrid } from '@/components/ui/KPICard';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Alert } from '@/components/ui/Alert';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { apiClient, ApiError } from '@/services/api/apiClient';
 import { UserRole } from '@/types';
 import { hasPermission } from '@/modules/auth/rbac';
+import { colors } from '@/design-tokens';
 
 interface SupplierBillsViewProps {
   userRole: UserRole;
@@ -72,18 +80,47 @@ export function SupplierBillsView({ userRole }: SupplierBillsViewProps) {
     }
   };
 
+  if (loading) {
+    return (
+      <div className="rounded-xl border border-alpineFrost-300 bg-white p-6 shadow-xs">
+        <div className="h-8 w-3/4 animate-pulse rounded-full bg-alpineFrost-200" />
+        <div className="h-6 w-1/2 mt-2 animate-pulse rounded-full bg-alpineFrost-200" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert variant="danger" title="Failed to load supplier bills" description={error} dismissible onDismiss={() => setError(null)} />
+    );
+  }
+
+  const columns: Column<any>[] = [
+    { key: 'billNumber', header: 'Bill #', width: '120px', accessor: (b) => b.billNumber, className: 'font-mono font-bold text-[#0F172A]' },
+    { key: 'supplier', header: 'Supplier', width: '160px', accessor: (b) => (b.supplier?.name || '—'), className: 'text-[#0F172A]' },
+    { key: 'amount', header: 'Amount (KES)', width: '110px', align: 'right', accessor: (b) => <span className="font-mono tabular-nums text-[#0F172A]">{b.amount || 0}</span> },
+    { key: 'status', header: 'Status', width: '80px', align: 'center', accessor: (b) => getStatusBadge(b.status) },
+    { key: 'actions', header: '', width: '60px', align: 'center', accessor: (b) => (
+      <div className="flex items-center justify-center gap-1">
+        <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); handlePost(b.billNumber); }} className="text-xs h-6 px-2 text-[#E03616] hover:bg-[#E03616]/5">Post</Button>
+      </div>
+    )},
+  ];
+
+  const totalOutstanding = bills.reduce((sum, b) => sum + Number(b.balanceDue || 0), 0);
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-alpineFrost-300 pb-5">
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
               <FileText className="text-[#E03616]" size={22} />
-              Accounts Payable — Supplier Bills
+              Supplier Bills & Payables
             </h1>
-            <Badge variant="slateBlue">AP Ledger</Badge>
+            <Badge variant="slateBlue">Accounts Payable</Badge>
           </div>
-          <p className="mt-1 text-xs text-[#54657E]">Supplier bills, VAT/WHT calculations, and payment allocation.</p>
+          <p className="mt-1 text-xs text-[#54657E]">Supplier invoices, credit notes, and payment tracking with three-way match.</p>
         </div>
         <div className="flex items-center gap-2.5">
           <Button variant="outline" size="sm" onClick={fetchBills} className="flex items-center gap-1.5 text-xs">
@@ -91,167 +128,70 @@ export function SupplierBillsView({ userRole }: SupplierBillsViewProps) {
           </Button>
           {canCreate && (
             <Button variant="primary" size="sm" className="flex items-center gap-1.5 text-xs">
-              <Plus size={14} /> New Supplier Bill
+              <Plus size={14} /> New Bill
             </Button>
           )}
         </div>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 flex items-center gap-2">
-          <AlertTriangle size={16} className="shrink-0" /> {error}
-          <button onClick={() => setError(null)} className="ml-auto text-red-600 hover:text-red-800">✕</button>
-        </div>
+        <Alert variant="danger" title="Error" description={error} dismissible onDismiss={() => setError(null)} />
       )}
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-[#D8E2EC] shadow-xs">
+      {/* KPI Summary */}
+      <KPICardGrid
+        cards={[
+          {
+            label: 'Outstanding Bills',
+            value: filteredBills.length,
+            subtitle: 'Unposted + Posted',
+            icon: <FileText size={14} />,
+            iconColor: colors.bloodOrange[500],
+          },
+          {
+            label: 'Total Outstanding',
+            value: totalOutstanding.toLocaleString('en-KE', { minimumFractionDigits: 2 }),
+            subtitle: 'Balance Due (KES)',
+            icon: <Wallet size={14} />,
+            iconColor: colors.slateBlue[500],
+          },
+        ]}
+        columns={2}
+        gap={3}
+      />
+
+      {/* Search + Status Filters */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-alpineFrost-300 shadow-xs">
         <div className="relative flex-1 max-w-md">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
-          <input
+          <Input
             type="text"
             placeholder="Search bill number, supplier, or reference..."
             value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] pl-9 pr-3 py-1.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#E03616] focus:outline-none"
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full"
           />
         </div>
-        <div className="flex items-center gap-1 overflow-x-auto">
-          {(['ALL', 'DRAFT', 'APPROVED', 'POSTED', 'CANCELLED'] as const).map(st => (
-            <button key={st} onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                statusFilter === st ? 'bg-[#1B2436] text-white' : 'text-[#54657E] hover:bg-[#E8EEF5]'
-              }`}>{st}</button>
+        <div className="flex items-center gap-1 overflow-x-auto text-[10px]">
+          {(['ALL', 'POSTED', 'APPROVED', 'DRAFT', 'CANCELLED'] as const).map((st) => (
+            <Tabs key={st} tabs={[{ id: st, label: st }]} activeTab={statusFilter} onChange={(tabId: string) => setStatusFilter(tabId as 'ALL' | 'POSTED' | 'APPROVED' | 'DRAFT' | 'CANCELLED')} variant="pills" className="whitespace-nowrap" />
           ))}
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
+      {/* Bills Table */}
+      <div className="rounded-xl border border-alpineFrost-300 bg-white overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#1B2436] text-white select-none">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Bill #</th>
-                <th className="px-4 py-3 font-semibold">Supplier</th>
-                <th className="px-4 py-3 font-semibold">Ref</th>
-                <th className="px-4 py-3 font-semibold">Bill Date</th>
-                <th className="px-4 py-3 font-semibold text-right">Total Amount</th>
-                <th className="px-4 py-3 font-semibold text-right">VAT</th>
-                <th className="px-4 py-3 font-semibold text-center">Status</th>
-                <th className="px-4 py-3 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#D8E2EC]">
-              {loading ? (
-                <tr><td colSpan={8} className="py-12 text-center text-xs text-[#64748B]">
-                  <RefreshCw size={18} className="animate-spin mx-auto mb-2" /> Loading supplier bills...
-                </td></tr>
-              ) : filteredBills.length === 0 ? (
-                <tr><td colSpan={8} className="py-12 text-center text-xs text-[#64748B]">
-                  <FileText size={28} className="mx-auto mb-2 text-[#94A3B8]" />
-                  {searchQuery ? `No bills matching "${searchQuery}"` : 'No supplier bills found'}
-                </td></tr>
-              ) : filteredBills.map(bill => (
-                <tr key={bill.id} className="hover:bg-[#F8FAFC] transition-colors cursor-pointer" onClick={() => setSelectedBill(bill)}>
-                  <td className="px-4 py-3 font-mono font-bold text-[#0F172A] hover:text-[#E03616]">{bill.billNumber}</td>
-                  <td className="px-4 py-3">
-                    <div className="font-semibold text-[#0F172A]">{bill.supplier?.name || '—'}</div>
-                    <div className="text-[10px] text-[#64748B] font-mono">{bill.supplier?.kraPin || ''}</div>
-                  </td>
-                  <td className="px-4 py-3 font-mono text-[#54657E]">{bill.supplierRef || '—'}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#54657E]">
-                    {bill.billDate ? new Date(bill.billDate).toLocaleDateString() : '—'}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono font-bold text-[#0F172A]">
-                    {bill.currency} {Number(bill.totalAmount || 0).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono text-[#54657E]">
-                    {Number(bill.vatAmount || 0).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </td>
-                  <td className="px-4 py-3 text-center">{getStatusBadge(bill.status)}</td>
-                  <td className="px-4 py-3 text-right space-x-1" onClick={e => e.stopPropagation()}>
-                    {bill.status === 'DRAFT' && canCreate && (
-                      <button onClick={() => handlePost(bill.id)}
-                        className="px-2 py-1 rounded text-xs bg-[#E03616] text-white hover:bg-[#C72E14] transition-colors font-medium cursor-pointer">
-                        Post
-                      </button>
-                    )}
-                    <button onClick={() => setSelectedBill(bill)}
-                      className="px-2 py-1 rounded text-xs bg-[#E8EEF5] text-[#1B2436] hover:bg-[#D8E2EC] transition-colors font-medium cursor-pointer">
-                      View
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {filteredBills.length === 0 ? (
+            <EmptyState icon={<FileText size={32} className="text-[#64748B]" />} title="No supplier bills found" description="No bills match your current filter criteria." />
+          ) : (
+            <Table columns={columns} data={filteredBills} keyAccessor={(b) => b.id} isLoading={false} emptyMessage="No supplier bills found" showBorders={true} stickyHeader={true} />
+          )}
         </div>
-        {pagination && (
-          <div className="border-t border-[#D8E2EC] bg-[#F8FAFC] px-4 py-2.5 text-[11px] text-[#54657E] font-mono">
-            Showing {filteredBills.length} of {pagination.total || bills.length} bills
-          </div>
-        )}
       </div>
-
-      {selectedBill && (
-        <Modal isOpen={!!selectedBill} onClose={() => setSelectedBill(null)}
-          title={`Supplier Bill: ${selectedBill.billNumber}`}
-          description={`Supplier: ${selectedBill.supplier?.name || '—'}`} maxWidth="xl">
-          <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-3 gap-3">
-              {[
-                { label: 'Status', value: selectedBill.status },
-                { label: 'Bill Date', value: selectedBill.billDate ? new Date(selectedBill.billDate).toLocaleDateString() : '—' },
-                { label: 'Due Date', value: selectedBill.dueDate ? new Date(selectedBill.dueDate).toLocaleDateString() : '—' },
-                { label: 'Currency', value: selectedBill.currency },
-                { label: 'Subtotal', value: `${selectedBill.currency} ${Number(selectedBill.subtotal || 0).toLocaleString()}` },
-                { label: 'VAT', value: `${selectedBill.currency} ${Number(selectedBill.vatAmount || 0).toLocaleString()}` },
-                { label: 'WHT', value: `${selectedBill.currency} ${Number(selectedBill.whtAmount || 0).toLocaleString()}` },
-                { label: 'Total', value: `${selectedBill.currency} ${Number(selectedBill.totalAmount || 0).toLocaleString()}` },
-                { label: 'Supplier Ref', value: selectedBill.supplierRef || '—' },
-              ].map(({ label, value }) => (
-                <div key={label} className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#D8E2EC]">
-                  <div className="text-[10px] font-semibold uppercase text-[#54657E]">{label}</div>
-                  <div className="font-bold text-[#0F172A] mt-0.5">{value}</div>
-                </div>
-              ))}
-            </div>
-            {selectedBill.lines?.length > 0 && (
-              <div className="border border-[#D8E2EC] rounded-xl overflow-hidden">
-                <table className="w-full text-xs">
-                  <thead className="bg-[#E8EEF5] text-[11px] font-bold uppercase text-[#334155]">
-                    <tr>
-                      <th className="py-2 px-3">Description</th>
-                      <th className="py-2 px-3 text-center">Qty</th>
-                      <th className="py-2 px-3 text-right">Unit Price</th>
-                      <th className="py-2 px-3 text-right">Tax</th>
-                      <th className="py-2 px-3 text-right">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#D8E2EC]">
-                    {selectedBill.lines.map((line: any, i: number) => (
-                      <tr key={i}>
-                        <td className="py-2 px-3">{line.description || line.accountId}</td>
-                        <td className="py-2 px-3 text-center font-mono">{line.quantity || 1}</td>
-                        <td className="py-2 px-3 text-right font-mono">{Number(line.unitPrice || 0).toLocaleString()}</td>
-                        <td className="py-2 px-3 text-right font-mono text-[#54657E]">{Number(line.taxAmount || 0).toLocaleString()}</td>
-                        <td className="py-2 px-3 text-right font-mono font-bold">{Number(line.lineTotal || 0).toLocaleString()}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#D8E2EC]">
-              <Button variant="outline" size="sm" onClick={() => setSelectedBill(null)}>Close</Button>
-              {selectedBill.status === 'DRAFT' && canCreate && (
-                <Button variant="primary" size="sm" onClick={async () => { await handlePost(selectedBill.id); setSelectedBill(null); }}>
-                  Post to GL
-                </Button>
-              )}
-            </div>
-          </div>
-        </Modal>
-      )}
     </div>
   );
 }
+
+// Tabs import for pill-style segments
+import { Tabs } from '@/components/ui/Tabs';

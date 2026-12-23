@@ -3,9 +3,20 @@ import {
   PieChart, Plus, RefreshCw, AlertTriangle, CheckCircle2, Trash2,
   TrendingUp, Wallet,
 } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
-import { Modal } from '@/components/ui/Modal';
+import {
+  Button,
+  Badge,
+  Modal,
+  Table,
+  KPICard,
+  KPICardGrid,
+  Tabs,
+  Input,
+  Select,
+  Alert,
+  EmptyState,
+  Skeleton,
+} from '@/components/ui';
 import { apiClient, ApiError } from '@/services/api/apiClient';
 
 interface BudgetsViewProps {
@@ -324,11 +335,192 @@ export function BudgetsView({ userRole }: BudgetsViewProps) {
 
   const varianceColor = (row: VarianceRow): string => {
     const v = Number(row.variance);
-    if (!Number.isFinite(v)) return 'text-[#54657E]';
+    if (!Number.isFinite(v)) return 'text-[#64748B]';
     // For expense accounts, actual > budget (positive variance) is overspend.
-    if (row.type === 'REVENUE') return v >= 0 ? 'text-emerald-600' : 'text-red-600';
-    return v > 0 ? 'text-red-600' : 'text-emerald-600';
+    if (row.type === 'REVENUE') return v >= 0 ? 'text-[#047857]' : 'text-[#B91C1C]';
+    return v > 0 ? 'text-[#B91C1C]' : 'text-[#047857]';
   };
+
+  // Budget table columns
+  const budgetColumns = React.useMemo<import('@/components/ui').Column<BudgetRow>[]>(() => [
+    {
+      key: 'name',
+      header: 'Budget Name',
+      accessor: (row) => (
+        <div>
+          <div className="font-semibold text-[#0F172A]">{row.name}</div>
+          {row.costCentreId && <div className="text-[10px] text-[#64748B] font-mono">CC: {row.costCentreId}</div>}
+        </div>
+      ),
+      minWidth: '200px',
+    },
+    {
+      key: 'fiscalYear',
+      header: 'Fiscal Year',
+      accessor: (row) => row.fiscalYear?.name || '—',
+      minWidth: '150px',
+    },
+    {
+      key: 'version',
+      header: 'Version',
+      accessor: (row) => `v${row.version ?? 1}`,
+      align: 'center',
+      className: 'font-mono text-[#64748B]',
+      width: '80px',
+    },
+    {
+      key: 'lines',
+      header: 'Lines',
+      accessor: (row) => String(row._count?.lines ?? (row.lines?.length ?? 0)),
+      align: 'center',
+      className: 'font-mono text-[#64748B]',
+      width: '70px',
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      accessor: (row) => getStatusBadge(row.status),
+      align: 'center',
+      width: '140px',
+    },
+    {
+      key: 'total',
+      header: 'Total Budget',
+      accessor: (row) => {
+        const lineTotal = (row.lines || []).reduce((s, l) => s + Number(l.amount || 0), 0);
+        return row.lines && row.lines.length > 0 ? formatMoney(lineTotal) : '—';
+      },
+      align: 'right',
+      className: 'font-mono font-bold text-[#0F172A]',
+      minWidth: '140px',
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      accessor: (row) => {
+        const canApprove = canMutate && (row.status === 'DRAFT' || row.status === 'PENDING_APPROVAL');
+        return (
+          <div className="flex items-center justify-end gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-xs"
+              onClick={() => setSelectedBudget(row)}
+            >
+              View
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-xs"
+              onClick={() => setActiveTab('variance')}
+            >
+              Variance
+            </Button>
+            {canApprove && (
+              <Button
+                variant="primary"
+                size="sm"
+                className="text-xs"
+                disabled={approvingId === row.id}
+                onClick={() => setApproveTarget(row)}
+              >
+                {approvingId === row.id ? 'Approving…' : 'Approve'}
+              </Button>
+            )}
+          </div>
+        );
+      },
+      align: 'right',
+      minWidth: '200px',
+    },
+  ], [canMutate, approvingId]);
+
+  // Variance table columns
+  const varianceColumns = React.useMemo<import('@/components/ui').Column<VarianceRow>[]>(() => [
+    {
+      key: 'account',
+      header: 'Account',
+      accessor: (row) => (
+        <div>
+          <div className="font-semibold text-[#0F172A]">{row.name}</div>
+          <div className="text-[10px] text-[#64748B] font-mono">{row.accountNumber}</div>
+        </div>
+      ),
+      minWidth: '200px',
+    },
+    {
+      key: 'type',
+      header: 'Type',
+      accessor: (row) => <Badge variant="frost">{row.type}</Badge>,
+      align: 'center',
+      width: '100px',
+    },
+    {
+      key: 'budget',
+      header: 'Budget',
+      accessor: (row) => formatMoney(row.budget),
+      align: 'right',
+      className: 'font-mono text-[#64748B]',
+      minWidth: '120px',
+    },
+    {
+      key: 'actual',
+      header: 'Actual',
+      accessor: (row) => formatMoney(row.actual),
+      align: 'right',
+      className: 'font-mono text-[#0F172A]',
+      minWidth: '120px',
+    },
+    {
+      key: 'variance',
+      header: 'Variance',
+      accessor: 'variance',
+      align: 'right',
+      minWidth: '120px',
+      render: (value: unknown, row: VarianceRow) => (
+        <span className={`font-mono font-bold tabular-nums ${varianceColor(row)}`}>{formatMoney(row.variance)}</span>
+      ),
+    },
+    {
+      key: 'variancePct',
+      header: 'Variance %',
+      accessor: 'variance',
+      align: 'right',
+      width: '100px',
+      render: (value: unknown, row: VarianceRow) => (
+        <span className={`font-mono tabular-nums ${varianceColor(row)}`}>{variancePercent(row)}</span>
+      ),
+    },
+  ], []);
+
+  // KPI Cards for summary
+  const summaryCards = React.useMemo(() => [
+    {
+      label: 'Total Budgets',
+      value: budgets.length,
+      icon: <PieChart size={14} />,
+      iconColor: '#00B3C8',
+    },
+    {
+      label: 'Aggregate Total',
+      value: formatMoney(totalBudgetValue),
+      icon: <Wallet size={14} />,
+      iconColor: '#00B3C8',
+    },
+    {
+      label: 'Fiscal Years',
+      value: fiscalYears.length,
+      icon: <TrendingUp size={14} />,
+      iconColor: '#00B3C8',
+    },
+    {
+      label: 'Active Tab',
+      value: activeTab === 'budgets' ? 'Budgets' : 'Variance',
+      icon: <TrendingUp size={14} />,
+      iconColor: '#00B3C8',
+    },
+  ], [budgets.length, totalBudgetValue, fiscalYears.length, activeTab]);
 
   return (
     <div className="space-y-6">
@@ -342,7 +534,7 @@ export function BudgetsView({ userRole }: BudgetsViewProps) {
             </h1>
             <Badge variant="teal">Planning</Badge>
           </div>
-          <p className="mt-1 text-xs text-[#54657E]">Fiscal-year budgets, approval workflow, and budget-vs-actual variance analysis.</p>
+          <p className="mt-1 text-xs text-[#64748B]">Fiscal-year budgets, approval workflow, and budget-vs-actual variance analysis.</p>
         </div>
         <div className="flex items-center gap-2.5">
           <Button variant="outline" size="sm" onClick={() => (activeTab === 'budgets' ? fetchBudgets() : fetchVariance())} className="flex items-center gap-1.5 text-xs">
@@ -356,129 +548,87 @@ export function BudgetsView({ userRole }: BudgetsViewProps) {
         </div>
       </div>
 
+      {/* Summary KPI Cards */}
+      <KPICardGrid cards={summaryCards} columns={4} gap={4} />
+
       {/* Alerts */}
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 flex items-center gap-2">
-          <AlertTriangle size={16} className="shrink-0" /> {error}
-          <button onClick={() => setError(null)} className="ml-auto text-red-600 hover:text-red-800">✕</button>
-        </div>
+        <Alert
+          variant="danger"
+          title="Error"
+          description={error}
+          dismissible
+          onDismiss={() => setError(null)}
+          action={
+            <Button variant="outline" size="sm" onClick={() => (activeTab === 'budgets' ? fetchBudgets() : fetchVariance())}>
+              Retry
+            </Button>
+          }
+        />
       )}
       {successMsg && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 flex items-center gap-2">
-          <CheckCircle2 size={16} className="shrink-0" /> {successMsg}
-          <button onClick={() => setSuccessMsg(null)} className="ml-auto text-emerald-600 hover:text-emerald-800">✕</button>
-        </div>
+        <Alert
+          variant="success"
+          title="Success"
+          description={successMsg}
+          dismissible
+          onDismiss={() => setSuccessMsg(null)}
+        />
       )}
       {fiscalYearsError && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 flex items-center gap-2">
-          <AlertTriangle size={16} className="shrink-0" /> {fiscalYearsError}
-          <button onClick={fetchFiscalYears} className="ml-auto text-red-600 hover:text-red-800 underline text-xs">Retry</button>
-        </div>
+        <Alert
+          variant="danger"
+          title="Fiscal Years Error"
+          description={fiscalYearsError}
+          dismissible
+          onDismiss={() => setFiscalYearsError(null)}
+          action={
+            <Button variant="outline" size="sm" onClick={fetchFiscalYears}>
+              Retry
+            </Button>
+          }
+        />
       )}
 
       {/* Toolbar: fiscal year + tabs */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-[#D8E2EC] shadow-xs">
         <div className="flex items-center gap-2">
-          <label className="text-[11px] font-semibold uppercase text-[#54657E]">Fiscal Year</label>
-          <select
+          <label className="text-[11px] font-semibold uppercase text-[#64748B]">Fiscal Year</label>
+          <Select
             value={selectedFiscalYearId}
-            onChange={e => setSelectedFiscalYearId(e.target.value)}
+            onChange={(e) => setSelectedFiscalYearId(e.target.value as string)}
             disabled={fiscalYearsLoading || fiscalYears.length === 0}
-            className="rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#00B3C8] focus:outline-none disabled:opacity-50 min-w-[180px]"
-          >
-            {fiscalYears.length === 0 && <option value="">{fiscalYearsLoading ? 'Loading…' : 'No fiscal years'}</option>}
-            {fiscalYears.map(fy => (
-              <option key={fy.id} value={fy.id}>{fy.name}</option>
-            ))}
-          </select>
+            options={fiscalYears.map(fy => ({ value: fy.id, label: fy.name }))}
+            placeholder={fiscalYears.length === 0 ? (fiscalYearsLoading ? 'Loading…' : 'No fiscal years') : 'Select fiscal year…'}
+            className="min-w-[180px]"
+          />
         </div>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => setActiveTab('budgets')}
-            className={`px-3 py-1.5 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              activeTab === 'budgets' ? 'bg-[#1B2436] text-white' : 'text-[#54657E] hover:bg-[#E8EEF5]'
-            }`}
-          >
-            Budgets
-          </button>
-          <button
-            onClick={() => setActiveTab('variance')}
-            className={`px-3 py-1.5 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-              activeTab === 'variance' ? 'bg-[#1B2436] text-white' : 'text-[#54657E] hover:bg-[#E8EEF5]'
-            }`}
-          >
-            Variance
-          </button>
-        </div>
+        <Tabs
+          tabs={[
+            { id: 'budgets', label: 'Budgets' },
+            { id: 'variance', label: 'Variance' },
+          ]}
+          activeTab={activeTab}
+          onChange={(tabId: string) => setActiveTab(tabId as 'budgets' | 'variance')}
+          variant="pills"
+          className="flex gap-1"
+        />
       </div>
 
       {/* ============ BUDGETS TAB ============ */}
       {activeTab === 'budgets' && (
         <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#1B2436] text-white select-none">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Budget Name</th>
-                  <th className="px-4 py-3 font-semibold">Fiscal Year</th>
-                  <th className="px-4 py-3 font-semibold text-center">Version</th>
-                  <th className="px-4 py-3 font-semibold text-center">Lines</th>
-                  <th className="px-4 py-3 font-semibold text-center">Status</th>
-                  <th className="px-4 py-3 font-semibold text-right">Total Budget</th>
-                  <th className="px-4 py-3 font-semibold text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#D8E2EC]">
-                {loading ? (
-                  <tr><td colSpan={7} className="py-12 text-center text-xs text-[#64748B]">
-                    <RefreshCw size={18} className="animate-spin mx-auto mb-2" /> Loading budgets...
-                  </td></tr>
-                ) : budgets.length === 0 ? (
-                  <tr><td colSpan={7} className="py-12 text-center text-xs text-[#64748B]">
-                    <PieChart size={28} className="mx-auto mb-2 text-[#94A3B8]" />
-                    No budgets found{selectedFiscalYearId ? ' for this fiscal year' : ''}
-                  </td></tr>
-                ) : budgets.map(budget => {
-                  const lineTotal = (budget.lines || []).reduce((s, l) => s + Number(l.amount || 0), 0);
-                  const canApprove = canMutate && (budget.status === 'DRAFT' || budget.status === 'PENDING_APPROVAL');
-                  return (
-                    <tr key={budget.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="px-4 py-3">
-                        <div className="font-semibold text-[#0F172A]">{budget.name}</div>
-                        {budget.costCentreId && <div className="text-[10px] text-[#64748B] font-mono">CC: {budget.costCentreId}</div>}
-                      </td>
-                      <td className="px-4 py-3 text-[#54657E]">{budget.fiscalYear?.name || '—'}</td>
-                      <td className="px-4 py-3 text-center font-mono text-[#54657E]">v{budget.version ?? 1}</td>
-                      <td className="px-4 py-3 text-center font-mono text-[#54657E]">{budget._count?.lines ?? (budget.lines?.length ?? 0)}</td>
-                      <td className="px-4 py-3 text-center">{getStatusBadge(budget.status)}</td>
-                      <td className="px-4 py-3 text-right font-mono font-bold text-[#0F172A]">
-                        {budget.lines && budget.lines.length > 0 ? formatMoney(lineTotal) : '—'}
-                      </td>
-                      <td className="px-4 py-3 text-right space-x-1">
-                        <button onClick={() => setSelectedBudget(budget)}
-                          className="px-2 py-1 rounded text-xs bg-[#E8EEF5] text-[#1B2436] hover:bg-[#D8E2EC] transition-colors font-medium cursor-pointer">
-                          View
-                        </button>
-                        <button onClick={() => setActiveTab('variance')}
-                          className="px-2 py-1 rounded text-xs bg-[#E8EEF5] text-[#1B2436] hover:bg-[#D8E2EC] transition-colors font-medium cursor-pointer">
-                          Variance
-                        </button>
-                        {canApprove && (
-                          <button
-                            onClick={() => setApproveTarget(budget)}
-                            disabled={approvingId === budget.id}
-                            className="px-2 py-1 rounded text-xs bg-[#00B3C8] text-white hover:bg-[#009DB0] transition-colors font-medium cursor-pointer disabled:opacity-50 disabled:pointer-events-none">
-                            {approvingId === budget.id ? 'Approving…' : 'Approve'}
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <div className="border-t border-[#D8E2EC] bg-[#F8FAFC] px-4 py-2.5 text-[11px] text-[#54657E] font-mono flex items-center justify-between">
+          <Table<BudgetRow>
+            columns={budgetColumns}
+            data={budgets}
+            keyAccessor={(row) => row.id}
+            isLoading={loading}
+            emptyMessage={selectedFiscalYearId ? 'No budgets found for this fiscal year' : 'No budgets found'}
+            emptyIcon={<PieChart size={28} className="text-[#94A3B8]" />}
+            showBorders
+            stickyHeader
+          />
+          <div className="border-t border-[#D8E2EC] bg-[#F0F4F8] px-4 py-2.5 text-[11px] text-[#64748B] font-mono flex items-center justify-between">
             <span>Showing {budgets.length} budget{budgets.length === 1 ? '' : 's'}</span>
             {totalBudgetValue > 0 && <span>Aggregate total: {formatMoney(totalBudgetValue)}</span>}
           </div>
@@ -489,64 +639,23 @@ export function BudgetsView({ userRole }: BudgetsViewProps) {
       {activeTab === 'variance' && (
         <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
           {varianceMeta && (
-            <div className="px-4 py-2.5 border-b border-[#D8E2EC] bg-[#F8FAFC] flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#54657E]">
+            <div className="px-4 py-2.5 border-b border-[#D8E2EC] bg-[#F0F4F8] flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#64748B]">
               {varianceMeta.name && <span className="font-semibold text-[#0F172A]">{varianceMeta.name}</span>}
               {varianceMeta.fiscalYear && <span>FY: {varianceMeta.fiscalYear}</span>}
               {varianceMeta.status && <span>Status: {varianceMeta.status}</span>}
             </div>
           )}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#1B2436] text-white select-none">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Account</th>
-                  <th className="px-4 py-3 font-semibold text-center">Type</th>
-                  <th className="px-4 py-3 font-semibold text-right">Budget</th>
-                  <th className="px-4 py-3 font-semibold text-right">Actual</th>
-                  <th className="px-4 py-3 font-semibold text-right">Variance</th>
-                  <th className="px-4 py-3 font-semibold text-right">Variance %</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#D8E2EC]">
-                {varianceLoading ? (
-                  <tr><td colSpan={6} className="py-12 text-center text-xs text-[#64748B]">
-                    <RefreshCw size={18} className="animate-spin mx-auto mb-2" /> Loading variance...
-                  </td></tr>
-                ) : varianceError ? (
-                  <tr><td colSpan={6} className="py-12 text-center text-xs text-red-600">
-                    <AlertTriangle size={22} className="mx-auto mb-2" /> {varianceError}
-                    <div className="mt-2">
-                      <button onClick={fetchVariance} className="text-xs underline text-red-700">Retry</button>
-                    </div>
-                  </td></tr>
-                ) : varianceRows.length === 0 ? (
-                  <tr><td colSpan={6} className="py-12 text-center text-xs text-[#64748B]">
-                    <TrendingUp size={28} className="mx-auto mb-2 text-[#94A3B8]" />
-                    No variance data for the selected fiscal year
-                  </td></tr>
-                ) : varianceRows.map(row => (
-                  <tr key={row.accountId} className="hover:bg-[#F8FAFC] transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-[#0F172A]">{row.name}</div>
-                      <div className="text-[10px] text-[#64748B] font-mono">{row.accountNumber}</div>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <Badge variant="frost">{row.type}</Badge>
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono text-[#54657E]">{formatMoney(row.budget)}</td>
-                    <td className="px-4 py-3 text-right font-mono text-[#0F172A]">{formatMoney(row.actual)}</td>
-                    <td className={`px-4 py-3 text-right font-mono font-bold ${varianceColor(row)}`}>
-                      {formatMoney(row.variance)}
-                    </td>
-                    <td className={`px-4 py-3 text-right font-mono font-bold ${varianceColor(row)}`}>
-                      {variancePercent(row)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="border-t border-[#D8E2EC] bg-[#F8FAFC] px-4 py-2.5 text-[11px] text-[#54657E] font-mono">
+          <Table<VarianceRow>
+            columns={varianceColumns}
+            data={varianceRows}
+            keyAccessor={(row) => row.accountId}
+            isLoading={varianceLoading}
+            emptyMessage="No variance data for the selected fiscal year"
+            emptyIcon={<TrendingUp size={28} className="text-[#94A3B8]" />}
+            showBorders
+            stickyHeader
+          />
+          <div className="border-t border-[#D8E2EC] bg-[#F0F4F8] px-4 py-2.5 text-[11px] text-[#64748B] font-mono">
             {varianceRows.length} account{varianceRows.length === 1 ? '' : 's'} · Budget vs Actual (variance = actual − budget)
           </div>
         </div>
@@ -558,7 +667,7 @@ export function BudgetsView({ userRole }: BudgetsViewProps) {
           title={`Budget: ${selectedBudget.name}`}
           description={selectedBudget.fiscalYear?.name ? `Fiscal Year: ${selectedBudget.fiscalYear.name}` : undefined} maxWidth="xl">
           <div className="space-y-4 text-xs">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
                 { label: 'Status', value: selectedBudget.status },
                 { label: 'Version', value: `v${selectedBudget.version ?? 1}` },
@@ -567,15 +676,15 @@ export function BudgetsView({ userRole }: BudgetsViewProps) {
                 { label: 'Created', value: selectedBudget.createdAt ? new Date(selectedBudget.createdAt).toLocaleDateString() : '—' },
                 { label: 'Approved At', value: selectedBudget.approvedAt ? new Date(selectedBudget.approvedAt).toLocaleDateString() : '—' },
               ].map(({ label, value }) => (
-                <div key={label} className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#D8E2EC]">
-                  <div className="text-[10px] font-semibold uppercase text-[#54657E]">{label}</div>
+                <div key={label} className="p-2.5 rounded-lg bg-[#F0F4F8] border border-[#D8E2EC]">
+                  <div className="text-[10px] font-semibold uppercase text-[#64748B]">{label}</div>
                   <div className="font-bold text-[#0F172A] mt-0.5">{value}</div>
                 </div>
               ))}
             </div>
             {selectedBudget.notes && (
-              <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#D8E2EC]">
-                <div className="text-[10px] font-semibold uppercase text-[#54657E]">Notes</div>
+              <div className="p-3 rounded-lg bg-[#F0F4F8] border border-[#D8E2EC]">
+                <div className="text-[10px] font-semibold uppercase text-[#64748B]">Notes</div>
                 <div className="text-[#0F172A] mt-1 whitespace-pre-wrap">{selectedBudget.notes}</div>
               </div>
             )}
@@ -598,16 +707,11 @@ export function BudgetsView({ userRole }: BudgetsViewProps) {
           title="Approve Budget"
           description="This action finalises the budget and cannot be undone." maxWidth="md">
           <div className="space-y-4 text-xs">
-            <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800">
-              <AlertTriangle size={16} className="shrink-0 mt-0.5" />
-              <div>
-                Approve <span className="font-bold">{approveTarget.name}</span>
-                {approveTarget.fiscalYear?.name ? ` for ${approveTarget.fiscalYear.name}` : ''}?
-                <div className="mt-1 text-[11px] text-amber-700">
-                  Segregation of duties applies: the budget creator cannot approve their own budget.
-                </div>
-              </div>
-            </div>
+            <Alert
+              variant="warning"
+              title={`Approve ${approveTarget.name}`}
+              description={`Finalize budget for ${approveTarget.fiscalYear?.name ?? 'this period'}. Segregation of duties applies: the budget creator cannot approve their own budget.`}
+            />
             <div className="flex justify-end gap-2 pt-2 border-t border-[#D8E2EC]">
               <Button variant="outline" size="sm" disabled={!!approvingId} onClick={() => setApproveTarget(null)}>Cancel</Button>
               <Button variant="primary" size="sm" isLoading={!!approvingId} onClick={() => handleApprove(approveTarget)}>
@@ -624,62 +728,58 @@ export function BudgetsView({ userRole }: BudgetsViewProps) {
           title="New Budget" description="Define a fiscal-year budget with one or more account lines." maxWidth="2xl">
           <div className="space-y-4 text-xs">
             {formError && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 flex items-center gap-2">
-                <AlertTriangle size={14} className="shrink-0" /> {formError}
-              </div>
+              <Alert variant="danger" description={formError} />
             )}
             {accountsError && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800 flex items-center gap-2">
-                <AlertTriangle size={14} className="shrink-0" /> {accountsError}
-                <button onClick={fetchAccounts} className="ml-auto underline">Retry</button>
-              </div>
+              <Alert
+                variant="danger"
+                description={accountsError}
+                action={<Button variant="outline" size="sm" onClick={fetchAccounts}>Retry</Button>}
+              />
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">Budget Name <span className="text-red-500">*</span></label>
-                <input
-                  type="text" value={formName} onChange={e => setFormName(e.target.value)}
-                  placeholder="e.g. FY2026 Operating Budget"
-                  className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#00B3C8] focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">Fiscal Year <span className="text-red-500">*</span></label>
-                <select
-                  value={formFiscalYearId} onChange={e => setFormFiscalYearId(e.target.value)}
-                  className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#00B3C8] focus:outline-none"
-                >
-                  <option value="">Select fiscal year…</option>
-                  {fiscalYears.map(fy => <option key={fy.id} value={fy.id}>{fy.name}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">Cost Centre (optional)</label>
-                <input
-                  type="text" value={formCostCentreId} onChange={e => setFormCostCentreId(e.target.value)}
-                  placeholder="Cost centre UUID"
-                  className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#00B3C8] focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-[10px] font-semibold uppercase text-[#54657E] mb-1">Notes (optional)</label>
-                <input
-                  type="text" value={formNotes} onChange={e => setFormNotes(e.target.value)}
-                  placeholder="Internal note"
-                  className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] placeholder-[#64748B] focus:border-[#00B3C8] focus:outline-none"
-                />
-              </div>
+              <Input
+                label="Budget Name"
+                required
+                value={formName}
+                onChange={(e) => setFormName(e.target.value)}
+                placeholder="e.g. FY2026 Operating Budget"
+              />
+              <Select
+                label="Fiscal Year"
+                required
+                value={formFiscalYearId}
+                onChange={(e) => setFormFiscalYearId(e.target.value)}
+                options={fiscalYears.map(fy => ({ value: fy.id, label: fy.name }))}
+                placeholder="Select fiscal year…"
+              />
+              <Input
+                label="Cost Centre (optional)"
+                value={formCostCentreId}
+                onChange={(e) => setFormCostCentreId(e.target.value)}
+                placeholder="Cost centre UUID"
+              />
+              <Input
+                label="Notes (optional)"
+                value={formNotes}
+                onChange={(e) => setFormNotes(e.target.value)}
+                placeholder="Internal note"
+              />
             </div>
 
             {/* Lines editor */}
             <div className="border border-[#D8E2EC] rounded-xl overflow-hidden">
               <div className="flex items-center justify-between bg-[#E8EEF5] px-3 py-2">
                 <span className="text-[11px] font-bold uppercase text-[#334155]">Budget Lines</span>
-                <button onClick={addFormLine}
-                  className="flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold bg-[#00B3C8] text-white hover:bg-[#009DB0] transition-colors cursor-pointer">
-                  <Plus size={12} /> Add Line
-                </button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="text-xs"
+                  onClick={addFormLine}
+                >
+                  <Plus size={12} className="mr-1" /> Add Line
+                </Button>
               </div>
               {accountsLoading && (
                 <div className="px-3 py-2 text-[11px] text-[#64748B] flex items-center gap-1.5">
@@ -688,51 +788,46 @@ export function BudgetsView({ userRole }: BudgetsViewProps) {
               )}
               <div className="divide-y divide-[#D8E2EC]">
                 {formLines.map((line, idx) => (
-                  <div key={line.key} className="grid grid-cols-12 gap-2 items-center px-3 py-2">
-                    <div className="col-span-5">
-                      <select
+                  <div key={line.key} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center px-3 py-2">
+                    <div className="sm:col-span-5">
+                      <Select
                         value={line.accountId}
-                        onChange={e => updateFormLine(line.key, { accountId: e.target.value })}
-                        className="w-full rounded-md border border-[#D8E2EC] bg-white px-2 py-1.5 text-[11px] text-[#0F172A] focus:border-[#00B3C8] focus:outline-none"
-                      >
-                        <option value="">Select account…</option>
-                        {accounts.filter(acc => acc.isActive !== false).map(acc => (
-                          <option key={acc.id} value={acc.id}>
-                            {acc.accountNumber ? `${acc.accountNumber} — ${acc.name}` : acc.name}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(e) => updateFormLine(line.key, { accountId: e.target.value })}
+                        options={accounts.filter(acc => acc.isActive !== false).map(acc => ({
+                          value: acc.id,
+                          label: acc.accountNumber ? `${acc.accountNumber} — ${acc.name}` : acc.name,
+                        }))}
+                        placeholder="Select account…"
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <Select
+                        value={String(line.periodNumber)}
+                        onChange={(e) => updateFormLine(line.key, { periodNumber: Number(e.target.value) })}
+                        options={MONTH_LABELS.map((label, i) => ({ value: String(i + 1), label }))}
+                        placeholder="Select period…"
+                      />
                     </div>
                     <div className="col-span-3">
-                      <select
-                        value={line.periodNumber}
-                        onChange={e => updateFormLine(line.key, { periodNumber: Number(e.target.value) })}
-                        className="w-full rounded-md border border-[#D8E2EC] bg-white px-2 py-1.5 text-[11px] text-[#0F172A] focus:border-[#00B3C8] focus:outline-none"
-                      >
-                        {MONTH_LABELS.map((label, i) => (
-                          <option key={i + 1} value={i + 1}>{label}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="col-span-3">
-                      <input
+                      <Input
                         type="text"
                         inputMode="decimal"
                         value={line.amount}
-                        onChange={e => updateFormLine(line.key, { amount: e.target.value })}
+                        onChange={(e) => updateFormLine(line.key, { amount: e.target.value })}
                         placeholder="0.00"
-                        className="w-full rounded-md border border-[#D8E2EC] bg-white px-2 py-1.5 text-[11px] font-mono text-right text-[#0F172A] placeholder-[#94A3B8] focus:border-[#00B3C8] focus:outline-none"
+                        className="font-mono text-right"
                       />
                     </div>
                     <div className="col-span-1 flex justify-end">
-                      <button
-                        onClick={() => removeFormLine(line.key)}
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         disabled={formLines.length <= 1}
-                        className="p-1.5 rounded text-[#E03616] hover:bg-red-50 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                        title={`Remove line ${idx + 1}`}
+                        onClick={() => removeFormLine(line.key)}
+                        aria-label={`Remove line ${idx + 1}`}
                       >
                         <Trash2 size={13} />
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -740,7 +835,7 @@ export function BudgetsView({ userRole }: BudgetsViewProps) {
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-[#D8E2EC]">
-              <span className="text-[11px] text-[#54657E] flex items-center gap-1">
+              <span className="text-[11px] text-[#64748B] flex items-center gap-1">
                 <Wallet size={12} /> {formLines.length} line{formLines.length === 1 ? '' : 's'}
               </span>
               <div className="flex gap-2">

@@ -10,6 +10,7 @@ import {
   Check,
   RefreshCw,
   LogOut,
+  Menu,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Branch, UserSessionPayload, SystemNotification } from '@/types';
@@ -29,6 +30,8 @@ interface TopBarProps {
   onClearNotifications?: () => void;
   /** Sign out of the current authenticated session (DEF-005). */
   onSignOut?: () => void;
+  /** Open mobile navigation drawer on <768px viewports. */
+  onOpenMobileMenu?: () => void;
 }
 
 export function TopBar({
@@ -44,6 +47,7 @@ export function TopBar({
   onNotificationClick,
   onClearNotifications,
   onSignOut,
+  onOpenMobileMenu,
 }: TopBarProps) {
   const [branchDropdownOpen, setBranchDropdownOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -54,18 +58,29 @@ export function TopBar({
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
-    <header className="flex h-14 w-full items-center justify-between border-b border-[#243048] bg-[#141B29] px-4 md:px-6 relative z-10 shrink-0 text-slate-200">
-      {/* Left: Branch & Operational Context */}
-      <div className="relative" ref={branchRef}>
-        <button
-          onClick={() => setBranchDropdownOpen(!branchDropdownOpen)}
-          className="flex items-center space-x-2 rounded-md px-2.5 py-1.5 text-xs text-slate-300 hover:bg-[#243048] hover:text-white transition-colors cursor-pointer border border-transparent hover:border-[#2D3A52]"
-        >
-          <Building2 size={15} className="text-[#E03616]" />
-          <span className="text-slate-400 hidden sm:inline">Branch:</span>
-          <span className="font-semibold text-white">{activeBranch.name}</span>
-          <ChevronDown size={13} className="text-slate-400" />
-        </button>
+    <header className="flex h-14 w-full items-center justify-between gap-2 border-b border-[#243048] bg-[#141B29] px-3 sm:px-4 md:px-6 relative z-10 shrink-0 text-slate-200 min-w-0">
+      {/* Left: Mobile Menu Trigger + Branch & Operational Context */}
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            className="md:hidden flex h-10 w-10 items-center justify-center rounded-md text-slate-300 hover:bg-[#243048] hover:text-white transition-colors cursor-pointer shrink-0"
+            aria-label="Open navigation menu"
+          >
+            <Menu size={20} />
+          </button>
+        )}
+        <div className="relative min-w-0" ref={branchRef}>
+          <button
+            onClick={() => setBranchDropdownOpen(!branchDropdownOpen)}
+            className="flex items-center space-x-1.5 sm:space-x-2 rounded-md px-2 sm:px-2.5 py-1.5 text-xs text-slate-300 hover:bg-[#243048] hover:text-white transition-colors cursor-pointer border border-transparent hover:border-[#2D3A52] max-w-[140px] sm:max-w-none"
+          >
+            <Building2 size={15} className="text-[#E03616] shrink-0" />
+            <span className="text-slate-400 hidden sm:inline">Branch:</span>
+            <span className="font-semibold text-white truncate">{activeBranch.name}</span>
+            <ChevronDown size={13} className="text-slate-400 shrink-0" />
+          </button>
 
         {branchDropdownOpen && (
           <div className="absolute left-0 mt-1 w-64 rounded-lg border border-[#2D3A52] bg-[#1B2436] py-1 shadow-2xl z-30">
@@ -92,39 +107,43 @@ export function TopBar({
             ))}
           </div>
         )}
+        </div>
       </div>
 
       {/* Middle: Global Command Center Trigger */}
       <button
         onClick={onOpenCommandPalette}
-        className="flex h-9 w-60 md:w-96 items-center justify-between rounded-md border border-[#2D3A52] bg-[#1B2436] px-3 text-xs text-slate-400 hover:border-[#415374] hover:text-slate-200 transition-colors cursor-pointer"
+        className="flex h-9 flex-1 max-w-[160px] sm:flex-none sm:max-w-none sm:w-56 md:w-80 lg:w-96 items-center justify-between rounded-md border border-[#2D3A52] bg-[#1B2436] px-2.5 sm:px-3 text-xs text-slate-400 hover:border-[#415374] hover:text-slate-200 transition-colors cursor-pointer min-w-0"
       >
         <span className="flex items-center space-x-2 truncate">
           <Search size={14} className="text-[#E03616] shrink-0" />
-          <span className="truncate">Search accounts, invoices, deals...</span>
+          <span className="truncate hidden sm:inline">Search accounts, invoices, deals...</span>
+          <span className="truncate sm:hidden">Search...</span>
         </span>
-        <kbd className="hidden sm:inline-block rounded bg-[#243048] px-1.5 py-0.5 text-[10px] font-mono text-slate-300 border border-[#2D3A52]">
+        <kbd className="hidden md:inline-block rounded bg-[#243048] px-1.5 py-0.5 text-[10px] font-mono text-slate-300 border border-[#2D3A52]">
           Ctrl+K
         </kbd>
       </button>
 
       {/* Right: Compliance Indicator, Notifications & User Role Switcher */}
-      <div className="flex items-center space-x-3">
+      <div className="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
         {/* eTIMS Air-Gap Sandbox Button */}
         <button
           onClick={onToggleSandbox}
-          className="cursor-pointer transition-transform active:scale-95"
+          className="hidden sm:inline-flex cursor-pointer transition-transform active:scale-95"
           title="Click to toggle eTIMS Sandbox / Live Environment status"
         >
           {isSandbox ? (
             <Badge variant="sandbox" className="flex items-center space-x-1.5 border-[#2D3A52] bg-[#1B2436]">
               <ShieldAlert size={12} className="text-slate-300" />
-              <span>eTIMS SANDBOX TEST</span>
+              <span className="hidden md:inline">eTIMS SANDBOX TEST</span>
+              <span className="md:hidden">SANDBOX</span>
             </Badge>
           ) : (
             <Badge variant="bloodOrange" className="flex items-center space-x-1.5">
               <ShieldCheck size={12} className="text-[#E03616]" />
-              <span>eTIMS LIVE PRODUCTION</span>
+              <span className="hidden md:inline">eTIMS LIVE PRODUCTION</span>
+              <span className="md:hidden">LIVE</span>
             </Badge>
           )}
         </button>
@@ -146,7 +165,7 @@ export function TopBar({
           </button>
 
           {notificationsOpen && (
-            <div className="absolute right-0 mt-1 w-84 rounded-lg border border-[#2D3A52] bg-[#1B2436] shadow-2xl z-30 overflow-hidden">
+            <div className="fixed inset-x-3 top-15 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-1 sm:w-84 rounded-lg border border-[#2D3A52] bg-[#1B2436] shadow-2xl z-30 overflow-hidden">
               <div className="flex items-center justify-between border-b border-[#2D3A52] px-4 py-2.5 bg-[#141B29]">
                 <div className="flex items-center space-x-2">
                   <span className="text-xs font-semibold text-white">System Notifications</span>

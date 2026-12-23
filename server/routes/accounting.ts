@@ -1,4 +1,5 @@
 import { Router, Response } from 'express';
+import crypto from 'crypto';
 import { z } from 'zod';
 import {
   BankAccountType,
@@ -329,7 +330,7 @@ router.post(
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const body = req.body;
     const lines = parseStatementCsv(body.content);
-    const contentHash = require('crypto').createHash('sha256').update(body.content).digest('hex');
+    const contentHash = crypto.createHash('sha256').update(body.content).digest('hex');
 
     const statement = await prisma.$transaction((tx) =>
       importStatement(tx, {

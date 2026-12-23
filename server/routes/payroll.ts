@@ -48,7 +48,7 @@ router.get('/', authenticateToken, authorize('SUPER_ADMIN', 'ADMIN', 'HR_MANAGER
   const { page, limit, year, isApproved } = req.query as any;
   const skip = (page - 1) * limit;
 
-  const where: any = {};
+  const where: any = { organizationId: req.user!.organizationId };
   if (year) where.year = year;
   if (isApproved !== undefined) where.isApproved = isApproved;
 

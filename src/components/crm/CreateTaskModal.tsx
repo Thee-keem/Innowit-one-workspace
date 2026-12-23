@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { TaskRecord, CustomerRecord, DealRecord, SalesRepRecord } from '@/types';
 import { CheckSquare, Calendar, Flag, User, Building2, Briefcase } from 'lucide-react';
 
@@ -67,6 +69,13 @@ export function CreateTaskModal({
     setDescription('');
   };
 
+  const priorityOptions = [
+    { value: 'URGENT', label: 'Urgent (Immediate)' },
+    { value: 'HIGH', label: 'High Priority' },
+    { value: 'MEDIUM', label: 'Medium Priority' },
+    { value: 'LOW', label: 'Low Priority' },
+  ];
+
   return (
     <Modal
       isOpen={isOpen}
@@ -80,13 +89,13 @@ export function CreateTaskModal({
           <label className="block text-xs font-semibold text-[#0F172A] mb-1">
             Task Title <span className="text-[#E03616]">*</span>
           </label>
-          <input
+          <Input
             required
             type="text"
             placeholder="e.g. Follow up on Twiga Cold-Chain Pilot SLA"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+            leftIcon={<CheckSquare size={14} />}
           />
         </div>
 
@@ -99,7 +108,7 @@ export function CreateTaskModal({
             placeholder="Key talking points, deliverables, or executive notes..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
+            className="block w-full rounded-md border bg-white text-[#0F172A] transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-[#E03616] focus:border-transparent disabled:bg-[#F0F4F8] disabled:text-[#64748B] disabled:cursor-not-allowed py-2.5 text-[13px] border-[#D8E2EC] hover:border-[#C4D2E0]"
           />
         </div>
 
@@ -108,27 +117,28 @@ export function CreateTaskModal({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Priority Level
             </label>
-            <select
+            <Select
               value={priority}
               onChange={(e) => setPriority(e.target.value as TaskRecord['priority'])}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-            >
-              <option value="URGENT">Urgent (Immediate)</option>
-              <option value="HIGH">High Priority</option>
-              <option value="MEDIUM">Medium Priority</option>
-              <option value="LOW">Low Priority</option>
-            </select>
+              options={[
+                { value: 'URGENT', label: 'Urgent (Immediate)' },
+                { value: 'HIGH', label: 'High Priority' },
+                { value: 'MEDIUM', label: 'Medium Priority' },
+                { value: 'LOW', label: 'Low Priority' },
+              ]}
+            />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Due Date
             </label>
-            <input
+            <Input
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:bg-white focus:outline-none"
+              leftIcon={<Calendar size={14} />}
+              className="font-mono"
             />
           </div>
         </div>
@@ -137,17 +147,11 @@ export function CreateTaskModal({
           <label className="block text-xs font-semibold text-[#0F172A] mb-1">
             Assign To Sales Rep
           </label>
-          <select
+          <Select
             value={assignedToId}
             onChange={(e) => setAssignedToId(e.target.value)}
-            className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-          >
-            {salesReps.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name} ({r.role})
-              </option>
-            ))}
-          </select>
+            options={salesReps.map((r) => ({ value: r.id, label: `${r.name} (${r.role})` }))}
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -155,36 +159,28 @@ export function CreateTaskModal({
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Related Customer (Optional)
             </label>
-            <select
+            <Select
               value={customerId}
               onChange={(e) => setCustomerId(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-            >
-              <option value="">None / General Task</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: 'None / General Task' },
+                ...customers.map((c) => ({ value: c.id, label: c.name })),
+              ]}
+            />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-[#0F172A] mb-1">
               Related Deal (Optional)
             </label>
-            <select
+            <Select
               value={dealId}
               onChange={(e) => setDealId(e.target.value)}
-              className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:bg-white focus:outline-none"
-            >
-              <option value="">None / General Deal</option>
-              {deals.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.title}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: 'None / General Deal' },
+                ...deals.map((d) => ({ value: d.id, label: d.title })),
+              ]}
+            />
           </div>
         </div>
 

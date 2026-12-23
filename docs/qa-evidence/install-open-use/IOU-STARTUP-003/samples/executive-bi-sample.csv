@@ -1,0 +1,70 @@
+﻿Report Metadata
+Field,Value
+Report Title,Innowit One Business Suite - Executive Report
+Organization,Innowit One Demo Ltd
+KRA PIN,P051234567X
+Reporting Currency,KES
+Active Period,This Month
+Period From,2026-12-01
+Period To,2026-12-10
+Period Window,01 Dec 2026 to 10 Dec 2026
+Generated At,2026-12-10 13:00:00
+Prepared For,System Super Admin
+Prepared Role,SUPER_ADMIN
+Report Format,"CSV (RFC 4180, UTF-8 with BOM)"
+Data Scope,12 ledger accounts; 8 journal entries; 14 invoices; 2 catalogue products; 2 customers; 4 CRM deals; 12 employees
+
+Table 1 - Executive KPI Summary
+Indicator,Value,Unit / Basis
+Period Revenue,2800000.00,"KES, active period"
+Gross Margin,48.2%,Percent of revenue
+Net Operating Margin,33.2%,Percent of revenue
+Liquid Cash and Bank,1250000.00,"KES, balance sheet"
+Net Working Capital,2040000.00,"KES, assets less liabilities"
+Accounts Receivable,420000.00,"KES, outstanding"
+Accounts Payable,310000.00,"KES, outstanding"
+Inventory Valuation,680000.00,"KES, cost basis"
+Monthly Operating Burn,42000.00,KES per month
+Cash Runway,29.7,Months of cover
+
+Table 2 - Profit and Loss Summary
+Line Item,Amount (KES),% of Revenue
+Period Revenue,2800000.00,100.0%
+Cost of Goods Sold,1450000.00,51.8%
+Gross Profit,1350000.00,48.2%
+Operating Expenses,420000.00,15.0%
+Net Operating Result,930000.00,33.2%
+
+Table 3 - Monthly Financial Trend (Detail)
+Month,Revenue (KES),Expenses (KES),Net (KES),Net %
+Oct 2026,2100000.00,1200000.00,900000.00,42.9%
+Nov 2026,2450000.00,1350000.00,1100000.00,44.9%
+Dec 2026,2800000.00,1450000.00,1350000.00,48.2%
+Total,7350000.00,4000000.00,3350000.00,45.6%
+
+Table 4 - Top Selling Products
+SKU,Product,Units,Revenue (KES),Profit (KES),Margin,On Hand
+SKU-001,"Maize Flour 2kg — ""Premium"" (Staples, Bulk)",180,41400.00,9000.00,21.7%,42
+SKU-002,"Cooking Oil 5L
+Refined (Oils & Fats)",95,142500.00,32500.00,22.8%,120
+Total,2 SKUs,275,183900.00,41500.00,22.6%,
+
+Table 5 - Commercial Sales Team Leaderboard
+Sales Executive,Deals Won,Revenue Closed (KES),Target Quota (KES),Attainment
+David Ochieng,6,1850000.00,2000000.00,92.5%
+Kevin Mutiso,3,950000.00,1200000.00,79.2%
+Total,9,2800000.00,3200000.00,87.5%
+
+Table 6 - Accounts Receivable Aging (Detail)
+Bucket,Amount (KES),Share of AR
+0 - 30 Days (Current),260000.00,61.9%
+31 - 60 Days,110000.00,26.2%
+61 - 90 Days,35000.00,8.3%
+90+ Days (High Risk),15000.00,3.6%
+Total Outstanding,420000.00,100.0%
+
+Table 7 - Customer Concentration
+Customer,Revenue (KES),Outstanding (KES),Share
+"Nairobi Traders, Ltd.",1400000.00,250000.00,59.5%
+"Mombasa Wholesale ""Hub""",950000.00,170000.00,40.5%
+Total,2350000.00,420000.00,

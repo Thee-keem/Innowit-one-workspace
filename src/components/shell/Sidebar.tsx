@@ -31,6 +31,7 @@ import {
   PackageCheck,
   RotateCcw,
   Clock,
+  X,
 } from 'lucide-react';
 import { UserRole, SystemModule } from '@/types';
 import { canViewModule } from '@/modules/auth/rbac';
@@ -170,6 +171,8 @@ interface SidebarProps {
   collapsed: boolean;
   onToggleCollapse: () => void;
   userRole: UserRole;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 function sectionForPath(path: string): string | undefined {
@@ -185,6 +188,8 @@ export function Sidebar({
   collapsed,
   onToggleCollapse,
   userRole,
+  mobileOpen = false,
+  onCloseMobile,
 }: SidebarProps) {
   const defaultExpansion = useMemo<Record<string, boolean>>(
     () => Object.fromEntries(NAVIGATION_SECTIONS.map((s) => [s.id, s.defaultExpanded])),
@@ -231,7 +236,10 @@ export function Sidebar({
       <button
         key={item.href}
         type="button"
-        onClick={() => onNavigate(item.href)}
+        onClick={() => {
+          onNavigate(item.href);
+          onCloseMobile?.();
+        }}
         aria-current={isActive ? 'page' : undefined}
         className={`flex h-9 w-full items-center justify-between rounded-md px-3 text-[13px] font-medium transition-colors text-left group cursor-pointer ${
           isActive
@@ -241,7 +249,7 @@ export function Sidebar({
             : 'text-slate-500 hover:bg-[#243048]/50 hover:text-slate-400 opacity-60'
         }`}
         title={
-          collapsed
+          isEffectiveCollapsed
             ? `${item.label}${!isAllowed ? ' (Locked for ' + userRole + ')' : ''}`
             : !isAllowed
             ? `Access restricted for role: ${userRole}`
@@ -252,15 +260,15 @@ export function Sidebar({
           <Icon
             size={17}
             className={
-              collapsed
+              isEffectiveCollapsed
                 ? 'mx-auto shrink-0'
                 : `mr-3 shrink-0 ${isActive ? 'text-[#E03616]' : 'text-slate-400 group-hover:text-white'}`
             }
           />
-          {!collapsed && <span className="truncate">{item.label}</span>}
+          {!isEffectiveCollapsed && <span className="truncate">{item.label}</span>}
         </div>
 
-        {!collapsed && !isAllowed && (
+        {!isEffectiveCollapsed && !isAllowed && (
           <Lock
             size={12}
             className="text-slate-500 ml-1 shrink-0 group-hover:text-slate-400 transition-colors"
@@ -270,46 +278,67 @@ export function Sidebar({
     );
   };
 
+  const isEffectiveCollapsed = collapsed && !mobileOpen;
+
   return (
-    <aside
-      className={`relative flex min-h-0 flex-col border-r border-[#243048] bg-[#1B2436] transition-all duration-200 select-none z-20 shrink-0 text-slate-200 ${
-        collapsed ? 'w-16' : 'w-64'
-      }`}
-    >
-      {/* Brand Header */}
-      <div className="flex h-14 items-center justify-between border-b border-[#243048] px-4 bg-[#141B29]">
-        {!collapsed && (
-          <div className="flex items-center space-x-2.5">
-            {/* Loud Blood Orange Logo Accent */}
-            <div className="h-7 w-7 rounded bg-[#E03616] flex items-center justify-center font-bold text-white text-xs shadow-sm">
+    <>
+      {mobileOpen && onCloseMobile && (
+        <div
+          className="fixed inset-0 z-40 bg-[#0F172A]/60 backdrop-blur-xs md:hidden"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex min-h-0 flex-col border-r border-[#243048] bg-[#1B2436] transition-all duration-200 select-none shrink-0 text-slate-200 md:static md:z-20 ${
+          mobileOpen ? 'translate-x-0 w-64' : '-translate-x-full md:translate-x-0'
+        } ${isEffectiveCollapsed ? 'md:w-16' : 'md:w-64'}`}
+      >
+        {/* Brand Header */}
+        <div className="flex h-14 items-center justify-between border-b border-[#243048] px-4 bg-[#141B29]">
+          {!isEffectiveCollapsed && (
+            <div className="flex items-center space-x-2.5">
+              {/* Loud Blood Orange Logo Accent */}
+              <div className="h-7 w-7 rounded bg-[#E03616] flex items-center justify-center font-bold text-white text-xs shadow-sm">
+                IN
+              </div>
+              <div className="flex flex-col">
+                <span className="font-semibold tracking-tight text-white text-[13px] leading-none">
+                  {APP_SHORT_NAME.split(' ')[0]} <span className="text-[#E03616]">One</span>
+                </span>
+                <span className="text-[10px] text-slate-400 font-mono tracking-wider mt-1">
+                  BUSINESS SUITE
+                </span>
+              </div>
+            </div>
+          )}
+          {isEffectiveCollapsed && (
+            <div className="h-7 w-7 mx-auto rounded bg-[#E03616] flex items-center justify-center font-bold text-white text-xs">
               IN
             </div>
-            <div className="flex flex-col">
-              <span className="font-semibold tracking-tight text-white text-[13px] leading-none">
-                {APP_SHORT_NAME.split(' ')[0]} <span className="text-[#E03616]">One</span>
-              </span>
-              <span className="text-[10px] text-slate-400 font-mono tracking-wider mt-1">
-                BUSINESS SUITE
-              </span>
-            </div>
-          </div>
-        )}
-        {collapsed && (
-          <div className="h-7 w-7 mx-auto rounded bg-[#E03616] flex items-center justify-center font-bold text-white text-xs">
-            IN
-          </div>
-        )}
-        <button
-          type="button"
-          onClick={onToggleCollapse}
-          className="rounded p-1 text-slate-400 hover:bg-[#243048] hover:text-white transition-colors cursor-pointer"
-          title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!collapsed}
-        >
-          {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-        </button>
-      </div>
+          )}
+          {mobileOpen && onCloseMobile ? (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="md:hidden rounded p-1.5 text-slate-400 hover:bg-[#243048] hover:text-white transition-colors cursor-pointer"
+              aria-label="Close navigation menu"
+            >
+              <X size={18} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className="hidden md:inline-flex rounded p-1 text-slate-400 hover:bg-[#243048] hover:text-white transition-colors cursor-pointer"
+              title={collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!collapsed}
+            >
+              {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+            </button>
+          )}
+        </div>
 
       {/* Nav groups. min-h-0 lets this region shrink and scroll inside the
           fixed-height sidebar so every entry is reachable (DEF-008). */}
@@ -318,14 +347,14 @@ export function Sidebar({
         aria-label="Primary navigation"
       >
         {NAVIGATION_SECTIONS.map((section) => {
-          const isExpanded = collapsed ? true : !!expandedSections[section.id];
+          const isExpanded = isEffectiveCollapsed ? true : !!expandedSections[section.id];
           const headerId = `nav-section-${section.id}-header`;
           const panelId = `nav-section-${section.id}-items`;
           const SectionIcon = section.icon;
 
           return (
             <div key={section.id} className="space-y-1">
-              {!collapsed && (
+              {!isEffectiveCollapsed && (
                 <h3 className="m-0">
                   <button
                     type="button"
@@ -356,8 +385,8 @@ export function Sidebar({
               <div
                 id={panelId}
                 role="group"
-                aria-labelledby={collapsed ? undefined : headerId}
-                hidden={!collapsed && !isExpanded}
+                aria-labelledby={isEffectiveCollapsed ? undefined : headerId}
+                hidden={!isEffectiveCollapsed && !isExpanded}
                 className="space-y-1"
               >
                 {section.items.map(renderItem)}
@@ -368,7 +397,7 @@ export function Sidebar({
       </nav>
 
       {/* Bottom Status / Organization in Slate Blue */}
-      {!collapsed && (
+      {!isEffectiveCollapsed && (
         <div className="shrink-0 border-t border-[#243048] p-3 bg-[#141B29] text-[11px] text-slate-400">
           <div className="font-medium text-slate-300 truncate">Innowit Technologies Ltd</div>
           <div className="font-mono text-[10px] text-slate-400 flex items-center justify-between mt-0.5">
@@ -378,5 +407,6 @@ export function Sidebar({
         </div>
       )}
     </aside>
+    </>
   );
 }

@@ -216,7 +216,7 @@ router.get('/:id', authenticateToken, async (req: any, res: Response, next: Next
 });
 
 // --- POST /api/automations - create new rule ---
-router.post('/', authenticateToken, async (req: any, res: Response, next: NextFunction) => {
+router.post('/', authenticateToken, authorize('SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'FINANCE_MANAGER', 'SALES_MANAGER'), async (req: any, res: Response, next: NextFunction) => {
   try {
     const organizationId = req.user.organizationId;
     const { name, description, trigger, scheduleCron, timezone, actionType, actionConfigJson, targetRole, conditionsJson } = req.body;
@@ -241,7 +241,7 @@ router.post('/', authenticateToken, async (req: any, res: Response, next: NextFu
         scheduleCron,
         timezone: timezone || 'Africa/Nairobi',
         isActive: true,
-        ownerUserId: req.user.id,
+        ownerUserId: req.user.userId,
         organizationId,
         actionType: actionType || 'CUSTOM',
         actionConfigJson: JSON.stringify(actionConfigJson || {}),
@@ -262,7 +262,7 @@ router.post('/', authenticateToken, async (req: any, res: Response, next: NextFu
 });
 
 // --- PATCH /api/automations/:id - enable/pause/schedule ---
-router.patch('/:id', authenticateToken, async (req: any, res: Response, next: NextFunction) => {
+router.patch('/:id', authenticateToken, authorize('SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'FINANCE_MANAGER', 'SALES_MANAGER'), async (req: any, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const organizationId = req.user.organizationId;
@@ -340,8 +340,8 @@ router.get('/:id/executions', authenticateToken, async (req: any, res: Response,
       return res.status(404).json({ error: 'Automation rule not found', code: 'NOT_FOUND' });
     }
     
-    const page = Number(req.query.page || 1);
-    const limit = Number(req.query.limit || 20);
+    const page = Math.max(1, Number(req.query.page || 1) || 1);
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit || 20) || 20));
     const skip = (page - 1) * limit;
     
     const [executions, total] = await Promise.all([
@@ -379,7 +379,7 @@ router.get('/:id/executions', authenticateToken, async (req: any, res: Response,
 });
 
 // --- POST /api/automations/:id/run - trigger manual execution ---
-router.post('/:id/run', authenticateToken, async (req: any, res: Response, next: NextFunction) => {
+router.post('/:id/run', authenticateToken, authorize('SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'FINANCE_MANAGER', 'SALES_MANAGER'), async (req: any, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const organizationId = req.user.organizationId;
@@ -442,7 +442,7 @@ router.post('/:id/run', authenticateToken, async (req: any, res: Response, next:
 });
 
 // --- DELETE /api/automations/:id - delete rule (refuse systemKey, refuse while running) ---
-router.delete('/:id', authenticateToken, async (req: any, res: Response, next: NextFunction) => {
+router.delete('/:id', authenticateToken, authorize('SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'FINANCE_MANAGER', 'SALES_MANAGER'), async (req: any, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const organizationId = req.user.organizationId;

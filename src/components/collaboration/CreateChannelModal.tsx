@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 import { ChannelRecord } from '@/types';
 import { Hash, Lock, Globe } from 'lucide-react';
 
@@ -74,7 +75,7 @@ export function CreateChannelModal({
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-mono text-xs">
               #
             </span>
-            <input
+            <Input
               required
               autoFocus
               type="text"
@@ -106,7 +107,7 @@ export function CreateChannelModal({
           <label className="block text-xs font-semibold text-[#0F172A] mb-1">
             Header Topic
           </label>
-          <input
+          <Input
             type="text"
             placeholder="e.g. Active project sprint · Sprint Lead: Alex Kibet"
             value={topic}

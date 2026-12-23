@@ -95,7 +95,12 @@ export function AttendanceView({ userRole }: { userRole: UserRole }) {
   // Records tab
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [recordsPagination, setRecordsPagination] = useState({ page: 1, limit: 20, total: 0, totalPages: 0 });
-  const [recordsFilters, setRecordsFilters] = useState({
+  const [recordsFilters, setRecordsFilters] = useState<{
+    employeeId: string;
+    startDate: string;
+    endDate: string;
+    status: AttendanceStatus | '';
+  }>({
     employeeId: '',
     startDate: '',
     endDate: '',
@@ -108,7 +113,7 @@ export function AttendanceView({ userRole }: { userRole: UserRole }) {
   const [correctionModalOpen, setCorrectionModalOpen] = useState(false);
   const [correctionRecord, setCorrectionRecord] = useState<AttendanceRecord | null>(null);
   const [correctionForm, setCorrectionForm] = useState({
-    status: '' as AttendanceStatus | '',
+    status: undefined as AttendanceStatus | undefined,
     clockIn: '',
     clockOut: '',
     workedMinutes: '',
@@ -152,7 +157,7 @@ export function AttendanceView({ userRole }: { userRole: UserRole }) {
 
   const loadEmployees = async () => {
     try {
-      const res = await apiClient.getEmployees({ limit: 200 });
+      const res = await apiClient.getEmployees({ limit: 100 });
       setEmployees(res.data);
     } catch (err) {
       console.error('Failed to load employees:', err);
@@ -188,7 +193,7 @@ export function AttendanceView({ userRole }: { userRole: UserRole }) {
         employeeId: recordsFilters.employeeId || undefined,
         startDate: recordsFilters.startDate || undefined,
         endDate: recordsFilters.endDate || undefined,
-        status: recordsFilters.status as AttendanceStatus | undefined,
+        status: recordsFilters.status || undefined,
         page,
         limit: recordsPagination.limit,
       });
@@ -439,7 +444,7 @@ export function AttendanceView({ userRole }: { userRole: UserRole }) {
                 <label className="block text-sm text-slate-500 mb-1">Status</label>
                 <select
                   value={recordsFilters.status}
-                  onChange={(e) => setRecordsFilters((f) => ({ ...f, status: e.target.value }))}
+                  onChange={(e) => setRecordsFilters((f) => ({ ...f, status: e.target.value as AttendanceStatus | '' }))}
                   className="w-44 px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
                 >
                   <option value="">All</option>

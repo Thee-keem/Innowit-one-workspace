@@ -3,9 +3,17 @@ import { TrendingUp, Plus, RefreshCw, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { Table, Column } from '@/components/ui/Table';
+import { KPICard, KPICardGrid } from '@/components/ui/KPICard';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Alert } from '@/components/ui/Alert';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { apiClient, ApiError } from '@/services/api/apiClient';
 import { UserRole } from '@/types';
 import { hasPermission } from '@/modules/auth/rbac';
+import { colors } from '@/design-tokens';
 
 interface FxRatesViewProps {
   userRole: UserRole;
@@ -52,9 +60,31 @@ export function FxRatesView({ userRole }: FxRatesViewProps) {
     }
   };
 
+  if (loading) {
+    return (
+      <div className="rounded-xl border border-alpineFrost-300 bg-white p-6 shadow-xs">
+        <div className="h-8 w-3/4 animate-pulse rounded-full bg-alpineFrost-200" />
+        <div className="h-6 w-1/2 mt-2 animate-pulse rounded-full bg-alpineFrost-200" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert variant="danger" title="Failed to load FX rates" description={error} dismissible onDismiss={() => setError(null)} />
+    );
+  }
+
+  const columns: Column<any>[] = [
+    { key: 'currencyPair', header: 'Currency Pair', width: '140px', accessor: (r) => `${r.baseCurrency || 'KES'}/${r.currency || r.currencyPair}`, className: 'font-mono font-bold text-[#0F172A]' },
+    { key: 'rate', header: 'Rate', width: '120px', align: 'right', accessor: (r) => <span className="font-mono tabular-nums text-[#0F172A]">{Number(r.rateValue || r.rate || 0).toFixed(6)}</span> },
+    { key: 'rateType', header: 'Source', width: '100px', align: 'center', accessor: (r) => <Badge variant="slateBlue" className="text-[10px]">{r.rateType || 'CBK'}</Badge> },
+    { key: 'date', header: 'Effective Date', width: '120px', accessor: (r) => <span className="font-mono text-[11px] text-[#54657E]">{r.rateDate || r.effectiveDate || r.date}</span> },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-alpineFrost-300 pb-5">
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
@@ -78,105 +108,102 @@ export function FxRatesView({ userRole }: FxRatesViewProps) {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 flex items-center gap-2">
-          <AlertTriangle size={16} className="shrink-0" /> {error}
-          <button onClick={() => setError(null)} className="ml-auto text-red-600">✕</button>
-        </div>
+        <Alert variant="danger" title="Error" description={error} dismissible onDismiss={() => setError(null)} />
       )}
 
-      <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
+      {/* KPI Summary */}
+      <KPICardGrid
+        cards={[
+          {
+            label: 'Active Rates',
+            value: rates.length,
+            subtitle: 'Currency pairs tracked',
+            icon: <TrendingUp size={14} />,
+            iconColor: colors.slateBlue[500],
+          },
+        ]}
+        columns={1}
+        gap={3}
+      />
+
+      {/* Rates Table */}
+      <div className="rounded-xl border border-alpineFrost-300 bg-white overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="bg-[#1B2436] text-white select-none">
-              <tr>
-                <th className="px-4 py-3 font-semibold text-left">Currency Pair</th>
-                <th className="px-4 py-3 font-semibold text-right">Rate</th>
-                <th className="px-4 py-3 font-semibold text-right">Inverse</th>
-                <th className="px-4 py-3 font-semibold text-left">Rate Date</th>
-                <th className="px-4 py-3 font-semibold text-left">Source Type</th>
-                <th className="px-4 py-3 font-semibold text-left">Captured At</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#D8E2EC]">
-              {loading ? (
-                <tr><td colSpan={6} className="py-12 text-center text-[#64748B]">
-                  <RefreshCw size={18} className="animate-spin mx-auto mb-2" /> Loading...
-                </td></tr>
-              ) : rates.length === 0 ? (
-                <tr><td colSpan={6} className="py-12 text-center text-[#64748B]">
-                  <TrendingUp size={28} className="mx-auto mb-2 text-[#94A3B8]" /> No exchange rates captured
-                </td></tr>
-              ) : rates.map(r => (
-                <tr key={r.id} className="hover:bg-[#F8FAFC] transition-colors">
-                  <td className="px-4 py-3 font-mono font-bold text-[#0F172A]">{r.fromCurrency}/{r.toCurrency}</td>
-                  <td className="px-4 py-3 text-right font-mono font-bold text-[#0F172A]">
-                    {Number(r.rate || 0).toFixed(6)}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono text-[#54657E]">
-                    {r.rate ? (1 / Number(r.rate)).toFixed(6) : '—'}
-                  </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#54657E]">
-                    {r.rateDate ? new Date(r.rateDate).toLocaleDateString() : '—'}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge variant="frost">{r.rateType || 'CBK'}</Badge>
-                  </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#54657E]">
-                    {r.capturedAt ? new Date(r.capturedAt).toLocaleString() : '—'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {rates.length === 0 ? (
+            <EmptyState icon={<TrendingUp size={32} className="text-[#64748B]" />} title="No exchange rates configured" description="Capture your first FX rate to enable multi-currency postings." />
+          ) : (
+            <Table columns={columns} data={rates} keyAccessor={(r) => r.id} isLoading={false} emptyMessage="No FX rates found" showBorders={true} stickyHeader={true} />
+          )}
         </div>
       </div>
 
-      {addModal && (
-        <Modal isOpen={true} onClose={() => setAddModal(false)}
-          title="Capture Exchange Rate"
-          description="Record the exchange rate for a currency pair. This is used for multi-currency transactions.">
-          <form onSubmit={handleCapture} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-[#0F172A] mb-1">Currency Code <span className="text-[#E03616]">*</span></label>
-                <input required type="text" placeholder="e.g. USD, EUR, GBP"
-                  value={form.currency} onChange={e => setForm(f => ({ ...f, currency: e.target.value.toUpperCase() }))}
-                  className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:outline-none" />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#0F172A] mb-1">Rate (to functional currency) <span className="text-[#E03616]">*</span></label>
-                <input required type="number" step="0.000001" placeholder="e.g. 130.5000"
-                  value={form.rateValue} onChange={e => setForm(f => ({ ...f, rateValue: e.target.value }))}
-                  className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] font-mono focus:border-[#E03616] focus:outline-none" />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#0F172A] mb-1">Rate Date <span className="text-[#E03616]">*</span></label>
-                <input required type="date"
-                  value={form.rateDate} onChange={e => setForm(f => ({ ...f, rateDate: e.target.value }))}
-                  className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:outline-none" />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-[#0F172A] mb-1">Rate Source</label>
-                <select value={form.rateType} onChange={e => setForm(f => ({ ...f, rateType: e.target.value }))}
-                  className="w-full rounded-lg border border-[#D8E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs text-[#0F172A] focus:border-[#E03616] focus:outline-none">
-                  <option value="CBK">CBK Indicative</option>
-                  <option value="BANK">Actual Bank Rate</option>
-                  <option value="MANUAL">Manual Entry</option>
-                </select>
-              </div>
+      {/* Capture Rate Modal */}
+      <Modal
+        isOpen={addModal}
+        onClose={() => setAddModal(false)}
+        title="Capture Exchange Rate"
+        description="Record a new exchange rate from CBK or your banking provider."
+        maxWidth="lg"
+      >
+        <form onSubmit={handleCapture} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">Currency <span className="text-[#E03616]">*</span></label>
+              <Input
+                required
+                type="text"
+                placeholder="e.g. USD, EUR, GBP"
+                value={form.currency}
+                onChange={(e) => setForm({ ...form, currency: e.target.value.toUpperCase() })}
+                className="w-full font-mono uppercase"
+              />
             </div>
-            <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs text-amber-800">
-              Note: CBK indicative rates are reference rates only. Actual transaction rates may differ. Record the rate type accurately.
+            <div>
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">Rate Value <span className="text-[#E03616]">*</span></label>
+              <Input
+                required
+                type="number"
+                placeholder="e.g. 129.500000"
+                value={form.rateValue}
+                onChange={(e) => setForm({ ...form, rateValue: e.target.value })}
+                className="w-full font-mono"
+                step="0.000001"
+              />
             </div>
-            <div className="flex justify-end gap-2 pt-2 border-t border-[#D8E2EC]">
-              <Button type="button" variant="outline" size="sm" onClick={() => setAddModal(false)}>Cancel</Button>
-              <Button type="submit" variant="primary" size="sm" disabled={submitting}>
-                {submitting ? 'Saving...' : 'Capture Rate'}
-              </Button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">Effective Date <span className="text-[#E03616]">*</span></label>
+              <Input
+                required
+                type="date"
+                value={form.rateDate}
+                onChange={(e) => setForm({ ...form, rateDate: e.target.value })}
+                className="w-full font-mono"
+              />
             </div>
-          </form>
-        </Modal>
-      )}
+            <div>
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">Rate Type</label>
+              <Select
+                value={form.rateType}
+                onChange={(e) => setForm({ ...form, rateType: e.target.value })}
+                options={[
+                  { value: 'CBK', label: 'CBK' },
+                  { value: 'COMMERCIAL', label: 'Commercial Bank' },
+                  { value: 'MID', label: 'Mid-Market' },
+                ]}
+                className="w-full"
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-alpineFrost-300">
+            <Button type="button" variant="outline" size="sm" onClick={() => setAddModal(false)}>Cancel</Button>
+            <Button type="submit" variant="primary" size="sm" disabled={submitting}>
+              {submitting ? 'Capturing...' : 'Capture Rate'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

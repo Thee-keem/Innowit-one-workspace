@@ -1,25 +1,46 @@
 import React, { useState, useCallback, useEffect, FormEvent, ChangeEvent } from 'react';
-import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import {
-  Search,
+  Package,
   Plus,
   Eye,
   RotateCcw,
   AlertCircle,
-  CheckCircle,
-  XCircle,
-  Package,
+  CheckCircle2,
   Loader2,
-  ChevronDown,
-  ChevronUp,
-  Filter,
+  ChevronLeft,
+  XCircle,
+  Search,
+  FileText,
+  Truck,
+  CreditCard,
+  AlertTriangle,
 } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Modal } from '@/components/ui/Modal';
+import { Table, Column } from '@/components/ui/Table';
+import { KPICard, KPICardGrid } from '@/components/ui/KPICard';
+import { Tabs, TabPanel } from '@/components/ui/Tabs';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Alert } from '@/components/ui/Alert';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Progress } from '@/components/ui/Progress';
 import { apiClient, ApiError } from '@/services/api/apiClient';
+import { UserRole } from '@/types';
+import { formatKES } from '@/lib/utils';
 import { hasPermission } from '@/modules/auth/rbac';
-import type { UserRole } from '@/types';
 
-type ReturnStatus = 'DRAFT' | 'PENDING_INSPECTION' | 'INSPECTED' | 'APPROVED' | 'REJECTED' | 'RESTOCKED' | 'QUARANTINED' | 'CANCELLED';
+type ReturnStatus =
+  | 'DRAFT'
+  | 'PENDING_INSPECTION'
+  | 'INSPECTED'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'RESTOCKED'
+  | 'QUARANTINED'
+  | 'CANCELLED';
 
 const STATUS_LABELS: Record<ReturnStatus, string> = {
   DRAFT: 'Draft',
@@ -32,15 +53,15 @@ const STATUS_LABELS: Record<ReturnStatus, string> = {
   CANCELLED: 'Cancelled',
 };
 
-const STATUS_COLORS: Record<ReturnStatus, string> = {
-  DRAFT: 'bg-slate-100 text-slate-700',
-  PENDING_INSPECTION: 'bg-amber-100 text-amber-700',
-  INSPECTED: 'bg-blue-100 text-blue-700',
-  APPROVED: 'bg-emerald-100 text-emerald-700',
-  REJECTED: 'bg-red-100 text-red-700',
-  RESTOCKED: 'bg-teal-100 text-teal-700',
-  QUARANTINED: 'bg-orange-100 text-orange-700',
-  CANCELLED: 'bg-slate-200 text-slate-500',
+const STATUS_BADGE_VARIANT: Record<ReturnStatus, 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'outline'> = {
+  DRAFT: 'default',
+  PENDING_INSPECTION: 'warning',
+  INSPECTED: 'info',
+  APPROVED: 'success',
+  REJECTED: 'danger',
+  RESTOCKED: 'success',
+  QUARANTINED: 'warning',
+  CANCELLED: 'danger',
 };
 
 interface SalesReturnLine {
@@ -204,10 +225,10 @@ export function SalesReturnsView({ userRole }: { userRole: string }) {
   const fetchReferenceData = useCallback(async () => {
     try {
       const [custRes, whRes, prodRes, soRes] = await Promise.all([
-        apiClient.getCustomers({ limit: 500 }),
-        apiClient.getWarehouses({ limit: 500 }),
-        apiClient.getProducts({ limit: 500 }),
-        apiClient.getSalesOrders({ limit: 200 }),
+        apiClient.getCustomers({ limit: 100 }),
+        apiClient.getWarehouses({ limit: 100 }),
+        apiClient.getProducts({ limit: 100 }),
+        apiClient.getSalesOrders({ limit: 100 }),
       ]);
       setCustomers(custRes.data || []);
       setWarehouses(whRes.data || []);
@@ -308,7 +329,7 @@ export function SalesReturnsView({ userRole }: { userRole: string }) {
       await apiClient.submitSalesReturn(id);
       fetchReturns();
     } catch (e) {
-      alert(e instanceof ApiError ? e.message : 'Failed to submit return');
+      setError(e instanceof ApiError ? e.message : 'Failed to submit return');
     }
   };
 
@@ -318,7 +339,7 @@ export function SalesReturnsView({ userRole }: { userRole: string }) {
       await apiClient.approveSalesReturn(id);
       fetchReturns();
     } catch (e) {
-      alert(e instanceof ApiError ? e.message : 'Failed to approve return');
+      setError(e instanceof ApiError ? e.message : 'Failed to approve return');
     }
   };
 
@@ -328,7 +349,7 @@ export function SalesReturnsView({ userRole }: { userRole: string }) {
       await apiClient.cancelSalesReturn(id);
       fetchReturns();
     } catch (e) {
-      alert(e instanceof ApiError ? e.message : 'Failed to cancel return');
+      setError(e instanceof ApiError ? e.message : 'Failed to cancel return');
     }
   };
 
@@ -338,566 +359,767 @@ export function SalesReturnsView({ userRole }: { userRole: string }) {
     return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString();
   };
 
-  const formatCurrency = (val: string) => {
-    const n = Number(val);
-    return Number.isNaN(n) ? '—' : n.toLocaleString('en-KE', { style: 'currency', currency: 'KES', minimumFractionDigits: 2 });
-  };
+  const filteredReturns = returns.filter((ret) => {
+    const matchesStatus = statusFilter === 'ALL' || ret.status === statusFilter;
+    const matchesSearch =
+      ret.returnNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      ret.customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      ret.reason.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCustomer = customerIdFilter === '' || ret.customerId === customerIdFilter;
+    return matchesStatus && matchesSearch && matchesCustomer;
+  });
 
-  const filteredReturns = returns;
+  const totalValue = filteredReturns.reduce((sum, r) => sum + Number(r.totalAmount || 0), 0);
+  const pendingCount = filteredReturns.filter((r) => r.status === 'PENDING_INSPECTION' || r.status === 'DRAFT').length;
+  const approvedCount = filteredReturns.filter((r) => r.status === 'APPROVED' || r.status === 'RESTOCKED').length;
+
+  // ============================================================
+  // Table Columns
+  // ============================================================
+
+  const returnColumns: Column<SalesReturn>[] = [
+    {
+      key: 'returnNumber',
+      header: 'Return #',
+      width: '110px',
+      accessor: (r) => r.returnNumber,
+      className: 'font-mono font-bold text-[#0F172A]',
+    },
+    {
+      key: 'customer',
+      header: 'Customer',
+      width: '150px',
+      accessor: (r) => (
+        <div className="min-w-0">
+          <div className="font-semibold text-[#0F172A]">{r.customer.name}</div>
+          <div className="text-[10px] text-[#64748B] font-mono">({r.customer.customerCode})</div>
+        </div>
+      ),
+      className: 'min-w-0',
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: '110px',
+      align: 'center',
+      accessor: (r) => (
+        <Badge variant={STATUS_BADGE_VARIANT[r.status]} className="text-[10px]">
+          {STATUS_LABELS[r.status]}
+        </Badge>
+      ),
+    },
+    {
+      key: 'warehouse',
+      header: 'Warehouse',
+      width: '110px',
+      accessor: (r) => (
+        <span className="text-sm text-[#334155]">{r.warehouse.name} ({r.warehouse.code})</span>
+      ),
+    },
+    {
+      key: 'lines',
+      header: 'Lines',
+      width: '80px',
+      align: 'center',
+      accessor: (r) => (
+        <span className="font-mono tabular-nums text-[#334155]">{r._count?.lines ?? r.lines?.length ?? 0}</span>
+      ),
+    },
+    {
+      key: 'total',
+      header: 'Total',
+      width: '110px',
+      align: 'right',
+      accessor: (r) => (
+        <span className="font-mono tabular-nums text-[#0F172A]">{formatKES(Number(r.totalAmount || 0))}</span>
+      ),
+    },
+    {
+      key: 'created',
+      header: 'Created',
+      width: '110px',
+      accessor: (r) => (
+        <span className="font-mono text-[11px] text-[#54657E]">{formatDate(r.createdAt)}</span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: 'Actions',
+      width: '140px',
+      align: 'center',
+      accessor: (r) => {
+        return (
+          <div className="flex items-center justify-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleOpenDetail(r)}
+              title="View Details"
+            >
+              <Eye size={14} />
+            </Button>
+            {r.status === 'DRAFT' && canCreate && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleSubmitReturn(r.id)}
+                title="Submit for Inspection"
+                disabled={r.status !== 'DRAFT'}
+              >
+                <RotateCcw size={14} />
+              </Button>
+            )}
+            {r.status === 'INSPECTED' && canApprove && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleApproveReturn(r.id)}
+                title="Approve Return"
+              >
+                <CheckCircle2 size={14} />
+              </Button>
+            )}
+            {(r.status === 'DRAFT' || r.status === 'PENDING_INSPECTION') && canCreate && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleCancelReturn(r.id)}
+                title="Cancel Return"
+              >
+                <XCircle size={14} />
+              </Button>
+            )}
+          </div>
+        );
+      },
+    },
+  ];
 
   return (
-    <div className="flex flex-col h-full p-6 bg-[#F8FAFC]">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-semibold text-[#0F172A]">Sales Returns &amp; RMA</h1>
-          <p className="text-sm text-[#64748B] mt-1">
-            Manage customer returns, inspections, restocking, and credit note linkage
-          </p>
-        </div>
-        {canCreate && (
-          <Button onClick={() => setShowCreateModal(true)} className="h-10 px-4 gap-2" disabled={creating}>
-            <Plus size={16} /> New Return
-          </Button>
-        )}
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-wrap gap-4 mb-4 bg-white rounded-lg border border-[#E2E8F0] p-4">
-        <div className="flex-1 min-w-[250px]">
-          <label className="block text-xs font-medium text-[#64748B] mb-1">Search</label>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-            <input
-              type="text"
-              placeholder="Return number, reason, customer..."
-              value={searchTerm}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] placeholder-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-            />
-          </div>
-        </div>
-        <div className="min-w-[180px]">
-          <label className="block text-xs font-medium text-[#64748B] mb-1">Status</label>
-          <select
-            value={statusFilter}
-            onChange={(e: ChangeEvent<HTMLSelectElement>) => setStatusFilter(e.target.value as ReturnStatus | 'ALL')}
-            className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="DRAFT">Draft</option>
-            <option value="PENDING_INSPECTION">Pending Inspection</option>
-            <option value="INSPECTED">Inspected</option>
-            <option value="APPROVED">Approved</option>
-            <option value="REJECTED">Rejected</option>
-            <option value="RESTOCKED">Restocked</option>
-            <option value="QUARANTINED">Quarantined</option>
-            <option value="CANCELLED">Cancelled</option>
-          </select>
-        </div>
-        <div className="min-w-[180px]">
-          <label className="block text-xs font-medium text-[#64748B] mb-1">Customer</label>
-          <select
-            value={customerIdFilter}
-            onChange={(e: ChangeEvent<HTMLSelectElement>) => setCustomerIdFilter(e.target.value)}
-            className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-          >
-            <option value="">All Customers</option>
-            {customers.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} ({c.customerCode})
-              </option>
+    <div className="space-y-6">
+      {/* Loading State */}
+      {loading && (
+        <div className="rounded-xl border border-[#D8E2EC] bg-white p-6 shadow-xs">
+          <div className="h-8 w-3/4 animate-pulse rounded-full bg-[#E8EEF5]" />
+          <div className="h-6 w-1/2 mt-2 animate-pulse rounded-full bg-[#E8EEF5]" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="rounded-xl border border-[#D8E2EC] bg-white p-4 shadow-xs">
+                <div className="h-4 w-2/3 mb-2 animate-pulse rounded-full bg-[#E8EEF5]" />
+                <div className="h-6 w-full animate-pulse rounded-full bg-[#E8EEF5]" />
+              </div>
             ))}
-          </select>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Returns Table */}
-      <div className="flex-1 min-h-0 bg-white rounded-lg border border-[#E2E8F0] overflow-hidden">
-        {loading && (
-          <div className="flex items-center justify-center h-64">
-            <Loader2 size={24} className="animate-spin text-[#00B3C8]" />
-          </div>
-        )}
+      {/* Error State */}
+      {!loading && error && (
+        <Alert
+          variant="danger"
+          title="Failed to load sales returns"
+          description={error}
+          dismissible
+          onDismiss={() => {
+            error;
+          }}
+          action={
+            <Button variant="outline" size="sm" onClick={fetchReturns}>
+              Retry
+            </Button>
+          }
+        />
+      )}
 
-        {error && (
-          <div className="p-4 bg-red-50 border-b border-red-200 text-red-700 flex items-center gap-2">
-            <AlertCircle size={16} />
-            {error}
-          </div>
-        )}
-
-        {!loading && !error && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
-                  <th className="px-4 py-3 text-left font-medium text-[#374151] w-40">Return #</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#374151]">Customer</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#374151] w-36">Status</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#374151] w-40">Warehouse</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#374151] w-32">Lines</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#374151] w-40">Total</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#374151] w-40">Created</th>
-                  <th className="px-4 py-3 text-left font-medium text-[#374151] w-56">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
-                {filteredReturns.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="px-4 py-12 text-center text-[#64748B]">
-                      <Package size={32} className="mx-auto text-[#CBD5E1] mb-2" />
-                      <p>No sales returns found</p>
-                      <p className="text-sm mt-1">Create a new return or adjust filters</p>
-                    </td>
-                  </tr>
-                ) : (
-                  filteredReturns.map((ret) => (
-                    <tr key={ret.id} className="hover:bg-[#F8FAFC]">
-                      <td className="px-4 py-3 font-mono font-medium text-[#0F172A]">{ret.returnNumber}</td>
-                      <td className="px-4 py-3 font-medium text-[#0F172A]">
-                        {ret.customer.name}
-                        <span className="text-slate-400 ml-2 text-xs">({ret.customer.customerCode})</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge className={STATUS_COLORS[ret.status]}>
-                          {STATUS_LABELS[ret.status]}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-[#334155]">{ret.warehouse.name} ({ret.warehouse.code})</td>
-                      <td className="px-4 py-3 text-sm text-[#334155]">{ret._count?.lines ?? ret.lines?.length ?? 0}</td>
-                      <td className="px-4 py-3 font-mono tabular-nums text-[#0F172A]">{formatCurrency(ret.totalAmount)}</td>
-                      <td className="px-4 py-3 text-sm text-[#54657E] font-mono">{formatDate(ret.createdAt)}</td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleOpenDetail(ret)}
-                            title="View Details"
-                          >
-                            <Eye size={14} />
-                          </Button>
-                          {ret.status === 'DRAFT' && canCreate && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleSubmitReturn(ret.id)}
-                              title="Submit for Inspection"
-                              disabled={ret.status !== 'DRAFT'}
-                            >
-                              <RotateCcw size={14} />
-                            </Button>
-                          )}
-                          {ret.status === 'INSPECTED' && canApprove && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleApproveReturn(ret.id)}
-                              title="Approve Return"
-                              className="text-emerald-600 hover:bg-emerald-50"
-                            >
-                              <CheckCircle size={14} />
-                            </Button>
-                          )}
-                          {(ret.status === 'DRAFT' || ret.status === 'PENDING_INSPECTION') && canCreate && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleCancelReturn(ret.id)}
-                              title="Cancel Return"
-                              className="text-red-600 hover:bg-red-50"
-                            >
-                              <XCircle size={14} />
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {/* Pagination */}
-        {!loading && pagination.totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-[#E2E8F0] bg-[#F8FAFC]">
-            <span className="text-sm text-[#64748B]">
-              Page {pagination.page} of {pagination.totalPages} — {pagination.total} returns
-            </span>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handlePageChange(pagination.page - 1)}
-                disabled={pagination.page === 1}
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handlePageChange(pagination.page + 1)}
-                disabled={pagination.page === pagination.totalPages}
-              >
-                Next
-              </Button>
+      {/* Header */}
+      {!loading && !error && (
+        <>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#D8E2EC] pb-5">
+            <div>
+              <h1 className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-2.5">
+                <Package className="text-[#E03616]" size={22} />
+                Sales Returns & RMA
+              </h1>
+              <p className="mt-1 text-xs text-[#54657E]">
+                Manage customer returns, inspections, restocking, and credit note linkage
+              </p>
             </div>
-          </div>
-        )}
-      </div>
-
-      {/* Create Return Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-4 border-b border-[#E2E8F0] sticky top-0 bg-white z-10">
-              <h2 className="text-lg font-semibold text-[#0F172A]">Create Sales Return</h2>
-              <Button variant="ghost" size="sm" onClick={() => setShowCreateModal(false)}>
-                <XCircle size={20} />
+            {canCreate && (
+              <Button
+                onClick={() => setShowCreateModal(true)}
+                disabled={creating}
+                className="flex items-center gap-1.5"
+              >
+                <Plus size={14} /> New Return
               </Button>
-            </div>
+            )}
+          </div>
 
-            <form onSubmit={handleCreateReturn} className="p-4 space-y-6">
-              {createError && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm flex items-center gap-2">
-                  <AlertCircle size={16} />
-                  {createError}
-                </div>
-              )}
+          {/* KPI Cards Strip */}
+          <KPICardGrid
+            cards={[
+              {
+                label: 'Total Returns Value',
+                value: formatKES(totalValue),
+                subtitle: `${filteredReturns.length} return(s)`,
+                icon: <Truck size={14} />,
+                iconColor: '#E03616',
+              },
+              {
+                label: 'Pending Inspection',
+                value: pendingCount,
+                subtitle: 'Awaiting quality check',
+                icon: <AlertTriangle size={14} />,
+                iconColor: pendingCount > 0 ? '#E03616' : '#047857',
+              },
+              {
+                label: 'Approved / Restocked',
+                value: approvedCount,
+                subtitle: 'Processed returns',
+                icon: <CheckCircle2 size={14} />,
+                iconColor: '#047857',
+              },
+            ]}
+            columns={3}
+            gap={4}
+          />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-[#374151] mb-1">Customer *</label>
-                  <select
-                    value={newReturn.customerId || ''}
-                    onChange={(e: ChangeEvent<HTMLSelectElement>) => setNewReturn({ ...newReturn, customerId: e.target.value })}
-                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-                    required
-                  >
-                    <option value="">Select customer</option>
-                    {customers.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} ({c.customerCode})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-[#374151] mb-1">Warehouse *</label>
-                  <select
-                    value={newReturn.warehouseId || ''}
-                    onChange={(e: ChangeEvent<HTMLSelectElement>) => setNewReturn({ ...newReturn, warehouseId: e.target.value })}
-                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-                    required
-                  >
-                    <option value="">Select warehouse</option>
-                    {warehouses.map((w) => (
-                      <option key={w.id} value={w.id}>
-                        {w.name} ({w.code})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[#374151] mb-1">Sales Order *</label>
-                <select
-                  value={newReturn.salesOrderId || ''}
-                  onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                    const so = salesOrders.find((o) => o.id === e.target.value);
-                    setNewReturn({
-                      ...newReturn,
-                      salesOrderId: e.target.value || undefined,
-                      customerId: so ? so.customerId : newReturn.customerId,
-                      warehouseId: so && so.warehouseId ? so.warehouseId : newReturn.warehouseId,
-                    });
-                  }}
-                  className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-                  required
-                >
-                  <option value="">Select sales order</option>
-                  {salesOrders
-                    .filter((o) => !newReturn.customerId || o.customerId === newReturn.customerId)
-                    .map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.orderNumber}
-                      </option>
-                    ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[#374151] mb-1">Reason for Return *</label>
-                <select
-                  value={newReturn.reason || ''}
-                  onChange={(e: ChangeEvent<HTMLSelectElement>) => setNewReturn({ ...newReturn, reason: e.target.value })}
-                  className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-                  required
-                >
-                  <option value="">Select reason</option>
-                  <option value="Damaged in transit">Damaged in transit</option>
-                  <option value="Wrong item shipped">Wrong item shipped</option>
-                  <option value="Customer ordered incorrectly">Customer ordered incorrectly</option>
-                  <option value="Product defective">Product defective</option>
-                  <option value="Expired / near expiry">Expired / near expiry</option>
-                  <option value="Missing components">Missing components</option>
-                  <option value="Quality complaint">Quality complaint</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-[#374151] mb-1">Notes</label>
-                <input
+          {/* Filters */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="relative w-72">
+                <Search
+                  size={14}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]"
+                />
+                <Input
                   type="text"
-                  value={newReturn.notes || ''}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) => setNewReturn({ ...newReturn, notes: e.target.value })}
-                  placeholder="Additional notes..."
-                  className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
+                  placeholder="Return number, reason, customer..."
+                  value={searchTerm}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
+                  className="w-full"
                 />
               </div>
-
-              <div className="border-t border-[#E2E8F0] pt-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-medium text-[#0F172A]">Return Lines</h3>
-                  <Button type="button" variant="outline" size="sm" onClick={handleAddLine}>
-                    <Plus size={14} className="mr-1" /> Add Line
-                  </Button>
-                </div>
-
-                {(!newReturn.lines || newReturn.lines.length === 0) ? (
-                  <p className="text-sm text-[#64748B] text-center py-8">No lines added yet. Click "Add Line" to start.</p>
-                ) : (
-                  <div className="space-y-3">
-                    {(newReturn.lines || []).map((line, idx) => (
-                      <div key={idx} className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-4 space-y-3">
-                        <div className="flex items-center justify-between">
-                          <span className="font-medium text-[#0F172A]">Line {idx + 1}</span>
-                          {(newReturn.lines || []).length > 1 && (
-                            <Button type="button" variant="ghost" size="sm" className="text-red-600" onClick={() => handleRemoveLine(idx)}>
-                              <XCircle size={16} />
-                            </Button>
-                          )}
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                          <div>
-                            <label className="block text-xs font-medium text-[#64748B] mb-1">Product *</label>
-                            <select
-                              value={line.productId || ''}
-                              onChange={(e: ChangeEvent<HTMLSelectElement>) => handleLineChange(idx, 'productId', e.target.value)}
-                              className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-                              required
-                            >
-                              <option value="">Select product</option>
-                              {products.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                  {p.name} ({p.sku})
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                          <div>
-                            <label className="block text-xs font-medium text-[#64748B] mb-1">Quantity *</label>
-                            <input
-                              type="number"
-                              min="1"
-                              step="1"
-                              value={line.quantity}
-                              onChange={(e: ChangeEvent<HTMLInputElement>) => handleLineChange(idx, 'quantity', Number(e.target.value))}
-                              className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-                              required
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-medium text-[#64748B] mb-1">Unit Price *</label>
-                            <input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={line.unitPrice}
-                              onChange={(e: ChangeEvent<HTMLInputElement>) => handleLineChange(idx, 'unitPrice', Number(e.target.value))}
-                              className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-                              required
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-medium text-[#64748B] mb-1">Tax Rate %</label>
-                            <input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={line.taxRate || 16}
-                              onChange={(e: ChangeEvent<HTMLInputElement>) => handleLineChange(idx, 'taxRate', Number(e.target.value))}
-                              className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          <div>
-                            <label className="block text-xs font-medium text-[#64748B] mb-1">Condition *</label>
-                            <select
-                              value={line.condition || ''}
-                              onChange={(e: ChangeEvent<HTMLSelectElement>) => handleLineChange(idx, 'condition', e.target.value)}
-                              className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-                              required
-                            >
-                              <option value="">Select condition</option>
-                              <option value="ACCEPTABLE">Acceptable</option>
-                              <option value="DAMAGED">Damaged</option>
-                              <option value="EXPIRED">Expired</option>
-                              <option value="WRONG_ITEM">Wrong Item</option>
-                              <option value="MISSING_COMPONENTS">Missing Components</option>
-                            </select>
-                          </div>
-                          <div>
-                            <label className="block text-xs font-medium text-[#64748B] mb-1">Disposition *</label>
-                            <select
-                              value={line.disposition || ''}
-                              onChange={(e: ChangeEvent<HTMLSelectElement>) => handleLineChange(idx, 'disposition', e.target.value)}
-                              className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-                              required
-                            >
-                              <option value="">Select disposition</option>
-                              <option value="RESTOCK">Restock</option>
-                              <option value="QUARANTINE">Quarantine</option>
-                              <option value="SCRAP">Scrap</option>
-                              <option value="RETURN_TO_SUPPLIER">Return to Supplier</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-medium text-[#64748B] mb-1">Notes</label>
-                          <input
-                            type="text"
-                            value={line.notes || ''}
-                            onChange={(e: ChangeEvent<HTMLInputElement>) => handleLineChange(idx, 'notes', e.target.value)}
-                            placeholder="Line notes..."
-                            className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm text-[#1F2937] bg-white focus:outline-none focus:ring-2 focus:ring-[#00B3C8] focus:border-transparent"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="flex justify-end gap-3 border-t border-[#E2E8F0] pt-4 sticky bottom-0 bg-white">
-                <Button type="button" variant="outline" onClick={() => setShowCreateModal(false)} disabled={creating}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={creating}>
-                  {creating ? <Loader2 size={16} className="animate-spin mr-1" /> : ''} Create Return
-                </Button>
-              </div>
-            </form>
+              <Select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as ReturnStatus | 'ALL')}
+                options={[
+                  { value: 'ALL', label: 'All Statuses' },
+                  { value: 'DRAFT', label: 'Draft' },
+                  { value: 'PENDING_INSPECTION', label: 'Pending Inspection' },
+                  { value: 'INSPECTED', label: 'Inspected' },
+                  { value: 'APPROVED', label: 'Approved' },
+                  { value: 'REJECTED', label: 'Rejected' },
+                  { value: 'RESTOCKED', label: 'Restocked' },
+                  { value: 'QUARANTINED', label: 'Quarantined' },
+                  { value: 'CANCELLED', label: 'Cancelled' },
+                ]}
+                className="w-48"
+              />
+              <Select
+                value={customerIdFilter}
+                onChange={(e) => setCustomerIdFilter(e.target.value)}
+                options={[
+                  { value: '', label: 'All Customers' },
+                  ...customers.map((c) => ({ value: c.id, label: `${c.name} (${c.customerCode})` })),
+                ]}
+                className="w-56"
+              />
+            </div>
+            <span className="text-xs text-[#54657E]">
+              Showing {filteredReturns.length} of {returns.length} returns
+            </span>
           </div>
-        </div>
+
+          {/* Returns Table */}
+          <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden shadow-xs">
+            <Table
+              columns={returnColumns}
+              data={filteredReturns}
+              keyAccessor={(r) => r.id}
+              isLoading={false}
+              emptyMessage="No sales returns found"
+              showBorders={true}
+              stickyHeader={true}
+            />
+          </div>
+
+          {/* Pagination */}
+          {!loading && pagination.totalPages > 1 && (
+            <div className="flex items-center justify-between px-4 py-3 border-t border-[#D8E2EC] bg-[#F8FAFC]">
+              <span className="text-xs text-[#54657E]">
+                Page {pagination.page} of {pagination.totalPages} — {pagination.total} returns
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePageChange(pagination.page - 1)}
+                  disabled={pagination.page === 1}
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePageChange(pagination.page + 1)}
+                  disabled={pagination.page === pagination.totalPages}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
+        </>
       )}
+
+      {/* Create Return Modal */}
+      <Modal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="Create Sales Return"
+        description="Record a customer return with items, condition, and disposition."
+        maxWidth="xl"
+      >
+        <form onSubmit={handleCreateReturn} className="space-y-6">
+          {createError && (
+            <Alert variant="danger" title="Create Error" description={createError} dismissible onDismiss={() => setCreateError(null)} />
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                Customer <span className="text-[#E03616]">*</span>
+              </label>
+              <Select
+                required
+                value={newReturn.customerId || ''}
+                onChange={(e) => setNewReturn({ ...newReturn, customerId: e.target.value })}
+                options={[
+                  { value: '', label: 'Select customer' },
+                  ...customers.map((c) => ({ value: c.id, label: `${c.name} (${c.customerCode})` })),
+                ]}
+                className="w-full"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                Warehouse <span className="text-[#E03616]">*</span>
+              </label>
+              <Select
+                required
+                value={newReturn.warehouseId || ''}
+                onChange={(e) => setNewReturn({ ...newReturn, warehouseId: e.target.value })}
+                options={[
+                  { value: '', label: 'Select warehouse' },
+                  ...warehouses.map((w) => ({ value: w.id, label: `${w.name} (${w.code})` })),
+                ]}
+                className="w-full"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Sales Order <span className="text-[#E03616]">*</span>
+            </label>
+            <Select
+              required
+              value={newReturn.salesOrderId || ''}
+              onChange={(e) => {
+                const so = salesOrders.find((o) => o.id === e.target.value);
+                setNewReturn({
+                  ...newReturn,
+                  salesOrderId: e.target.value || undefined,
+                  customerId: so ? so.customerId : newReturn.customerId,
+                  warehouseId: so && so.warehouseId ? so.warehouseId : newReturn.warehouseId,
+                });
+              }}
+              options={[
+                { value: '', label: 'Select sales order' },
+                ...salesOrders
+                  .filter((o) => !newReturn.customerId || o.customerId === newReturn.customerId)
+                  .map((o) => ({ value: o.id, label: o.orderNumber })),
+              ]}
+              className="w-full"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Reason for Return <span className="text-[#E03616]">*</span>
+            </label>
+            <Select
+              required
+              value={newReturn.reason || ''}
+              onChange={(e) => setNewReturn({ ...newReturn, reason: e.target.value })}
+              options={[
+                { value: '', label: 'Select reason' },
+                { value: 'Damaged in transit', label: 'Damaged in transit' },
+                { value: 'Wrong item shipped', label: 'Wrong item shipped' },
+                { value: 'Customer ordered incorrectly', label: 'Customer ordered incorrectly' },
+                { value: 'Product defective', label: 'Product defective' },
+                { value: 'Expired / near expiry', label: 'Expired / near expiry' },
+                { value: 'Missing components', label: 'Missing components' },
+                { value: 'Quality complaint', label: 'Quality complaint' },
+                { value: 'Other', label: 'Other' },
+              ]}
+              className="w-full"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+              Notes
+            </label>
+            <Input
+              type="text"
+              placeholder="Additional notes..."
+              value={newReturn.notes || ''}
+              onChange={(e) => setNewReturn({ ...newReturn, notes: e.target.value })}
+              className="w-full"
+            />
+          </div>
+
+          <div className="border-t border-[#D8E2EC] pt-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-[#0F172A]">Return Lines</h3>
+              <Button type="button" variant="outline" size="sm" onClick={handleAddLine}>
+                <Plus size={14} className="mr-1" /> Add Line
+              </Button>
+            </div>
+
+            {(!newReturn.lines || newReturn.lines.length === 0) ? (
+              <EmptyState
+                icon={<FileText className="w-12 h-12 text-[#CBD5E1]" />}
+                title="No lines added yet"
+                description="Click 'Add Line' to start."
+              />
+            ) : (
+              <div className="space-y-3">
+                {(newReturn.lines || []).map((line, idx) => (
+                  <div key={idx} className="rounded-xl border border-[#D8E2EC] bg-[#F8FAFC] p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-[#0F172A]">Line {idx + 1}</span>
+                      {(newReturn.lines || []).length > 1 && (
+                        <Button type="button" variant="ghost" size="sm" className="text-[#E03616]" onClick={() => handleRemoveLine(idx)}>
+                          <XCircle size={16} />
+                        </Button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                          Product <span className="text-[#E03616]">*</span>
+                        </label>
+                        <Select
+                          required
+                          value={line.productId || ''}
+                          onChange={(e) => handleLineChange(idx, 'productId', e.target.value)}
+                          options={[
+                            { value: '', label: 'Select product' },
+                            ...products.map((p) => ({ value: p.id, label: `${p.name} (${p.sku})` })),
+                          ]}
+                          className="w-full"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                          Quantity <span className="text-[#E03616]">*</span>
+                        </label>
+                        <Input
+                          required
+                          type="number"
+                          min="1"
+                          step="1"
+                          value={line.quantity}
+                          onChange={(e) => handleLineChange(idx, 'quantity', Number(e.target.value))}
+                          className="w-full font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                          Unit Price <span className="text-[#E03616]">*</span>
+                        </label>
+                        <Input
+                          required
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={line.unitPrice}
+                          onChange={(e) => handleLineChange(idx, 'unitPrice', Number(e.target.value))}
+                          className="w-full font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                          Tax Rate %
+                        </label>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={line.taxRate || 16}
+                          onChange={(e) => handleLineChange(idx, 'taxRate', Number(e.target.value))}
+                          className="w-full font-mono"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                          Condition <span className="text-[#E03616]">*</span>
+                        </label>
+                        <Select
+                          required
+                          value={line.condition || ''}
+                          onChange={(e) => handleLineChange(idx, 'condition', e.target.value)}
+                          options={[
+                            { value: '', label: 'Select condition' },
+                            { value: 'ACCEPTABLE', label: 'Acceptable' },
+                            { value: 'DAMAGED', label: 'Damaged' },
+                            { value: 'EXPIRED', label: 'Expired' },
+                            { value: 'WRONG_ITEM', label: 'Wrong Item' },
+                            { value: 'MISSING_COMPONENTS', label: 'Missing Components' },
+                          ]}
+                          className="w-full"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                          Disposition <span className="text-[#E03616]">*</span>
+                        </label>
+                        <Select
+                          required
+                          value={line.disposition || ''}
+                          onChange={(e) => handleLineChange(idx, 'disposition', e.target.value)}
+                          options={[
+                            { value: '', label: 'Select disposition' },
+                            { value: 'RESTOCK', label: 'Restock' },
+                            { value: 'QUARANTINE', label: 'Quarantine' },
+                            { value: 'SCRAP', label: 'Scrap' },
+                            { value: 'RETURN_TO_SUPPLIER', label: 'Return to Supplier' },
+                          ]}
+                          className="w-full"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                        Notes
+                      </label>
+                      <Input
+                        type="text"
+                        placeholder="Line notes..."
+                        value={line.notes || ''}
+                        onChange={(e) => handleLineChange(idx, 'notes', e.target.value)}
+                        className="w-full"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              )}</div>
+
+            <div className="flex justify-end gap-3 border-t border-[#D8E2EC] pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowCreateModal(false)}
+                disabled={creating}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={creating}>
+                {creating ? <Loader2 size={16} className="animate-spin mr-1" /> : ''} Create Return
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      )
 
       {/* Detail Modal */}
-      {showDetailModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-4 border-b border-[#E2E8F0] sticky top-0 bg-white z-10">
+      <Modal
+        isOpen={!!showDetailModal}
+        onClose={() => setShowDetailModal(null)}
+        title={showDetailModal?.returnNumber || ''}
+        description={`${showDetailModal?.customer?.name || ''} · ${showDetailModal?.warehouse?.name || ''}`}
+        maxWidth="xl"
+      >
+        {showDetailModal && (
+          <div className="space-y-6">
+            {/* Header Info */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
               <div>
-                <h2 className="text-lg font-semibold text-[#0F172A]">{showDetailModal.returnNumber}</h2>
-                <p className="text-sm text-[#64748B]">{showDetailModal.customer.name} · {showDetailModal.warehouse.name}</p>
+                <span className="block text-[10px] font-semibold text-[#64748B] uppercase">Return Date</span>
+                <p className="font-medium">{formatDate(showDetailModal.createdAt)}</p>
               </div>
-              <div className="flex items-center gap-2">
-                <Badge className={STATUS_COLORS[showDetailModal.status]}>
-                  {STATUS_LABELS[showDetailModal.status]}
-                </Badge>
-                <Button variant="ghost" size="sm" onClick={() => setShowDetailModal(null)}>
-                  <XCircle size={20} />
-                </Button>
+              <div>
+                <span className="block text-[10px] font-semibold text-[#64748B] uppercase">Status</span>
+                <p className="font-medium">
+                  <Badge variant={STATUS_BADGE_VARIANT[showDetailModal.status]} className="text-[10px]">
+                    {STATUS_LABELS[showDetailModal.status]}
+                  </Badge>
+                </p>
+              </div>
+              <div>
+                <span className="block text-[10px] font-semibold text-[#64748B] uppercase">Total Amount</span>
+                <p className="font-medium font-mono">{formatKES(Number(showDetailModal.totalAmount || 0))}</p>
+              </div>
+              <div>
+                <span className="block text-[10px] font-semibold text-[#64748B] uppercase">Tax Amount</span>
+                <p className="font-medium font-mono">{formatKES(Number(showDetailModal.taxAmount || 0))}</p>
+              </div>
+              {showDetailModal.salesOrder && (
+                <div className="md:col-span-2">
+                  <span className="block text-[10px] font-semibold text-[#64748B] uppercase">Sales Order</span>
+                  <p className="font-medium">{showDetailModal.salesOrder.orderNumber}</p>
+                </div>
+              )}
+              {showDetailModal.salesInvoice && (
+                <div className="md:col-span-2">
+                  <span className="block text-[10px] font-semibold text-[#64748B] uppercase">Sales Invoice</span>
+                  <p className="font-medium">{showDetailModal.salesInvoice.invoiceNumber}</p>
+                </div>
+              )}
+              {showDetailModal.shipment && (
+                <div className="md:col-span-2">
+                  <span className="block text-[10px] font-semibold text-[#64748B] uppercase">Shipment</span>
+                  <p className="font-medium">{showDetailModal.shipment.shipmentNumber}</p>
+                </div>
+              )}
+              {showDetailModal.creditNote && (
+                <div className="md:col-span-2">
+                  <span className="block text-[10px] font-semibold text-[#64748B] uppercase">Credit Note</span>
+                  <p className="font-medium">{showDetailModal.creditNote.creditNoteNumber}</p>
+                </div>
+              )}
+            </div>
+
+            {/* Lines Table */}
+            <div>
+              <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">Return Lines</h3>
+              <div className="overflow-x-auto">
+                <Table
+                  columns={[
+                    {
+                      key: 'product',
+                      header: 'Product',
+                      width: '200px',
+                      accessor: (l) => (
+                        <div className="min-w-0">
+                          <div className="font-medium text-[#0F172A]">{l.product.name}</div>
+                          <div className="text-[10px] text-[#64748B] font-mono">({l.product.sku})</div>
+                        </div>
+                      ),
+                    },
+                    {
+                      key: 'qty',
+                      header: 'Qty',
+                      width: '80px',
+                      align: 'right',
+                      accessor: (l) => (
+                        <span className="font-mono tabular-nums">{Number(l.quantity).toLocaleString()}</span>
+                      ),
+                    },
+                    {
+                      key: 'unitPrice',
+                      header: 'Unit Price',
+                      width: '110px',
+                      align: 'right',
+                      accessor: (l) => (
+                        <span className="font-mono tabular-nums text-[#334155]">{formatKES(Number(l.unitPrice || 0))}</span>
+                      ),
+                    },
+                    {
+                      key: 'condition',
+                      header: 'Condition',
+                      width: '120px',
+                      accessor: (l) => (
+                        <Badge variant="secondary" className="text-[10px]">{l.condition}</Badge>
+                      ),
+                    },
+                    {
+                      key: 'disposition',
+                      header: 'Disposition',
+                      width: '120px',
+                      accessor: (l) => (
+                        <Badge variant="secondary" className="text-[10px]">{l.disposition}</Badge>
+                      ),
+                    },
+                    {
+                      key: 'restock',
+                      header: 'Restock',
+                      width: '90px',
+                      align: 'right',
+                      accessor: (l) => (
+                        <span className="font-mono tabular-nums text-[#047857]">{Number(l.restockQuantity || 0).toLocaleString()}</span>
+                      ),
+                    },
+                    {
+                      key: 'quarantine',
+                      header: 'Quarantine',
+                      width: '100px',
+                      align: 'right',
+                      accessor: (l) => (
+                        <span className="font-mono tabular-nums text-[#B45309]">{Number(l.quarantineQuantity || 0).toLocaleString()}</span>
+                      ),
+                    },
+                    {
+                      key: 'scrap',
+                      header: 'Scrap',
+                      width: '80px',
+                      align: 'right',
+                      accessor: (l) => (
+                        <span className="font-mono tabular-nums text-[#E03616]">{Number(l.scrapQuantity || 0).toLocaleString()}</span>
+                      ),
+                    },
+                  ]}
+                  data={showDetailModal.lines || []}
+                  keyAccessor={(l) => l.id}
+                  isLoading={false}
+                  showBorders={true}
+                  stickyHeader={true}
+                />
               </div>
             </div>
 
-            <div className="p-4 space-y-6">
-              {/* Header Info */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-                <div><span className="text-[#64748B]">Return Date</span><p className="font-medium">{formatDate(showDetailModal.createdAt)}</p></div>
-                <div><span className="text-[#64748B]">Status</span><p className="font-medium">{STATUS_LABELS[showDetailModal.status]}</p></div>
-                <div><span className="text-[#64748B]">Total Amount</span><p className="font-medium font-mono">{formatCurrency(showDetailModal.totalAmount)}</p></div>
-                <div><span className="text-[#64748B]">Tax Amount</span><p className="font-medium font-mono">{formatCurrency(showDetailModal.taxAmount)}</p></div>
-                {showDetailModal.salesOrder && (
-                  <div className="md:col-span-2"><span className="text-[#64748B]">Sales Order</span><p className="font-medium">{showDetailModal.salesOrder.orderNumber}</p></div>
-                )}
-                {showDetailModal.salesInvoice && (
-                  <div className="md:col-span-2"><span className="text-[#64748B]">Sales Invoice</span><p className="font-medium">{showDetailModal.salesInvoice.invoiceNumber}</p></div>
-                )}
-                {showDetailModal.shipment && (
-                  <div className="md:col-span-2"><span className="text-[#64748B]">Shipment</span><p className="font-medium">{showDetailModal.shipment.shipmentNumber}</p></div>
-                )}
-                {showDetailModal.creditNote && (
-                  <div className="md:col-span-2"><span className="text-[#64748B]">Credit Note</span><p className="font-medium">{showDetailModal.creditNote.creditNoteNumber}</p></div>
-                )}
-              </div>
-
-              {/* Lines Table */}
-              <div>
-                <h3 className="font-medium text-[#0F172A] mb-3">Return Lines</h3>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
-                        <th className="px-4 py-2 text-left font-medium text-[#374151]">Product</th>
-                        <th className="px-4 py-2 text-right font-medium text-[#374151]">Qty</th>
-                        <th className="px-4 py-2 text-right font-medium text-[#374151]">Unit Price</th>
-                        <th className="px-4 py-2 text-left font-medium text-[#374151]">Condition</th>
-                        <th className="px-4 py-2 text-left font-medium text-[#374151]">Disposition</th>
-                        <th className="px-4 py-2 text-right font-medium text-[#374151]">Restock</th>
-                        <th className="px-4 py-2 text-right font-medium text-[#374151]">Quarantine</th>
-                        <th className="px-4 py-2 text-right font-medium text-[#374151]">Scrap</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]">
-                      {(showDetailModal.lines || []).map((line) => (
-                        <tr key={line.id} className="hover:bg-[#F8FAFC]">
-                          <td className="px-4 py-3 font-medium text-[#0F172A]">{line.product.name} <span className="text-slate-400 ml-1">({line.product.sku})</span></td>
-                          <td className="px-4 py-3 text-right font-mono tabular-nums">{Number(line.quantity).toLocaleString()}</td>
-                          <td className="px-4 py-3 text-right font-mono tabular-nums">{formatCurrency(line.unitPrice)}</td>
-                          <td className="px-4 py-3"><Badge className="bg-blue-100 text-blue-700">{line.condition}</Badge></td>
-                          <td className="px-4 py-3"><Badge className="bg-amber-100 text-amber-700">{line.disposition}</Badge></td>
-                          <td className="px-4 py-3 text-right font-mono tabular-nums text-emerald-600">{Number(line.restockQuantity).toLocaleString()}</td>
-                          <td className="px-4 py-3 text-right font-mono tabular-nums text-amber-600">{Number(line.quarantineQuantity).toLocaleString()}</td>
-                          <td className="px-4 py-3 text-right font-mono tabular-nums text-red-600">{Number(line.scrapQuantity).toLocaleString()}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-4">
-                {showDetailModal.status === 'DRAFT' && canCreate && (
-                  <Button onClick={() => { setShowDetailModal(null); setTimeout(() => handleSubmitReturn(showDetailModal.id), 100); }}>
-                    <RotateCcw size={14} className="mr-1" /> Submit for Inspection
-                  </Button>
-                )}
-                {showDetailModal.status === 'INSPECTED' && canApprove && (
-                  <Button variant="primary" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => { setShowDetailModal(null); setTimeout(() => handleApproveReturn(showDetailModal.id), 100); }}>
-                    <CheckCircle size={14} className="mr-1" /> Approve Return
-                  </Button>
-                )}
-                {(showDetailModal.status === 'DRAFT' || showDetailModal.status === 'PENDING_INSPECTION') && canCreate && (
-                  <Button variant="destructive" onClick={() => { setShowDetailModal(null); setTimeout(() => handleCancelReturn(showDetailModal.id), 100); }}>
-                    <XCircle size={14} className="mr-1" /> Cancel
-                  </Button>
-                )}
-              </div>
+            {/* Action Buttons */}
+            <div className="flex justify-end gap-3 border-t border-[#D8E2EC] pt-4">
+              {showDetailModal.status === 'DRAFT' && canCreate && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleSubmitReturn(showDetailModal.id)}
+                  title="Submit for Inspection"
+                >
+                  <RotateCcw size={14} /> Submit for Inspection
+                </Button>
+              )}
+              {showDetailModal.status === 'INSPECTED' && canApprove && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleApproveReturn(showDetailModal.id)}
+                  title="Approve Return"
+                >
+                  <CheckCircle2 size={14} /> Approve Return
+                </Button>
+              )}
+              {(showDetailModal.status === 'DRAFT' || showDetailModal.status === 'PENDING_INSPECTION') && canCreate && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleCancelReturn(showDetailModal.id)}
+                  title="Cancel Return"
+                >
+                  <XCircle size={14} /> Cancel Return
+                </Button>
+              )}
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 }

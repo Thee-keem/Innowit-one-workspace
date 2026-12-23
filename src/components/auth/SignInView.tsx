@@ -77,7 +77,7 @@ export function SignInView({ onAuthenticated, initialError, backendReady = true 
   };
 
   return (
-    <div className="flex h-full w-full bg-[#F0F4F8] text-[#0F172A]">
+    <div className="flex min-h-screen w-full bg-[#F0F4F8] text-[#0F172A]">
       {/* Brand panel */}
       <div className="hidden lg:flex w-[46%] flex-col justify-between bg-[#1B2436] p-10 text-slate-200">
         <div className="flex items-center gap-3">

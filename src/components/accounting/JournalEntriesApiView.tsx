@@ -7,6 +7,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { JournalEntriesView } from '@/components/views/JournalEntriesView';
 import { apiClient } from '@/services/api/apiClient';
 import { JournalEntry, JournalLine, Account, AccountType, UserRole } from '@/types';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Alert } from '@/components/ui/Alert';
 
 interface JournalEntriesApiViewProps {
   userRole: UserRole;
@@ -76,7 +78,7 @@ export function JournalEntriesApiView({ userRole, userFullName }: JournalEntries
       }));
       setAccounts(mappedAccounts);
     } catch (err: any) {
-      setError(err?.message ?? 'Failed to load journal data');
+      setError(err?.message ?? 'Failed to load journal entries');
     } finally {
       setLoading(false);
     }
@@ -85,6 +87,37 @@ export function JournalEntriesApiView({ userRole, userFullName }: JournalEntries
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="rounded-xl border border-alpineFrost-300 bg-white p-6 shadow-xs">
+        <div className="h-8 w-3/4 animate-pulse rounded-full bg-alpineFrost-200" />
+        <div className="h-6 w-1/2 mt-2 animate-pulse rounded-full bg-alpineFrost-200" />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="rounded-xl border border-alpineFrost-300 bg-white p-3.5 shadow-xs">
+              <div className="h-4 w-2/3 mb-2 animate-pulse rounded-full bg-alpineFrost-200" />
+              <div className="h-6 w-full animate-pulse rounded-full bg-alpineFrost-200" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <Alert
+        variant="danger"
+        title="Failed to load journal entries"
+        description={error}
+        dismissible
+        onDismiss={() => setError(null)}
+      />
+    );
+  }
 
   const handleAddEntry = useCallback(async (newEntry: JournalEntry) => {
     try {
@@ -100,46 +133,17 @@ export function JournalEntriesApiView({ userRole, userFullName }: JournalEntries
       });
       await fetchData();
     } catch (err: any) {
-      console.error('[JournalEntriesApiView] createJournal failed:', err?.message);
+      setError(err?.message ?? 'Failed to create journal entry');
     }
   }, [fetchData]);
-
-  const handleReverseEntry = useCallback(async (originalEntryId: string, _reversingEntry: JournalEntry) => {
-    try {
-      await apiClient.reverseJournal(originalEntryId, {
-        reason: 'Manual reversal from journal entries view',
-      });
-      await fetchData();
-    } catch (err: any) {
-      console.error('[JournalEntriesApiView] reverseJournal failed:', err?.message);
-    }
-  }, [fetchData]);
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin w-8 h-8 border-2 border-[#00B3C8] border-t-transparent rounded-full" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="p-8 flex flex-col items-center gap-3 text-center">
-        <p className="text-sm font-medium text-red-600">{error}</p>
-        <button onClick={fetchData} className="text-xs text-[#00B3C8] underline">Retry</button>
-      </div>
-    );
-  }
 
   return (
     <JournalEntriesView
       entries={entries}
       accounts={accounts}
-      onAddEntry={handleAddEntry}
-      onReverseEntry={handleReverseEntry}
       userRole={userRole}
       userFullName={userFullName}
+      onAddEntry={handleAddEntry}
     />
   );
 }

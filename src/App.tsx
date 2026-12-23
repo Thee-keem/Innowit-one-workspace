@@ -201,9 +201,23 @@ export default function App() {
 
   // Navigation State — never a protected accounting module by default (DEF-005)
   const [currentPath, setCurrentPath] = useState('/crm/dashboard');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 1024 : false
+  );
+
+  // AGY-010: collapse the sidebar by default on tablet/mobile (<1024px) so the
+  // 256px expanded sidebar never squeezes main content on narrow screens. Desktop
+  // (>=1024px) keeps the expanded w-64 shell contract (DEF-013). Re-evaluate on
+  // resize so a window dragged across breakpoints stays usable.
+  useEffect(() => {
+    const update = () => setSidebarCollapsed(window.innerWidth < 1024);
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
 
   // Shell Modals
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isRoleSwitcherOpen, setIsRoleSwitcherOpen] = useState(false);
   const [isTopBarProdModalOpen, setIsTopBarProdModalOpen] = useState(false);
@@ -1727,7 +1741,26 @@ export default function App() {
       );
     }
 
-    // Phase 5.7: HR Attendance & Leave
+    // Phase 5.7: HR Payroll, Attendance & Leave
+    if (currentPath.startsWith('/hr/payroll')) {
+      return (
+        <HrPayrollView
+          departments={departments.data || []}
+          employees={employees.data || []}
+          payrollRuns={payrollRuns.data || []}
+          attendance={[]}
+          leaveRequests={[]}
+          userRole={currentUser.role}
+          userFullName={currentUser.fullName}
+          onAddEmployee={handleAddEmployee}
+          onCreatePayrollRun={handleCreatePayrollRun}
+          onPostPayrollToGl={handlePostPayrollToGl}
+          onSubmitLeave={handleSubmitLeave}
+          onUpdateLeaveStatus={handleUpdateLeaveStatus}
+        />
+      );
+    }
+
     if (currentPath.startsWith('/hr/attendance')) {
       return <AttendanceView userRole={currentUser.role} />;
     }
@@ -1758,13 +1791,15 @@ export default function App() {
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-[#F0F4F8] text-[#0F172A]">
-      {/* Persistent Left Sidebar */}
+      {/* Persistent Left Sidebar (drawer on mobile) */}
       <Sidebar
         currentPath={currentPath}
         onNavigate={(path: string) => setCurrentPath(path)}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
         userRole={currentUser.role}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
       {/* Main Execution Viewport */}
@@ -1772,6 +1807,7 @@ export default function App() {
         <TopBar
           onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
           onOpenRoleSwitcher={() => setIsRoleSwitcherOpen(true)}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
           branches={branches}
           activeBranch={activeBranch}
           onSelectBranch={(branch: Branch) => setActiveBranch(branch)}

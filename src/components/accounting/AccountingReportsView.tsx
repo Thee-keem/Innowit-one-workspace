@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { BarChart2, RefreshCw, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
+import { BarChart2, RefreshCw, AlertTriangle, ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { apiClient, ApiError } from '@/services/api/apiClient';
 import { UserRole } from '@/types';
+import { hasPermission } from '@/modules/auth/rbac';
+
+const VIEW_ROLES: readonly UserRole[] = ['SUPER_ADMIN', 'ADMIN', 'EXECUTIVE', 'FINANCE_MANAGER', 'ACCOUNTANT'];
 
 interface AccountingReportsViewProps {
   userRole: UserRole;
@@ -23,6 +26,7 @@ const REPORT_TABS: { key: ReportType; label: string }[] = [
 ];
 
 export function AccountingReportsView({ userRole }: AccountingReportsViewProps) {
+  const canView = VIEW_ROLES.includes(userRole);
   const [activeReport, setActiveReport] = useState<ReportType>('trial-balance');
   const [reportData, setReportData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -71,7 +75,7 @@ export function AccountingReportsView({ userRole }: AccountingReportsViewProps) 
     return (
       <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden">
         {totalDebit !== undefined && totalCredit !== undefined && (
-          <div className={`px-4 py-2.5 text-xs font-mono flex items-center justify-end gap-6 ${
+          <div className={`px-4 py-2.5 text-xs font-mono flex flex-wrap items-center justify-end gap-4 sm:gap-6 ${
             Math.abs(Number(totalDebit) - Number(totalCredit)) < 0.01 ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800'
           }`}>
             <span>Total Debit: <strong>{formatMoney(totalDebit)}</strong></span>
@@ -81,7 +85,8 @@ export function AccountingReportsView({ userRole }: AccountingReportsViewProps) 
             </span>
           </div>
         )}
-        <table className="w-full text-xs">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] text-xs">
           <thead className="bg-[#1B2436] text-white">
             <tr>
               <th className="px-4 py-3 text-left font-semibold">Account Code</th>
@@ -109,6 +114,7 @@ export function AccountingReportsView({ userRole }: AccountingReportsViewProps) 
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     );
   };
@@ -134,7 +140,8 @@ export function AccountingReportsView({ userRole }: AccountingReportsViewProps) 
           </div>
         )}
         <div className="rounded-xl border border-[#D8E2EC] bg-white overflow-hidden">
-          <table className="w-full text-xs">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-xs">
             <thead className="bg-[#1B2436] text-white">
               <tr>
                 <th className="px-4 py-3 text-left font-semibold">{label}</th>
@@ -160,6 +167,7 @@ export function AccountingReportsView({ userRole }: AccountingReportsViewProps) 
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     );
@@ -212,6 +220,18 @@ export function AccountingReportsView({ userRole }: AccountingReportsViewProps) 
       default: return renderGenericReport(reportData);
     }
   };
+
+  if (!canView) {
+    return (
+      <div className="p-8 flex flex-col items-center justify-center gap-3 text-center">
+        <ShieldCheck size={26} className="text-slateBlue-700" />
+        <h2 className="text-lg font-semibold text-[#0F172A]">Access restricted</h2>
+        <p className="text-sm text-[#54657E] max-w-sm">
+          Financial reports are limited to Super Admin, Admin, Executive, Finance Manager and Accountant roles.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
